@@ -1,24 +1,51 @@
 import { create } from 'zustand';
+import type { User, OnboardingData, Condition } from '@/types';
 
-export type AuthState = {
-  user: null;
-  token: string | null;
-  status: 'idle' | 'loading' | 'authenticated' | 'unauthenticated';
+const CONDITION_LABELS: Record<Condition, string> = {
+  celiaca:  'Celíaca',
+  diabetica: 'Diabética T2',
+  lactosa:  'Sin lactosa',
 };
 
-export type AuthActions = {
-  signIn: () => void;
+type AuthStatus = 'idle' | 'loading' | 'authenticated' | 'unauthenticated';
+
+interface AuthState {
+  user: User | null;
+  status: AuthStatus;
+}
+
+interface AuthActions {
+  signIn: (email: string, name?: string) => void;
   signOut: () => void;
-};
+  setUserFromOnboarding: (data: OnboardingData) => void;
+}
 
-export const useAuthStore = create<AuthState & AuthActions>(() => ({
+export const useAuthStore = create<AuthState & AuthActions>((set, get) => ({
   user: null,
-  token: null,
-  status: 'idle',
-  signIn: () => {
-    // TODO: wire up sign-in flow (intentionally empty)
+  status: 'unauthenticated',
+
+  signIn: (email, name = 'Ana') => {
+    set({
+      user: { id: crypto.randomUUID(), email, name, conditions: [] },
+      status: 'authenticated',
+    });
   },
-  signOut: () => {
-    // TODO: wire up sign-out flow (intentionally empty)
+
+  signOut: () => set({ user: null, status: 'unauthenticated' }),
+
+  setUserFromOnboarding: (data) => {
+    const current = get().user;
+    if (!current) return;
+    set({
+      user: {
+        ...current,
+        conditions: data.conditions.map((c) => CONDITION_LABELS[c]),
+        age:           data.age,
+        weight:        data.weight,
+        height:        data.height,
+        activityLevel: data.activityLevel,
+        goal:          data.goal,
+      },
+    });
   },
 }));

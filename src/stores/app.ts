@@ -1,16 +1,14 @@
 import { create } from 'zustand';
 
-export type AppState = {
+interface AppState {
   ready: boolean;
-  theme: 'cream';
-};
+}
 
-export type AppActions = {
+interface AppActions {
   setReady: (ready: boolean) => void;
-};
+}
 
 export const useAppStore = create<AppState & AppActions>((set) => ({
   ready: false,
-  theme: 'cream',
   setReady: (ready) => set({ ready }),
 }));
