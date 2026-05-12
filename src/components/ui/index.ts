@@ -10,6 +10,8 @@ export { BottomNav }     from './BottomNav';
 export { VerdictCard }   from './VerdictCard';
 export { SelectableCard} from './SelectableCard';
 export { MealAccordion } from './MealAccordion';
+export { Sheet }         from './Sheet';
+export { BackButton }    from './BackButton';
 
 export type { ButtonVariant }   from './Button';
 export type { PillVariant }     from './Pill';

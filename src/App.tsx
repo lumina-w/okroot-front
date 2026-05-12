@@ -4,12 +4,17 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import { Spinner } from '@/components/ui';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
 
-const LoginPage      = lazy(() => import('./pages/LoginPage'));
-const RegisterPage   = lazy(() => import('./pages/RegisterPage'));
-const OnboardingPage = lazy(() => import('./pages/OnboardingPage'));
-const ScannerPage    = lazy(() => import('./pages/ScannerPage'));
-const DiarioPage     = lazy(() => import('./pages/DiarioPage'));
-const RecetasPage    = lazy(() => import('./pages/RecetasPage'));
+const LoginPage         = lazy(() => import('./pages/LoginPage'));
+const RegisterPage      = lazy(() => import('./pages/RegisterPage'));
+const OnboardingPage    = lazy(() => import('./pages/OnboardingPage'));
+const ScannerPage       = lazy(() => import('./pages/ScannerPage'));
+const DiarioPage        = lazy(() => import('./pages/DiarioPage'));
+const RecetasPage       = lazy(() => import('./pages/RecetasPage'));
+const RecetaDetailPage  = lazy(() => import('./pages/RecetaDetailPage'));
+const ProfilePage       = lazy(() => import('./pages/ProfilePage'));
+const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage'));
+const TermsPage         = lazy(() => import('./pages/TermsPage'));
+const PrivacyPage       = lazy(() => import('./pages/PrivacyPage'));
 
 function FullPageSpinner() {
   return (
@@ -29,8 +34,11 @@ export default function App() {
       <Suspense fallback={<FullPageSpinner />}>
         <Routes>
           {/* Public */}
-          <Route path="/login"    element={<LoginPage />} />
-          <Route path="/register" element={<RegisterPage />} />
+          <Route path="/login"          element={<LoginPage />} />
+          <Route path="/register"       element={<RegisterPage />} />
+          <Route path="/reset-password" element={<ResetPasswordPage />} />
+          <Route path="/terms"          element={<TermsPage />} />
+          <Route path="/privacy"        element={<PrivacyPage />} />
 
           {/* Post-register only */}
           <Route
@@ -64,6 +72,22 @@ export default function App() {
             element={
               <ProtectedRoute>
                 <RecetasPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/recetas/:id"
+            element={
+              <ProtectedRoute>
+                <RecetaDetailPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/perfil"
+            element={
+              <ProtectedRoute>
+                <ProfilePage />
               </ProtectedRoute>
             }
           />

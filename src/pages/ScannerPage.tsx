@@ -54,6 +54,7 @@ export default function ScannerPage() {
         eyebrow={`Hola, ${user?.name ?? 'Ana'}`}
         title="Escanear etiqueta"
         avatar={(user?.name ?? 'A').slice(0, 1).toUpperCase()}
+        avatarTo="/perfil"
         badges={user?.conditions}
       />
 

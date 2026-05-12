@@ -1,14 +1,29 @@
+import { Link } from 'react-router-dom';
 import { Pill } from './Pill';
 
 interface HeaderProps {
   eyebrow?: string;
   title: string;
   avatar?: string;
+  /** If provided the avatar becomes a link (e.g. "/perfil") */
+  avatarTo?: string;
   badges?: string[];
   children?: React.ReactNode;
 }
 
-export function Header({ eyebrow, title, avatar, badges = [], children }: HeaderProps) {
+export function Header({ eyebrow, title, avatar, avatarTo, badges = [], children }: HeaderProps) {
+  const avatarNode = avatar ? (
+    <div
+      className="shrink-0 w-9 h-9 rounded-full grid place-items-center font-display font-semibold text-[13px]"
+      style={{
+        background: 'rgba(123, 79, 216, 0.30)',
+        color: 'rgba(250, 248, 244, 0.85)',
+      }}
+    >
+      {avatar}
+    </div>
+  ) : null;
+
   return (
     <header
       className="bg-deep text-cream"
@@ -26,14 +41,18 @@ export function Header({ eyebrow, title, avatar, badges = [], children }: Header
           </h1>
         </div>
 
-        {avatar && (
-          <div
-            aria-hidden="true"
-            className="shrink-0 w-9 h-9 rounded-full grid place-items-center font-display font-semibold text-[13px] text-cream/85"
-            style={{ background: 'rgba(123, 79, 216, 0.30)' }}
-          >
-            {avatar}
-          </div>
+        {avatarNode && (
+          avatarTo ? (
+            <Link
+              to={avatarTo}
+              aria-label="Ver perfil"
+              className="shrink-0 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cream/60"
+            >
+              {avatarNode}
+            </Link>
+          ) : (
+            <div aria-hidden="true">{avatarNode}</div>
+          )
         )}
       </div>
 

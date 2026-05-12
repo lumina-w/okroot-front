@@ -1,5 +1,8 @@
+import { useState } from 'react';
+
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Header, Card, Progress, MealAccordion } from '@/components/ui';
+import { AddFoodSheet } from '@/components/diary/AddFoodSheet';
 import { useAuthStore } from '@/stores/auth';
 import { useDiaryStore } from '@/stores/diary';
 import type { MealSlot } from '@/types';
@@ -30,8 +33,12 @@ export default function DiarioPage() {
       ? 'caution'
       : 'normal';
 
-  const handleAddManual = () => {
-    // TODO: open add-entry sheet (sprint 2)
+  const [sheetSlot,  setSheetSlot]  = useState<MealSlot | null>(null);
+  const [sheetOpen,  setSheetOpen]  = useState(false);
+
+  const handleAddManual = (slot: MealSlot) => {
+    setSheetSlot(slot);
+    setSheetOpen(true);
   };
 
   return (
@@ -103,7 +110,7 @@ export default function DiarioPage() {
               title={label}
               kcalGoal={kcalGoal}
               items={entriesForSlot(slot)}
-              onAdd={handleAddManual}
+              onAdd={() => handleAddManual(slot)}
               onRemove={removeEntry}
             />
           ))}
@@ -146,6 +153,18 @@ export default function DiarioPage() {
           </ol>
         </Card>
       </div>
+
+      {sheetSlot && (
+        <AddFoodSheet
+          open={sheetOpen}
+          onOpenChange={(open) => {
+            setSheetOpen(open);
+            if (!open) setSheetSlot(null);
+          }}
+          mealSlot={sheetSlot}
+          mealLabel={MEALS.find((m) => m.slot === sheetSlot)?.label ?? sheetSlot}
+        />
+      )}
     </MainLayout>
   );
 }

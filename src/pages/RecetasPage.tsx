@@ -1,8 +1,9 @@
 import { useState, useMemo } from 'react';
+import { Link } from 'react-router-dom';
 import { Search, Heart } from 'lucide-react';
 
 import { MainLayout } from '@/components/layout/MainLayout';
-import { Header, Pill, Button } from '@/components/ui';
+import { Header, Pill } from '@/components/ui';
 import { useRecipesStore } from '@/stores/recipes';
 
 const FILTERS = ['Todas', 'Desayuno', 'Almuerzo', 'Cena', 'Snack'] as const;
@@ -170,9 +171,12 @@ export default function RecetasPage() {
                   ))}
                 </ul>
 
-                <Button variant="primary" className="mt-1">
+                <Link
+                  to={`/recetas/${recipe.id}`}
+                  className="mt-1 flex items-center justify-center w-full py-[14px] px-5 rounded-lg bg-deep text-cream font-sans font-semibold text-body-sm transition-opacity duration-150 hover:opacity-90 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet"
+                >
                   Ver receta completa
-                </Button>
+                </Link>
               </div>
             </li>
           );

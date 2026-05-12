@@ -76,6 +76,9 @@ export interface Recipe {
   time: string;
   tags: string[];
   macros: Pick<Macros, 'kcal' | 'protein' | 'carbs'>;
+  servings?: number;
+  ingredients?: string[];
+  steps?: string[];
 }
 
 /* ── Onboarding ─────────────────────────────────────────── */

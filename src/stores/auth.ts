@@ -2,9 +2,9 @@ import { create } from 'zustand';
 import type { User, OnboardingData, Condition } from '@/types';
 
 const CONDITION_LABELS: Record<Condition, string> = {
-  celiaca:  'Celíaca',
+  celiaca:   'Celíaca',
   diabetica: 'Diabética T2',
-  lactosa:  'Sin lactosa',
+  lactosa:   'Sin lactosa',
 };
 
 type AuthStatus = 'idle' | 'loading' | 'authenticated' | 'unauthenticated';
@@ -18,6 +18,7 @@ interface AuthActions {
   signIn: (email: string, name?: string) => void;
   signOut: () => void;
   setUserFromOnboarding: (data: OnboardingData) => void;
+  updateUser: (patch: Partial<Omit<User, 'id' | 'email'>>) => void;
 }
 
 export const useAuthStore = create<AuthState & AuthActions>((set, get) => ({
@@ -39,7 +40,7 @@ export const useAuthStore = create<AuthState & AuthActions>((set, get) => ({
     set({
       user: {
         ...current,
-        conditions: data.conditions.map((c) => CONDITION_LABELS[c]),
+        conditions:    data.conditions.map((c) => CONDITION_LABELS[c]),
         age:           data.age,
         weight:        data.weight,
         height:        data.height,
@@ -47,5 +48,11 @@ export const useAuthStore = create<AuthState & AuthActions>((set, get) => ({
         goal:          data.goal,
       },
     });
+  },
+
+  updateUser: (patch) => {
+    const current = get().user;
+    if (!current) return;
+    set({ user: { ...current, ...patch } });
   },
 }));
