@@ -159,7 +159,8 @@
   }
 
   body {
-    background-color: var(--color-cream);
+    /* Deep background visible on tablet/desktop outside the max-w-md column */
+    background-color: var(--color-deep);
     color: var(--color-text);
     font-family: var(--font-sans);
     font-size: 14px;

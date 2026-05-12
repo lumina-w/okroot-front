@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { CheckCircle } from 'lucide-react';
 
 import { BrandMark, Button, Input, BackButton } from '@/components/ui';
+import { usePageTitle } from '@/lib/usePageTitle';
 
 const schema = z.object({
   email: z.string().email('Ingresá un email válido'),
@@ -14,6 +15,7 @@ const schema = z.object({
 type FormData = z.infer<typeof schema>;
 
 export default function ResetPasswordPage() {
+  usePageTitle('Recuperar contraseña');
   const [sent, setSent] = useState(false);
   const [sentEmail, setSentEmail] = useState('');
 

@@ -4,6 +4,7 @@ import { ChevronLeft, ArrowRight, Wheat, Droplet, Milk } from 'lucide-react';
 
 import { Button, Input, Progress, SelectableCard } from '@/components/ui';
 import { useAuthStore } from '@/stores/auth';
+import { usePageTitle } from '@/lib/usePageTitle';
 import type { Condition, Goal, ActivityLevel, OnboardingData } from '@/types';
 
 const TOTAL_STEPS = 3;
@@ -29,6 +30,7 @@ const ACTIVITY_LEVELS: { id: ActivityLevel; label: string }[] = [
 ];
 
 export default function OnboardingPage() {
+  usePageTitle('Configuración inicial');
   const navigate              = useNavigate();
   const setUserFromOnboarding = useAuthStore((s) => s.setUserFromOnboarding);
 
@@ -153,6 +155,7 @@ export default function OnboardingPage() {
                 onClick={() => setGoal(id)}
                 title={title}
                 subtitle={subtitle}
+                role="radio"
               />
             ))}
           </div>

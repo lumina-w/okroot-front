@@ -5,6 +5,7 @@ import { Link, useNavigate } from 'react-router-dom';
 
 import { BrandMark, Button, Input } from '@/components/ui';
 import { useAuthStore } from '@/stores/auth';
+import { usePageTitle } from '@/lib/usePageTitle';
 
 const schema = z.object({
   email:    z.string().email('Email no válido'),
@@ -14,6 +15,7 @@ const schema = z.object({
 type FormData = z.infer<typeof schema>;
 
 export default function LoginPage() {
+  usePageTitle('Iniciar sesión');
   const navigate = useNavigate();
   const signIn   = useAuthStore((s) => s.signIn);
 

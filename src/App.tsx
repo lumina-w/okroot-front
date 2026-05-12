@@ -30,7 +30,7 @@ function FullPageSpinner() {
 
 export default function App() {
   return (
-    <div className="w-full max-w-md mx-auto min-h-dvh relative">
+    <div className="w-full max-w-md mx-auto min-h-dvh relative bg-cream shadow-[0_0_60px_rgba(42,22,80,0.35)]">
       <Suspense fallback={<FullPageSpinner />}>
         <Routes>
           {/* Public */}

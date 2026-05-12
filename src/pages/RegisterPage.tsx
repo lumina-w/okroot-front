@@ -6,6 +6,7 @@ import { ChevronLeft, ArrowRight } from 'lucide-react';
 
 import { Button, Input } from '@/components/ui';
 import { useAuthStore } from '@/stores/auth';
+import { usePageTitle } from '@/lib/usePageTitle';
 
 const schema = z
   .object({
@@ -22,6 +23,7 @@ const schema = z
 type FormData = z.infer<typeof schema>;
 
 export default function RegisterPage() {
+  usePageTitle('Crear cuenta');
   const navigate = useNavigate();
   const signIn   = useAuthStore((s) => s.signIn);
 

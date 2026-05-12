@@ -4,6 +4,7 @@ import { MainLayout } from '@/components/layout/MainLayout';
 import { Header, Card, Progress, MealAccordion } from '@/components/ui';
 import { AddFoodSheet } from '@/components/diary/AddFoodSheet';
 import { useAuthStore } from '@/stores/auth';
+import { usePageTitle } from '@/lib/usePageTitle';
 import { useDiaryStore } from '@/stores/diary';
 import type { MealSlot } from '@/types';
 
@@ -22,6 +23,7 @@ const dateLabel = new Intl.DateTimeFormat('es-AR', {
 }).format(new Date());
 
 export default function DiarioPage() {
+  usePageTitle('Mi diario');
   const user          = useAuthStore((s) => s.user);
   const { goals, entriesForSlot, totals, addEntry, removeEntry } = useDiaryStore();
   const totalsToday   = totals();

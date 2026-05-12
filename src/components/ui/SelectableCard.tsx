@@ -8,6 +8,8 @@ interface SelectableCardProps {
   subtitle?: string;
   icon?: React.ReactNode;
   id?: string;
+  /** Use "radio" when the parent is a radiogroup (single-select); defaults to "checkbox" */
+  role?: 'checkbox' | 'radio';
 }
 
 export function SelectableCard({
@@ -17,13 +19,14 @@ export function SelectableCard({
   subtitle,
   icon,
   id,
+  role = 'checkbox',
 }: SelectableCardProps) {
   return (
     <button
       type="button"
       id={id}
       onClick={onClick}
-      role="checkbox"
+      role={role}
       aria-checked={selected}
       className={cn(
         'w-full flex items-center gap-3.5 rounded-xl px-4 py-[14px]',

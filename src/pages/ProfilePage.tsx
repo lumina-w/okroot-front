@@ -4,6 +4,7 @@ import { LogOut, Wheat, Droplet, Milk } from 'lucide-react';
 
 import { BackButton, Button, Input, SelectableCard } from '@/components/ui';
 import { useAuthStore } from '@/stores/auth';
+import { usePageTitle } from '@/lib/usePageTitle';
 import type { Condition, Goal, ActivityLevel } from '@/types';
 
 const CONDITIONS: { id: Condition; title: string; subtitle: string; icon: React.ReactNode }[] = [
@@ -38,6 +39,7 @@ function conditionIdFromLabel(label: string): Condition | null {
 }
 
 export default function ProfilePage() {
+  usePageTitle('Mi perfil');
   const navigate   = useNavigate();
   const user       = useAuthStore((s) => s.user);
   const updateUser = useAuthStore((s) => s.updateUser);
@@ -149,6 +151,7 @@ export default function ProfilePage() {
                 onClick={() => { setGoal(id); setSaved(false); }}
                 title={title}
                 subtitle={subtitle}
+                role="radio"
               />
             ))}
           </div>
@@ -233,7 +236,10 @@ export default function ProfilePage() {
       </div>
 
       {/* Sticky footer */}
-      <div className="fixed bottom-0 inset-x-0 z-20 max-w-md mx-auto px-6 py-4 bg-cream border-t-hairline flex flex-col gap-2">
+      <div
+        className="fixed bottom-0 inset-x-0 z-20 max-w-md mx-auto px-6 pt-4 bg-cream border-t-hairline flex flex-col gap-2"
+        style={{ paddingBottom: 'max(16px, env(safe-area-inset-bottom, 16px))' }}
+      >
         <Button onClick={handleSave} aria-label="Guardar cambios del perfil">
           {saved ? 'Cambios guardados' : 'Guardar cambios'}
         </Button>

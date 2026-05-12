@@ -5,11 +5,13 @@ import { Search, Heart } from 'lucide-react';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Header, Pill } from '@/components/ui';
 import { useRecipesStore } from '@/stores/recipes';
+import { usePageTitle } from '@/lib/usePageTitle';
 
 const FILTERS = ['Todas', 'Desayuno', 'Almuerzo', 'Cena', 'Snack'] as const;
 type Filter = typeof FILTERS[number];
 
 export default function RecetasPage() {
+  usePageTitle('Recetas');
   const { recipes, favorites, toggleFavorite } = useRecipesStore();
 
   const [activeFilter, setActiveFilter] = useState<Filter>('Todas');

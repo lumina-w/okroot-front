@@ -12,10 +12,12 @@ export function BottomNav() {
   return (
     <nav
       aria-label="Navegación principal"
-      className="fixed bottom-0 left-0 right-0 z-30 bg-white border-t-hairline"
-      style={{ maxWidth: 448, marginInline: 'auto' }}
+      className="fixed bottom-0 left-0 right-0 z-30 bg-white border-t-hairline max-w-md mx-auto"
     >
-      <div className="grid grid-cols-3 px-4 pt-[10px] pb-[30px]">
+      <div
+        className="grid grid-cols-3 px-4 pt-[10px]"
+        style={{ paddingBottom: 'max(30px, env(safe-area-inset-bottom, 30px))' }}
+      >
         {TABS.map(({ to, label, Icon }) => (
           <NavLink
             key={to}

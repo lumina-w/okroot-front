@@ -5,6 +5,7 @@ import { Heart, Clock, ChefHat, Users, Check } from 'lucide-react';
 import { BackButton, Button, Sheet, Pill } from '@/components/ui';
 import { useRecipesStore } from '@/stores/recipes';
 import { useDiaryStore }   from '@/stores/diary';
+import { usePageTitle } from '@/lib/usePageTitle';
 import type { MealSlot } from '@/types';
 import { cn } from '@/lib/utils';
 
@@ -23,6 +24,8 @@ export default function RecetaDetailPage() {
   const addEntry = useDiaryStore((s) => s.addEntry);
 
   const recipe = recipes.find((r) => r.id === id);
+
+  usePageTitle(recipe?.name ?? 'Receta');
 
   const [mealPickerOpen, setMealPickerOpen] = useState(false);
   const [addedSlot, setAddedSlot]           = useState<MealSlot | null>(null);
@@ -213,7 +216,10 @@ export default function RecetaDetailPage() {
       </div>
 
       {/* Sticky CTA */}
-      <div className="fixed bottom-0 inset-x-0 z-20 max-w-md mx-auto px-6 py-4 bg-cream border-t-hairline">
+      <div
+        className="fixed bottom-0 inset-x-0 z-20 max-w-md mx-auto px-6 pt-4 bg-cream border-t-hairline"
+        style={{ paddingBottom: 'max(16px, env(safe-area-inset-bottom, 16px))' }}
+      >
         {addedSlot ? (
           <div className="flex items-center justify-center gap-2 py-[14px] rounded-lg bg-ok-bg">
             <Check size={18} color="var(--color-ok)" strokeWidth={2} aria-hidden="true" />

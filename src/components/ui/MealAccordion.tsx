@@ -102,10 +102,11 @@ export function MealAccordion({
           <button
             type="button"
             onClick={onAdd}
+            aria-label={`Agregar alimento a ${title}`}
             className="flex items-center gap-1.5 pt-2 font-sans font-semibold text-body-sm text-violet focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet rounded"
           >
             <Plus size={14} color="var(--color-violet)" strokeWidth={1.8} aria-hidden="true" />
-            Agregar alimento
+            <span aria-hidden="true">Agregar alimento</span>
           </button>
         </div>
       )}

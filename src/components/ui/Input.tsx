@@ -12,16 +12,19 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
   ref,
 ) {
   const generatedId = useId();
-  const inputId = id ?? generatedId;
-  const errorId = `${inputId}-error`;
+  const inputId  = id ?? generatedId;
+  const errorId  = `${inputId}-error`;
+  const suffixId = `${inputId}-suffix`;
+
+  const describedBy = [
+    error  ? errorId  : null,
+    suffix ? suffixId : null,
+  ].filter(Boolean).join(' ') || undefined;
 
   return (
     <div className="flex flex-col gap-1.5 w-full">
       {label && (
-        <label
-          htmlFor={inputId}
-          className="t-micro"
-        >
+        <label htmlFor={inputId} className="t-micro">
           {label}
         </label>
       )}
@@ -31,7 +34,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
           ref={ref}
           id={inputId}
           aria-invalid={error ? true : undefined}
-          aria-describedby={error ? errorId : undefined}
+          aria-describedby={describedBy}
           className={cn(
             'w-full px-4 py-3 rounded-lg bg-white',
             'font-sans text-body-md text-text',
@@ -39,7 +42,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
             'placeholder:text-muted',
             'transition-[border-color,box-shadow] duration-[150ms]',
             'focus:border-violet focus:shadow-[0_0_0_2px_var(--color-violet-30)]',
-            suffix && 'pr-[44px]',
+            suffix && 'pr-[52px]',
             error && [
               'border-no',
               'focus:border-no focus:shadow-[0_0_0_2px_rgba(220,38,38,0.20)]',
@@ -50,8 +53,8 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
         />
         {suffix && (
           <div
+            id={suffixId}
             className="absolute right-[14px] top-1/2 -translate-y-1/2 font-sans text-caption text-muted font-medium pointer-events-none select-none"
-            aria-hidden="true"
           >
             {suffix}
           </div>

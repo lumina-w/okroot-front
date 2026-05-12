@@ -5,6 +5,7 @@ import { MainLayout } from '@/components/layout/MainLayout';
 import { Header, VerdictCard, Pill, Spinner } from '@/components/ui';
 import { useAuthStore }    from '@/stores/auth';
 import { useScannerStore } from '@/stores/scanner';
+import { usePageTitle } from '@/lib/usePageTitle';
 import type { ScanResult, Verdict } from '@/types';
 
 const VERDICT_DOT: Record<Verdict, string> = {
@@ -14,6 +15,7 @@ const VERDICT_DOT: Record<Verdict, string> = {
 };
 
 export default function ScannerPage() {
+  usePageTitle('Scanner');
   const user       = useAuthStore((s) => s.user);
   const { history, addScan } = useScannerStore();
 

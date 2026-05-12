@@ -3,9 +3,42 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+
+    <!-- PWA & theme -->
     <meta name="theme-color" content="#FAF8F4" />
-    <meta name="description" content="Root — PWA de nutrición personalizada de Lúmina W." />
+    <meta name="theme-color" content="#2A1650" media="(prefers-color-scheme: dark)" />
+    <link rel="manifest" href="/manifest.json" />
+
+    <!-- Apple PWA -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Root" />
+
+    <!-- Windows -->
+    <meta name="msapplication-TileColor" content="#2A1650" />
+    <meta name="msapplication-tap-highlight" content="no" />
+
+    <!-- SEO -->
     <title>Root — Lúmina W</title>
+    <meta name="description" content="Nutrición personalizada para celíacas, diabéticas e intolerantes a la lactosa. Escaneá etiquetas, llevá tu diario y descubrí recetas seguras." />
+    <meta name="author" content="Lúmina W" />
+    <meta name="robots" content="index, follow" />
+
+    <!-- Open Graph -->
+    <meta property="og:type"        content="website" />
+    <meta property="og:site_name"   content="Root — Lúmina W" />
+    <meta property="og:title"       content="Root — Nutrición personalizada" />
+    <meta property="og:description" content="Nutrición personalizada para celíacas, diabéticas e intolerantes a la lactosa. Escaneá etiquetas, llevá tu diario y descubrí recetas seguras." />
+    <meta property="og:locale"      content="es_AR" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card"        content="summary" />
+    <meta name="twitter:title"       content="Root — Nutrición personalizada" />
+    <meta name="twitter:description" content="Nutrición personalizada para celíacas, diabéticas e intolerantes a la lactosa." />
+
+    <!-- Font preconnect (reduces latency for Google Fonts) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   </head>
   <body>
     <div id="root"></div>

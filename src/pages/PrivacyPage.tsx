@@ -1,6 +1,8 @@
 import { BackButton } from '@/components/ui';
+import { usePageTitle } from '@/lib/usePageTitle';
 
 export default function PrivacyPage() {
+  usePageTitle('Política de privacidad');
   return (
     <div className="screen min-h-dvh bg-cream">
       <div className="sticky top-0 z-20 bg-cream/95 px-6 py-4 flex items-center gap-3 border-b-hairline">
