@@ -139,8 +139,10 @@ export const apiRoutes = {
     healthWeek:   '/api/diary/health/week/',
   },
   recipes: {
-    list:   '/api/recipes/',
-    detail: (id: string) => `/api/recipes/${id}/`,
+    list:           '/api/recipes/',
+    detail:         (id: number | string) => `/api/recipes/${id}/`,
+    favorite:       (id: number | string) => `/api/recipes/${id}/favorite/`,
+    shoppingList:   '/api/recipes/shopping-list/',
   },
   scanner: {
     analyze:        '/api/scanner/analyze/',

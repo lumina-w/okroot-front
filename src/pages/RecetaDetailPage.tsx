@@ -1,13 +1,17 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { Heart, Clock, ChefHat, Users, Check } from 'lucide-react';
+import { Heart, Clock, ChefHat, Check } from 'lucide-react';
 
-import { BackButton, Button, Sheet, Pill } from '@/components/ui';
+import { Alert, BackButton, Button, Pill, Sheet, Spinner } from '@/components/ui';
 import { useRecipesStore } from '@/stores/recipes';
 import { useDiaryStore }   from '@/stores/diary';
-import { MEAL_TYPE_LABEL } from '@/lib/constants';
+import {
+  MEAL_TYPE_LABEL,
+  RECIPE_DIFFICULTY_LABEL,
+  RECIPE_MEAL_TYPE_EMOJI,
+} from '@/lib/constants';
 import { usePageTitle } from '@/lib/usePageTitle';
-import type { MealType } from '@/types';
+import type { MealType, Recipe } from '@/types';
 import { cn } from '@/lib/utils';
 
 const MEAL_OPTIONS: { type: MealType; emoji: string; label: string }[] = [
@@ -17,20 +21,60 @@ const MEAL_OPTIONS: { type: MealType; emoji: string; label: string }[] = [
   { type: 'snack',     emoji: '🍎', label: MEAL_TYPE_LABEL.snack     },
 ];
 
+function recipeTags(recipe: Recipe): string[] {
+  const tags: string[] = [];
+  if (recipe.is_sin_tacc)    tags.push('Sin TACC');
+  if (recipe.is_sin_lactosa) tags.push('Sin lactosa');
+  if (recipe.is_sin_azucar)  tags.push('Sin azúcar');
+  if (recipe.is_bajo_ig)     tags.push('Bajo IG');
+  return tags;
+}
+
 export default function RecetaDetailPage() {
-  const { id }     = useParams<{ id: string }>();
-  const navigate   = useNavigate();
+  const { id }   = useParams<{ id: string }>();
+  const navigate = useNavigate();
 
-  const { recipes, favorites, toggleFavorite } = useRecipesStore();
+  const recipe          = useRecipesStore((s) => s.currentRecipe);
+  const detailLoading   = useRecipesStore((s) => s.detailLoading);
+  const detailError     = useRecipesStore((s) => s.detailError);
+  const favorites       = useRecipesStore((s) => s.favorites);
+  const getRecipeDetail = useRecipesStore((s) => s.getRecipeDetail);
+  const toggleFavorite  = useRecipesStore((s) => s.toggleFavorite);
+
   const createEntry = useDiaryStore((s) => s.createEntry);
-
-  const recipe = recipes.find((r) => r.id === id);
 
   usePageTitle(recipe?.name ?? 'Receta');
 
   const [mealPickerOpen, setMealPickerOpen] = useState(false);
   const [addedType, setAddedType]           = useState<MealType | null>(null);
   const [adding, setAdding]                 = useState(false);
+
+  const recipeIdNum = id ? Number(id) : NaN;
+
+  useEffect(() => {
+    if (!Number.isFinite(recipeIdNum)) return;
+    void getRecipeDetail(recipeIdNum);
+  }, [recipeIdNum, getRecipeDetail]);
+
+  if (detailLoading && !recipe) {
+    return (
+      <div className="min-h-dvh flex items-center justify-center">
+        <Spinner size={32} />
+      </div>
+    );
+  }
+
+  if (detailError && !recipe) {
+    return (
+      <div className="screen min-h-dvh flex flex-col gap-4 px-6 py-12">
+        <BackButton to="/recetas" label="Recetas" />
+        <Alert variant="destructive">{detailError}</Alert>
+        <Button onClick={() => navigate('/recetas')} fullWidth={false}>
+          Ver todas las recetas
+        </Button>
+      </div>
+    );
+  }
 
   if (!recipe) {
     return (
@@ -45,19 +89,21 @@ export default function RecetaDetailPage() {
     );
   }
 
-  const isFav = favorites.includes(recipe.id);
+  const isFav = favorites.has(recipe.id);
+  const tags  = recipeTags(recipe);
+  const emoji = RECIPE_MEAL_TYPE_EMOJI[recipe.meal_type] ?? '🍽️';
 
   const handleAddToMeal = async (type: MealType) => {
     setAdding(true);
     try {
-      // The recipes catalog isn't wired to the backend yet, so we don't
-      // pass the `recipe` FK — just persist the macros as a manual entry.
       await createEntry(type, {
         food_name:          recipe.name,
-        estimated_calories: recipe.macros.kcal,
-        protein_g:          recipe.macros.protein,
-        carbs_g:            recipe.macros.carbs,
-        fat_g:              0,
+        estimated_calories: recipe.calories,
+        protein_g:          recipe.protein_g,
+        carbs_g:            recipe.carbs_g,
+        fat_g:              recipe.fat_g,
+        fiber_g:            recipe.fiber_g,
+        recipe:             recipe.id,
       });
       setAddedType(type);
       setMealPickerOpen(false);
@@ -74,8 +120,8 @@ export default function RecetaDetailPage() {
           <BackButton to="/recetas" label="Recetas" />
           <button
             type="button"
-            onClick={() => toggleFavorite(recipe.id)}
-            aria-label={isFav ? `Quitar de favoritos` : `Guardar en favoritos`}
+            onClick={() => void toggleFavorite(recipe.id, !isFav)}
+            aria-label={isFav ? 'Quitar de favoritos' : 'Guardar en favoritos'}
             aria-pressed={isFav}
             className="p-1.5 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet"
           >
@@ -90,30 +136,44 @@ export default function RecetaDetailPage() {
         </div>
 
         <article aria-labelledby="recipe-title" className="px-6 pt-6 flex flex-col gap-5">
-          {/* Hero */}
-          <div className="flex flex-col gap-3">
+          {/* Hero — image or emoji fallback */}
+          {recipe.image_url ? (
+            <img
+              src={recipe.image_url}
+              alt=""
+              className="w-full aspect-[16/10] object-cover rounded-xl border-hairline"
+            />
+          ) : (
             <div
               className="w-20 h-20 rounded-xl grid place-items-center text-[44px] border-hairline"
               style={{ background: 'rgba(237, 232, 248, 0.55)' }}
               aria-hidden="true"
             >
-              {recipe.emoji}
+              {emoji}
             </div>
-            <div>
-              <h1
-                id="recipe-title"
-                className="font-display font-semibold text-display-lg text-deep m-0 mb-1.5 leading-[1.15]"
-              >
-                {recipe.name}
-              </h1>
+          )}
+
+          <div>
+            <h1
+              id="recipe-title"
+              className="font-display font-semibold text-display-lg text-deep m-0 mb-1.5 leading-[1.15]"
+            >
+              {recipe.name}
+            </h1>
+            {recipe.description && (
+              <p className="font-sans text-body-sm text-muted m-0 mb-2 leading-[1.5]">
+                {recipe.description}
+              </p>
+            )}
+            {tags.length > 0 && (
               <ul className="flex flex-wrap gap-[5px] p-0 m-0 list-none" aria-label="Etiquetas">
-                {recipe.tags.map((tag) => (
+                {tags.map((tag) => (
                   <li key={tag}>
                     <Pill variant="condition">{tag}</Pill>
                   </li>
                 ))}
               </ul>
-            </div>
+            )}
           </div>
 
           {/* Quick stats */}
@@ -123,10 +183,10 @@ export default function RecetaDetailPage() {
             aria-label="Información rápida"
           >
             {[
-              { icon: <Clock size={16} strokeWidth={1.8} aria-hidden="true" />, value: recipe.time,        label: 'Tiempo'    },
-              { icon: <ChefHat size={16} strokeWidth={1.8} aria-hidden="true" />, value: recipe.difficulty, label: 'Dificultad' },
-              { icon: <Users size={16} strokeWidth={1.8} aria-hidden="true" />, value: `${recipe.servings ?? 1} p.`, label: 'Porciones' },
-              { icon: null, value: `${recipe.macros.kcal}`, label: 'Kcal' },
+              { icon: <Clock   size={16} strokeWidth={1.8} aria-hidden="true" />, value: `${recipe.prep_time_min} min`, label: 'Tiempo'    },
+              { icon: <ChefHat size={16} strokeWidth={1.8} aria-hidden="true" />, value: RECIPE_DIFFICULTY_LABEL[recipe.difficulty], label: 'Dificultad' },
+              { icon: null, value: MEAL_TYPE_LABEL[recipe.meal_type], label: 'Comida' },
+              { icon: null, value: `${recipe.calories}`, label: 'Kcal' },
             ].map(({ icon, value, label }) => (
               <div
                 key={label}
@@ -134,7 +194,7 @@ export default function RecetaDetailPage() {
                 className="bg-white rounded-xl border-hairline py-3 px-2 flex flex-col items-center gap-1"
               >
                 {icon && <span className="text-muted">{icon}</span>}
-                <span className="font-display font-semibold text-[14px] text-deep leading-tight">
+                <span className="font-display font-semibold text-[14px] text-deep leading-tight text-center">
                   {value}
                 </span>
                 <span className="t-micro">{label}</span>
@@ -144,13 +204,14 @@ export default function RecetaDetailPage() {
 
           {/* Macros row */}
           <div
-            className="bg-white rounded-xl border-hairline p-4 grid grid-cols-3 gap-4"
-            aria-label="Macros por porción"
+            className="bg-white rounded-xl border-hairline p-4 grid grid-cols-4 gap-4"
+            aria-label="Macronutrientes por porción"
           >
             {[
-              { v: recipe.macros.protein, l: 'Proteína', u: 'g' },
-              { v: recipe.macros.carbs,   l: 'Carbos',   u: 'g' },
-              { v: recipe.macros.kcal,    l: 'Kcal',     u: ''  },
+              { v: recipe.protein_g, l: 'Proteína', u: 'g' },
+              { v: recipe.carbs_g,   l: 'Carbos',   u: 'g' },
+              { v: recipe.fat_g,     l: 'Grasa',    u: 'g' },
+              { v: recipe.fiber_g,   l: 'Fibra',    u: 'g' },
             ].map(({ v, l, u }) => (
               <div key={l} className="flex flex-col items-center gap-0.5">
                 <span className="font-display font-semibold text-data-md text-deep leading-tight">
@@ -218,6 +279,10 @@ export default function RecetaDetailPage() {
               </ol>
             </section>
           )}
+
+          {detailError && recipe && (
+            <Alert variant="destructive">{detailError}</Alert>
+          )}
         </article>
       </div>
 
@@ -252,7 +317,7 @@ export default function RecetaDetailPage() {
           role="radiogroup"
           aria-label="Seleccioná la comida"
         >
-          {MEAL_OPTIONS.map(({ type, emoji, label }) => (
+          {MEAL_OPTIONS.map(({ type, emoji: optionEmoji, label }) => (
             <button
               key={type}
               type="button"
@@ -266,7 +331,7 @@ export default function RecetaDetailPage() {
                 adding && 'opacity-60',
               )}
             >
-              <span className="text-[20px] leading-none" aria-hidden="true">{emoji}</span>
+              <span className="text-[20px] leading-none" aria-hidden="true">{optionEmoji}</span>
               <span className="font-display font-semibold text-display-sm text-text">
                 {label}
               </span>

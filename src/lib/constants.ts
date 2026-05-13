@@ -30,7 +30,7 @@ export const ACTIVITY_LEVEL_REVERSE: Record<string, string> = Object.fromEntries
 
 /* ── Diary meal types ─────────────────────────────────────── */
 
-import type { MealSlot, MealType } from '@/types';
+import type { MealSlot, MealType, RecipeDifficulty } from '@/types';
 
 export const MEAL_TYPE_LABEL: Record<MealType, string> = {
   breakfast: 'Desayuno',
@@ -52,4 +52,18 @@ export const MEAL_SLOT_TO_TYPE: Record<MealSlot, MealType> = {
   almuerzo: 'lunch',
   cena:     'dinner',
   snack:    'snack',
+};
+
+/* ── Recipes ──────────────────────────────────────────────── */
+
+export const RECIPE_DIFFICULTY_LABEL: Record<RecipeDifficulty, string> = {
+  easy:   'Fácil',
+  medium: 'Medio',
+};
+
+export const RECIPE_MEAL_TYPE_EMOJI: Record<MealType, string> = {
+  breakfast: '🥣',
+  lunch:     '🥗',
+  dinner:    '🍽️',
+  snack:     '🍎',
 };
