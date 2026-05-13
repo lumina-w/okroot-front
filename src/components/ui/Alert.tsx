@@ -1,10 +1,11 @@
 import { cn } from '@/lib/utils';
 
-export type AlertVariant = 'destructive' | 'info';
+export type AlertVariant = 'destructive' | 'info' | 'success';
 
 const VARIANT_CLASSES: Record<AlertVariant, string> = {
   destructive: 'bg-no-bg text-no-text',
   info:        'bg-lavender text-violet',
+  success:     'bg-ok-bg text-ok-text',
 };
 
 interface AlertProps {

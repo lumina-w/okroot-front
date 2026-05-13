@@ -6,6 +6,7 @@ import { Header, VerdictCard, Pill, Spinner } from '@/components/ui';
 import { useAuthStore }    from '@/stores/auth';
 import { useScannerStore } from '@/stores/scanner';
 import { usePageTitle } from '@/lib/usePageTitle';
+import { getConditionsFromUser } from '@/lib/utils';
 import type { ScanResult, Verdict } from '@/types';
 
 const VERDICT_DOT: Record<Verdict, string> = {
@@ -57,7 +58,8 @@ export default function ScannerPage() {
         title="Escanear etiqueta"
         avatar={(user?.name ?? 'A').slice(0, 1).toUpperCase()}
         avatarTo="/perfil"
-        badges={user?.conditions}
+        badges={getConditionsFromUser(user)}
+        noBadgesLabel="Sin restricciones"
       />
 
       <div className="px-6 pt-5 flex flex-col gap-5">
