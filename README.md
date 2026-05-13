@@ -50,10 +50,10 @@ VITE_APP_ENV=development
 
 ```
 src/
-├── components/     UI components (vacío)
-├── pages/          Route screens (vacío)
+├── components/     ProtectedRoute, diary/AddFoodSheet, layout/MainLayout, ui/* (14 componentes)
+├── pages/          11 pantallas (Login, Register, Onboarding, Scanner, Diario, Recetas, RecetaDetail, Profile, ResetPassword, Terms, Privacy)
 ├── hooks/          Custom hooks (vacío)
-├── stores/         Zustand stores (auth.ts, app.ts)
+├── stores/         Zustand stores (auth.ts, diary.ts, scanner.ts, recipes.ts)
 ├── styles/         globals.css con tokens + fuentes
 ├── lib/            db.ts (Dexie), api.ts, utils.ts
 ├── types/          Tipos base (User, Meal, Recipe)
