@@ -5,15 +5,16 @@ import { Heart, Clock, ChefHat, Users, Check } from 'lucide-react';
 import { BackButton, Button, Sheet, Pill } from '@/components/ui';
 import { useRecipesStore } from '@/stores/recipes';
 import { useDiaryStore }   from '@/stores/diary';
+import { MEAL_TYPE_LABEL } from '@/lib/constants';
 import { usePageTitle } from '@/lib/usePageTitle';
-import type { MealSlot } from '@/types';
+import type { MealType } from '@/types';
 import { cn } from '@/lib/utils';
 
-const MEAL_SLOTS: { slot: MealSlot; emoji: string; label: string }[] = [
-  { slot: 'desayuno', emoji: '☀️', label: 'Desayuno' },
-  { slot: 'almuerzo', emoji: '🌤️', label: 'Almuerzo' },
-  { slot: 'cena',     emoji: '🌙', label: 'Cena'     },
-  { slot: 'snack',    emoji: '🍎', label: 'Snack'    },
+const MEAL_OPTIONS: { type: MealType; emoji: string; label: string }[] = [
+  { type: 'breakfast', emoji: '☀️', label: MEAL_TYPE_LABEL.breakfast },
+  { type: 'lunch',     emoji: '🌤️', label: MEAL_TYPE_LABEL.lunch     },
+  { type: 'dinner',    emoji: '🌙', label: MEAL_TYPE_LABEL.dinner    },
+  { type: 'snack',     emoji: '🍎', label: MEAL_TYPE_LABEL.snack     },
 ];
 
 export default function RecetaDetailPage() {
@@ -21,14 +22,15 @@ export default function RecetaDetailPage() {
   const navigate   = useNavigate();
 
   const { recipes, favorites, toggleFavorite } = useRecipesStore();
-  const addEntry = useDiaryStore((s) => s.addEntry);
+  const createEntry = useDiaryStore((s) => s.createEntry);
 
   const recipe = recipes.find((r) => r.id === id);
 
   usePageTitle(recipe?.name ?? 'Receta');
 
   const [mealPickerOpen, setMealPickerOpen] = useState(false);
-  const [addedSlot, setAddedSlot]           = useState<MealSlot | null>(null);
+  const [addedType, setAddedType]           = useState<MealType | null>(null);
+  const [adding, setAdding]                 = useState(false);
 
   if (!recipe) {
     return (
@@ -45,19 +47,23 @@ export default function RecetaDetailPage() {
 
   const isFav = favorites.includes(recipe.id);
 
-  const handleAddToMeal = (slot: MealSlot) => {
-    addEntry({
-      mealSlot: slot,
-      name:     recipe.name,
-      macros: {
-        kcal:    recipe.macros.kcal,
-        protein: recipe.macros.protein,
-        carbs:   recipe.macros.carbs,
-        fat:     0,
-      },
-    });
-    setAddedSlot(slot);
-    setMealPickerOpen(false);
+  const handleAddToMeal = async (type: MealType) => {
+    setAdding(true);
+    try {
+      // The recipes catalog isn't wired to the backend yet, so we don't
+      // pass the `recipe` FK — just persist the macros as a manual entry.
+      await createEntry(type, {
+        food_name:          recipe.name,
+        estimated_calories: recipe.macros.kcal,
+        protein_g:          recipe.macros.protein,
+        carbs_g:            recipe.macros.carbs,
+        fat_g:              0,
+      });
+      setAddedType(type);
+      setMealPickerOpen(false);
+    } finally {
+      setAdding(false);
+    }
   };
 
   return (
@@ -220,17 +226,17 @@ export default function RecetaDetailPage() {
         className="fixed bottom-0 inset-x-0 z-20 max-w-md mx-auto px-6 pt-4 bg-cream border-t-hairline"
         style={{ paddingBottom: 'max(16px, env(safe-area-inset-bottom, 16px))' }}
       >
-        {addedSlot ? (
+        {addedType ? (
           <div className="flex items-center justify-center gap-2 py-[14px] rounded-lg bg-ok-bg">
             <Check size={18} color="var(--color-ok)" strokeWidth={2} aria-hidden="true" />
             <span className="font-sans font-semibold text-body-sm text-ok-text">
               Agregado a{' '}
-              {MEAL_SLOTS.find((m) => m.slot === addedSlot)?.label ?? addedSlot}
+              {MEAL_OPTIONS.find((m) => m.type === addedType)?.label ?? addedType}
             </span>
           </div>
         ) : (
-          <Button onClick={() => setMealPickerOpen(true)}>
-            Agregar al diario
+          <Button onClick={() => setMealPickerOpen(true)} disabled={adding}>
+            {adding ? 'Agregando…' : 'Agregar al diario'}
           </Button>
         )}
       </div>
@@ -246,16 +252,18 @@ export default function RecetaDetailPage() {
           role="radiogroup"
           aria-label="Seleccioná la comida"
         >
-          {MEAL_SLOTS.map(({ slot, emoji, label }) => (
+          {MEAL_OPTIONS.map(({ type, emoji, label }) => (
             <button
-              key={slot}
+              key={type}
               type="button"
-              onClick={() => handleAddToMeal(slot)}
+              onClick={() => handleAddToMeal(type)}
+              disabled={adding}
               className={cn(
                 'flex items-center gap-3 w-full bg-white rounded-xl border-hairline px-4 py-3.5',
                 'text-left transition-colors duration-[150ms] hover:bg-mist',
                 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet',
                 'active:scale-[0.99]',
+                adding && 'opacity-60',
               )}
             >
               <span className="text-[20px] leading-none" aria-hidden="true">{emoji}</span>

@@ -131,8 +131,12 @@ export const apiRoutes = {
     triggers:   '/api/auth/triggers/',
   },
   diary: {
-    list:   '/api/diary/',
-    detail: (id: string) => `/api/diary/${id}/`,
+    day:          '/api/diary/',
+    entries:      '/api/diary/entries/',
+    entryDetail:  (id: number | string) => `/api/diary/entries/${id}/`,
+    week:         '/api/diary/week/',
+    health:       '/api/diary/health/',
+    healthWeek:   '/api/diary/health/week/',
   },
   recipes: {
     list:   '/api/recipes/',

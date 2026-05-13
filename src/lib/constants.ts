@@ -27,3 +27,29 @@ export const FIT_GOAL_REVERSE: Record<string, string> = Object.fromEntries(
 export const ACTIVITY_LEVEL_REVERSE: Record<string, string> = Object.fromEntries(
   Object.entries(ACTIVITY_LEVEL_MAP).map(([k, v]) => [v, k]),
 );
+
+/* ── Diary meal types ─────────────────────────────────────── */
+
+import type { MealSlot, MealType } from '@/types';
+
+export const MEAL_TYPE_LABEL: Record<MealType, string> = {
+  breakfast: 'Desayuno',
+  lunch:     'Almuerzo',
+  dinner:    'Cena',
+  snack:     'Snack',
+};
+
+export const MEAL_TYPE_EMOJI: Record<MealType, string> = {
+  breakfast: '🌅',
+  lunch:     '🍽️',
+  dinner:    '🌙',
+  snack:     '🥜',
+};
+
+/** Bridge for legacy surfaces that still use Spanish slot codes. */
+export const MEAL_SLOT_TO_TYPE: Record<MealSlot, MealType> = {
+  desayuno: 'breakfast',
+  almuerzo: 'lunch',
+  cena:     'dinner',
+  snack:    'snack',
+};

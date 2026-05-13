@@ -100,6 +100,69 @@ export interface ScanResult {
 
 /* ── Diary ──────────────────────────────────────────────── */
 
+/** Backend enum for `meal_type`. */
+export type MealType = 'breakfast' | 'lunch' | 'dinner' | 'snack';
+
+export const MEAL_TYPES: MealType[] = ['breakfast', 'lunch', 'dinner', 'snack'];
+
+export interface MealEntry {
+  id: number;
+  /** FK to DayLog */
+  day_log?: number;
+  meal_type: MealType;
+  food_name: string;
+  estimated_calories?: number | null;
+  protein_g?: number | null;
+  carbs_g?: number | null;
+  fat_g?: number | null;
+  fiber_g?: number | null;
+  /** FK to Recipe (numeric backend id) */
+  recipe?: number | null;
+  notes?: string | null;
+  idempotency_key?: string;
+  synced_at?: string;
+  created_at?: string;
+}
+
+export interface DayLog {
+  id?: number;
+  user?: number;
+  /** YYYY-MM-DD */
+  date: string;
+  entries?: MealEntry[];
+  total_calories?: number;
+  total_protein?: number;
+  total_carbs?: number;
+  total_fat?: number;
+  total_fiber?: number;
+}
+
+export type EnergyLevel = 1 | 2 | 3 | 4 | 5;
+
+export interface DailyHealthLog {
+  id?: number;
+  user?: number;
+  date: string;
+  glucose_mg_dl?: number | null;
+  energy_level?: EnergyLevel;
+  skin_status?: string | null;
+  notes?: string | null;
+  created_at?: string;
+}
+
+export interface WeekSummary {
+  days: (DayLog & { health_log?: DailyHealthLog })[];
+  avg_calories?: number;
+  avg_protein?: number;
+  avg_carbs?: number;
+  avg_fat?: number;
+}
+
+/* ── Diary (legacy / display-only) ─────────────────────────
+ * Legacy Spanish-coded shape kept around for any surface that
+ * hasn't migrated yet. Treat as opt-in.
+ * ────────────────────────────────────────────────────────── */
+
 export type MealSlot = 'desayuno' | 'almuerzo' | 'cena' | 'snack';
 
 export const MEAL_SLOTS: MealSlot[] = ['desayuno', 'almuerzo', 'cena', 'snack'];

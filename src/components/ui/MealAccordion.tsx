@@ -1,15 +1,23 @@
 import { useState } from 'react';
 import { ChevronDown, Trash2, Plus } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import type { DiaryEntry } from '@/types';
+import type { MealEntry } from '@/types';
 
 interface MealAccordionProps {
   emoji: string;
   title: string;
   kcalGoal: number;
-  items: DiaryEntry[];
+  items: MealEntry[];
   onAdd: () => void;
-  onRemove: (id: string) => void;
+  onRemove: (id: number) => void;
+}
+
+function entryMacroLine(item: MealEntry): string {
+  const parts: string[] = [];
+  if (item.estimated_calories != null) parts.push(`${Math.round(item.estimated_calories)} kcal`);
+  if (item.protein_g != null)          parts.push(`P ${item.protein_g}g`);
+  if (item.carbs_g != null)            parts.push(`C ${item.carbs_g}g`);
+  return parts.join(' · ');
 }
 
 export function MealAccordion({
@@ -21,7 +29,10 @@ export function MealAccordion({
   onRemove,
 }: MealAccordionProps) {
   const [open, setOpen] = useState(items.length > 0);
-  const totalKcal = items.reduce((sum, x) => sum + x.macros.kcal, 0);
+  const totalKcal = items.reduce(
+    (sum, x) => sum + (x.estimated_calories ?? 0),
+    0,
+  );
   const panelId = `meal-${title.toLowerCase()}-panel`;
   const buttonId = `meal-${title.toLowerCase()}-btn`;
 
@@ -42,8 +53,8 @@ export function MealAccordion({
         <span className="flex-1 text-left font-display font-semibold text-display-sm text-text">
           {title}
         </span>
-        <span className="font-sans text-caption text-muted" aria-label={`${totalKcal} de ${kcalGoal} kcal consumidas`}>
-          {totalKcal}/{kcalGoal} kcal
+        <span className="font-sans text-caption text-muted" aria-label={`${Math.round(totalKcal)} de ${kcalGoal} kcal consumidas`}>
+          {Math.round(totalKcal)}/{kcalGoal} kcal
         </span>
         <ChevronDown
           size={16}
@@ -66,36 +77,41 @@ export function MealAccordion({
             </p>
           ) : (
             <ul className="p-0 m-0 list-none">
-              {items.map((item, index) => (
-                <li
-                  key={item.id}
-                  className={cn(
-                    'flex items-center gap-[10px] py-2',
-                    index < items.length - 1 && 'border-b-hairline',
-                  )}
-                >
-                  <div
-                    className="w-2 h-2 rounded-full bg-ok shrink-0"
-                    aria-hidden="true"
-                  />
-                  <div className="flex-1 min-w-0">
-                    <p className="font-sans font-medium text-body-sm text-text m-0 truncate">
-                      {item.name}
-                    </p>
-                    <p className="font-sans text-caption text-muted m-0">
-                      {item.macros.kcal} kcal · P {item.macros.protein}g · C {item.macros.carbs}g
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => onRemove(item.id)}
-                    className="p-1 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet"
-                    aria-label={`Eliminar ${item.name}`}
+              {items.map((item, index) => {
+                const macroLine = entryMacroLine(item);
+                return (
+                  <li
+                    key={item.id}
+                    className={cn(
+                      'flex items-center gap-[10px] py-2',
+                      index < items.length - 1 && 'border-b-hairline',
+                    )}
                   >
-                    <Trash2 size={16} color="var(--color-muted)" strokeWidth={1.8} aria-hidden="true" />
-                  </button>
-                </li>
-              ))}
+                    <div
+                      className="w-2 h-2 rounded-full bg-ok shrink-0"
+                      aria-hidden="true"
+                    />
+                    <div className="flex-1 min-w-0">
+                      <p className="font-sans font-medium text-body-sm text-text m-0 truncate">
+                        {item.food_name}
+                      </p>
+                      {macroLine && (
+                        <p className="font-sans text-caption text-muted m-0">
+                          {macroLine}
+                        </p>
+                      )}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => onRemove(item.id)}
+                      className="p-1 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet"
+                      aria-label={`Eliminar ${item.food_name}`}
+                    >
+                      <Trash2 size={16} color="var(--color-muted)" strokeWidth={1.8} aria-hidden="true" />
+                    </button>
+                  </li>
+                );
+              })}
             </ul>
           )}
 
