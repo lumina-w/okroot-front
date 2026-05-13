@@ -13,6 +13,7 @@ export { MealAccordion } from './MealAccordion';
 export { Sheet }         from './Sheet';
 export { BackButton }    from './BackButton';
 export { Alert }         from './Alert';
+export { SyncStatusBadge } from './SyncStatusBadge';
 
 export type { ButtonVariant }   from './Button';
 export type { PillVariant }     from './Pill';

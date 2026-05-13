@@ -2,7 +2,9 @@ import axios from 'axios';
 import { create } from 'zustand';
 
 import { apiClient, apiRoutes } from '@/lib/api';
-import type { ScanResult } from '@/types';
+import { addPendingOp, db, generateIdempotencyKey } from '@/lib/db';
+import { connectivityManager } from '@/lib/connectivity';
+import type { ScanResult, StoredScan } from '@/types';
 
 interface AnalyzeResponse {
   data: ScanResult;
@@ -20,7 +22,7 @@ interface HistoryResponse {
 interface AnalyzePayload {
   image_base64: string;
   media_type: string;
-  idempotency_key?: string;
+  idempotency_key: string;
 }
 
 interface ScannerState {
@@ -49,6 +51,16 @@ function parseErrorDetail(err: unknown, fallback: string): string {
   return detail ?? fallback;
 }
 
+function pendingResult(stored: StoredScan, localId: number): ScanResult {
+  return {
+    id: localId,
+    verdict: 'unknown',
+    analysis_text: 'Pendiente de análisis. Se completará cuando vuelvas online.',
+    risk_level: 'unknown',
+    created_at: stored.created_at,
+  };
+}
+
 export const useScannerStore = create<ScannerState & ScannerActions>((set, get) => ({
   currentResult: null,
   isLoading: false,
@@ -61,17 +73,67 @@ export const useScannerStore = create<ScannerState & ScannerActions>((set, get) 
 
   analyzeScan: async (imageBase64, mediaType) => {
     set({ isLoading: true, error: null, currentResult: null });
+    const idempotencyKey = generateIdempotencyKey();
+
     try {
       const payload: AnalyzePayload = {
         image_base64: imageBase64,
         media_type:   mediaType,
+        idempotency_key: idempotencyKey,
       };
       const { data } = await apiClient.post<AnalyzeResponse>(
         apiRoutes.scanner.analyze,
         payload,
       );
+
+      const now = new Date().toISOString();
+      await db.scans.add({
+        backend_id: data.data.id,
+        image_data: imageBase64,
+        media_type: mediaType,
+        analysis: {
+          verdict: data.data.verdict,
+          safe: data.data.risk_level === 'safe',
+          details: data.data.analysis_text,
+        },
+        idempotency_key: idempotencyKey,
+        synced: true,
+        synced_at: now,
+        created_at: now,
+      });
+
       set({ currentResult: data.data, isLoading: false });
     } catch (err) {
+      const isOffline = !connectivityManager.isOnline() ||
+        (axios.isAxiosError(err) && !err.response);
+
+      if (isOffline) {
+        const now = new Date().toISOString();
+        const stored: StoredScan = {
+          image_data: imageBase64,
+          media_type: mediaType,
+          analysis: { verdict: 'pending', safe: false, details: '' },
+          idempotency_key: idempotencyKey,
+          synced: false,
+          created_at: now,
+        };
+        const localId = await db.scans.add(stored);
+
+        await addPendingOp(
+          'scan',
+          'create',
+          { image_base64: imageBase64, media_type: mediaType },
+          idempotencyKey,
+        );
+
+        set({
+          currentResult: pendingResult(stored, localId),
+          error: 'Sin conexión. Lo sincronizaremos cuando vuelvas online.',
+          isLoading: false,
+        });
+        return;
+      }
+
       if (axios.isAxiosError(err) && err.response?.status === 429) {
         set({
           error:
@@ -80,6 +142,7 @@ export const useScannerStore = create<ScannerState & ScannerActions>((set, get) 
         });
         return;
       }
+
       set({
         error: parseErrorDetail(err, 'No pudimos analizar la etiqueta. Intentá de nuevo.'),
         isLoading: false,
@@ -112,8 +175,6 @@ export const useScannerStore = create<ScannerState & ScannerActions>((set, get) 
   deleteEntry: async (id) => {
     try {
       await apiClient.delete(apiRoutes.scanner.historyDetail(id));
-      // Drop the entry locally and refresh from page 1 so pagination
-      // stays consistent.
       set((state) => ({ history: state.history.filter((h) => h.id !== id) }));
       await get().fetchHistory(1);
     } catch (err) {
