@@ -131,12 +131,24 @@ export const apiRoutes = {
     triggers:   '/api/auth/triggers/',
   },
   diary: {
-    list:   '/api/diary/',
-    detail: (id: string) => `/api/diary/${id}/`,
+    day:          '/api/diary/',
+    entries:      '/api/diary/entries/',
+    entryDetail:  (id: number | string) => `/api/diary/entries/${id}/`,
+    week:         '/api/diary/week/',
+    health:       '/api/diary/health/',
+    healthWeek:   '/api/diary/health/week/',
   },
   recipes: {
-    list:   '/api/recipes/',
-    detail: (id: string) => `/api/recipes/${id}/`,
+    list:           '/api/recipes/',
+    detail:         (id: number | string) => `/api/recipes/${id}/`,
+    favorite:       (id: number | string) => `/api/recipes/${id}/favorite/`,
+    shoppingList:   '/api/recipes/shopping-list/',
+  },
+  insights: {
+    weekly:   '/api/insights/weekly/',
+    streak:   '/api/insights/streak/',
+    glycemic: '/api/insights/glycemic/',
+    water:    '/api/insights/water/',
   },
   scanner: {
     analyze:        '/api/scanner/analyze/',

@@ -3,33 +3,36 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 
-import { Sheet, Button, Input } from '@/components/ui';
+import { Alert, Sheet, Button, Input } from '@/components/ui';
 import { useScannerStore } from '@/stores/scanner';
 import { useDiaryStore }   from '@/stores/diary';
-import type { MealSlot } from '@/types';
+import type { MealType } from '@/types';
 import { cn } from '@/lib/utils';
 
 interface AddFoodSheetProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  mealSlot: MealSlot;
+  mealType: MealType;
   mealLabel: string;
 }
 
 const manualSchema = z.object({
-  name:    z.string().min(2, 'Ingresá el nombre del alimento'),
-  kcal:    z.coerce.number().min(0, 'Valor inválido').max(9999),
-  protein: z.coerce.number().min(0, 'Valor inválido').max(999),
-  carbs:   z.coerce.number().min(0, 'Valor inválido').max(999),
-  fat:     z.coerce.number().min(0, 'Valor inválido').max(999),
+  food_name:          z.string().min(2, 'Ingresá el nombre del alimento'),
+  estimated_calories: z.coerce.number().min(0, 'Valor inválido').max(9999),
+  protein_g:          z.coerce.number().min(0, 'Valor inválido').max(999),
+  carbs_g:            z.coerce.number().min(0, 'Valor inválido').max(999),
+  fat_g:              z.coerce.number().min(0, 'Valor inválido').max(999),
+  fiber_g:            z.coerce.number().min(0, 'Valor inválido').max(999),
+  notes:              z.string().max(500).optional(),
 });
 
 type ManualFormData = z.infer<typeof manualSchema>;
 
 type Tab = 'historial' | 'manual';
 
-export function AddFoodSheet({ open, onOpenChange, mealSlot, mealLabel }: AddFoodSheetProps) {
-  const [tab, setTab] = useState<Tab>('historial');
+export function AddFoodSheet({ open, onOpenChange, mealType, mealLabel }: AddFoodSheetProps) {
+  const [tab, setTab] = useState<Tab>('manual');
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   const rawHistory = useScannerStore((s) => s.history);
   // The diary's "Del historial" tab needs name + macros, which the backend
@@ -40,7 +43,7 @@ export function AddFoodSheet({ open, onOpenChange, mealSlot, mealLabel }: AddFoo
     (s): s is typeof s & { name: string; macros: NonNullable<typeof s.macros> } =>
       typeof s.name === 'string' && s.macros != null,
   );
-  const addEntry = useDiaryStore((s) => s.addEntry);
+  const createEntry = useDiaryStore((s) => s.createEntry);
 
   const {
     register,
@@ -49,22 +52,53 @@ export function AddFoodSheet({ open, onOpenChange, mealSlot, mealLabel }: AddFoo
     formState: { errors, isSubmitting },
   } = useForm<ManualFormData>({
     resolver: zodResolver(manualSchema),
-    defaultValues: { kcal: 0, protein: 0, carbs: 0, fat: 0 },
+    defaultValues: {
+      estimated_calories: 0,
+      protein_g: 0,
+      carbs_g: 0,
+      fat_g: 0,
+      fiber_g: 0,
+    },
   });
 
-  const handleAddFromHistory = (scan: typeof history[0]) => {
-    addEntry({ mealSlot, name: scan.name, macros: scan.macros });
+  const closeSheet = () => {
+    reset();
+    setSubmitError(null);
     onOpenChange(false);
   };
 
-  const onManualSubmit = (data: ManualFormData) => {
-    addEntry({
-      mealSlot,
-      name: data.name,
-      macros: { kcal: data.kcal, protein: data.protein, carbs: data.carbs, fat: data.fat },
-    });
-    reset();
-    onOpenChange(false);
+  const handleAddFromHistory = async (scan: typeof history[0]) => {
+    setSubmitError(null);
+    try {
+      await createEntry(mealType, {
+        food_name:          scan.name,
+        estimated_calories: scan.macros.kcal,
+        protein_g:          scan.macros.protein,
+        carbs_g:            scan.macros.carbs,
+        fat_g:              scan.macros.fat,
+      });
+      closeSheet();
+    } catch {
+      setSubmitError('No pudimos agregar la entrada.');
+    }
+  };
+
+  const onManualSubmit = async (data: ManualFormData) => {
+    setSubmitError(null);
+    try {
+      await createEntry(mealType, {
+        food_name:          data.food_name,
+        estimated_calories: data.estimated_calories,
+        protein_g:          data.protein_g,
+        carbs_g:            data.carbs_g,
+        fat_g:              data.fat_g,
+        fiber_g:            data.fiber_g,
+        notes:              data.notes?.trim() || null,
+      });
+      closeSheet();
+    } catch {
+      setSubmitError('No pudimos agregar la entrada.');
+    }
   };
 
   return (
@@ -101,6 +135,12 @@ export function AddFoodSheet({ open, onOpenChange, mealSlot, mealLabel }: AddFoo
         ))}
       </div>
 
+      {submitError && (
+        <div className="px-6 pt-3">
+          <Alert variant="destructive">{submitError}</Alert>
+        </div>
+      )}
+
       {/* Historial tab */}
       <div
         id="tab-panel-historial"
@@ -111,7 +151,7 @@ export function AddFoodSheet({ open, onOpenChange, mealSlot, mealLabel }: AddFoo
       >
         {history.length === 0 ? (
           <p className="font-sans text-body-sm text-muted text-center py-10 m-0">
-            Todavía no escaneaste nada hoy.{' '}
+            Todavía no escaneaste nada con macros nutricionales.{' '}
             <span className="text-violet">Usá el Scanner primero →</span>
           </p>
         ) : (
@@ -162,8 +202,8 @@ export function AddFoodSheet({ open, onOpenChange, mealSlot, mealLabel }: AddFoo
             label="Nombre del alimento"
             placeholder="Ej: Manzana verde mediana"
             autoComplete="off"
-            error={errors.name?.message}
-            {...register('name')}
+            error={errors.food_name?.message}
+            {...register('food_name')}
           />
           <div className="grid grid-cols-2 gap-3">
             <Input
@@ -172,8 +212,8 @@ export function AddFoodSheet({ open, onOpenChange, mealSlot, mealLabel }: AddFoo
               inputMode="numeric"
               placeholder="0"
               suffix="kcal"
-              error={errors.kcal?.message}
-              {...register('kcal')}
+              error={errors.estimated_calories?.message}
+              {...register('estimated_calories')}
             />
             <Input
               label="Proteína"
@@ -181,8 +221,8 @@ export function AddFoodSheet({ open, onOpenChange, mealSlot, mealLabel }: AddFoo
               inputMode="decimal"
               placeholder="0"
               suffix="g"
-              error={errors.protein?.message}
-              {...register('protein')}
+              error={errors.protein_g?.message}
+              {...register('protein_g')}
             />
             <Input
               label="Carbos"
@@ -190,8 +230,8 @@ export function AddFoodSheet({ open, onOpenChange, mealSlot, mealLabel }: AddFoo
               inputMode="decimal"
               placeholder="0"
               suffix="g"
-              error={errors.carbs?.message}
-              {...register('carbs')}
+              error={errors.carbs_g?.message}
+              {...register('carbs_g')}
             />
             <Input
               label="Grasa"
@@ -199,13 +239,29 @@ export function AddFoodSheet({ open, onOpenChange, mealSlot, mealLabel }: AddFoo
               inputMode="decimal"
               placeholder="0"
               suffix="g"
-              error={errors.fat?.message}
-              {...register('fat')}
+              error={errors.fat_g?.message}
+              {...register('fat_g')}
+            />
+            <Input
+              label="Fibra"
+              type="number"
+              inputMode="decimal"
+              placeholder="0"
+              suffix="g"
+              error={errors.fiber_g?.message}
+              {...register('fiber_g')}
             />
           </div>
+          <Input
+            label="Notas (opcional)"
+            placeholder="Cómo te cayó, hora, etc."
+            autoComplete="off"
+            error={errors.notes?.message}
+            {...register('notes')}
+          />
           <div className="pt-1">
             <Button type="submit" disabled={isSubmitting} aria-busy={isSubmitting}>
-              Agregar a {mealLabel}
+              {isSubmitting ? 'Guardando…' : `Agregar a ${mealLabel}`}
             </Button>
           </div>
         </form>

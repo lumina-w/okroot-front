@@ -1,159 +1,180 @@
+import axios from 'axios';
 import { create } from 'zustand';
-import type { Recipe } from '@/types';
 
-const SEED_RECIPES: Recipe[] = [
-  {
-    id: 'r1',
-    emoji: '🥣',
-    name: 'Avena nocturna con cacao',
-    meal: 'Desayuno',
-    difficulty: 'Fácil',
-    time: '5 min',
-    tags: ['Sin TACC', 'Sin lactosa', 'Alto en proteína'],
-    macros: { kcal: 320, protein: 14, carbs: 42 },
-    servings: 1,
-    ingredients: [
-      '80 g de avena certificada sin TACC',
-      '200 ml de leche de almendras o arroz',
-      '1 cdta de cacao amargo sin azúcar',
-      '1 cdta de semillas de chía',
-      '1 cdta de miel o eritritol',
-      '½ banana madura',
-    ],
-    steps: [
-      'Mezclar la avena con la leche vegetal en un frasco con tapa.',
-      'Agregar el cacao, las semillas de chía y el endulzante. Revolver bien.',
-      'Tapar el frasco y refrigerar mínimo 6 horas o toda la noche.',
-      'Al servir, cortar la banana en rodajas y colocarla encima.',
-    ],
-  },
-  {
-    id: 'r2',
-    emoji: '🍳',
-    name: 'Tortilla de zucchini al horno',
-    meal: 'Almuerzo',
-    difficulty: 'Media',
-    time: '25 min',
-    tags: ['Sin TACC', 'Bajo IG', 'Vegetariana'],
-    macros: { kcal: 280, protein: 18, carbs: 12 },
-    servings: 2,
-    ingredients: [
-      '2 zucchinis medianos',
-      '4 huevos',
-      '1 cebolla chica',
-      '2 cdas de aceite de oliva',
-      'Sal, pimienta y orégano a gusto',
-    ],
-    steps: [
-      'Precalentar el horno a 180 °C.',
-      'Rallar los zucchinis y estrujarlos bien para eliminar el exceso de agua.',
-      'Saltear la cebolla en una cuchara de aceite hasta que esté transparente.',
-      'Batir los huevos con sal, pimienta y orégano.',
-      'Unir los zucchinis, la cebolla y la mezcla de huevos.',
-      'Volcar en una fuente aceitada y hornear 25 min hasta que esté firme y dorada.',
-    ],
-  },
-  {
-    id: 'r3',
-    emoji: '🥗',
-    name: 'Bowl de quinoa, palta y huevo',
-    meal: 'Almuerzo',
-    difficulty: 'Fácil',
-    time: '15 min',
-    tags: ['Sin TACC', 'Sin lactosa', 'Completa'],
-    macros: { kcal: 410, protein: 19, carbs: 38 },
-    servings: 1,
-    ingredients: [
-      '80 g de quinoa (peso seco)',
-      '1 palta/aguacate maduro',
-      '2 huevos',
-      '100 g de tomates cherry',
-      'Jugo de 1 limón',
-      'Aceite de oliva, sal y pimienta negra',
-    ],
-    steps: [
-      'Enjuagar la quinoa y cocinarla en agua con sal durante 12 min. Escurrir y dejar entibiar.',
-      'Hervir los huevos 7 minutos para yema cremosa. Pasar por agua fría antes de pelar.',
-      'Cortar la palta en láminas y los tomates por la mitad.',
-      'Armar el bowl: quinoa como base, palta, tomates y huevo cortado en cuartos.',
-      'Condimentar con jugo de limón, aceite de oliva, sal y pimienta.',
-    ],
-  },
-  {
-    id: 'r4',
-    emoji: '🐟',
-    name: 'Salmón a la plancha con verdes',
-    meal: 'Cena',
-    difficulty: 'Fácil',
-    time: '20 min',
-    tags: ['Sin TACC', 'Sin lactosa', 'Alto en Omega-3'],
-    macros: { kcal: 380, protein: 32, carbs: 8 },
-    servings: 1,
-    ingredients: [
-      '200 g de filete de salmón fresco',
-      '100 g de espinaca fresca',
-      '1 diente de ajo',
-      'Jugo de ½ limón',
-      '1 cda de aceite de oliva',
-      'Sal, pimienta y eneldo a gusto',
-    ],
-    steps: [
-      'Calentar una plancha o sartén antiadherente a fuego fuerte.',
-      'Condimentar el salmón con sal, pimienta, eneldo y jugo de limón.',
-      'Cocinar el salmón 3-4 minutos de cada lado, sin mover, para que se forme costra.',
-      'En otra sartén, calentar el aceite y dorar el ajo laminado 1 minuto.',
-      'Agregar la espinaca y saltear hasta que se reduzca. Salpimentar.',
-      'Servir el salmón sobre la cama de espinaca.',
-    ],
-  },
-  {
-    id: 'r5',
-    emoji: '🍪',
-    name: 'Galletas de banana y avena',
-    meal: 'Snack',
-    difficulty: 'Fácil',
-    time: '20 min',
-    tags: ['Sin TACC', 'Sin lactosa', 'Sin azúcar'],
-    macros: { kcal: 95, protein: 2, carbs: 16 },
-    servings: 12,
-    ingredients: [
-      '2 bananas muy maduras (con manchas negras)',
-      '150 g de avena certificada sin TACC en copos',
-      '1 cdta de canela molida',
-      '1 cda de semillas de chía (opcional)',
-      'Chips de chocolate negro sin lactosa (opcional)',
-    ],
-    steps: [
-      'Precalentar el horno a 180 °C. Forrar una bandeja con papel manteca.',
-      'Aplastar las bananas con un tenedor en un bowl hasta obtener un puré liso.',
-      'Incorporar la avena, la canela y las semillas. Mezclar hasta integrar.',
-      'Formar galletas del tamaño de una cuchara sopera sobre el papel manteca.',
-      'Hornear 12-15 minutos hasta que estén doradas en los bordes.',
-      'Dejar enfriar 10 minutos antes de manipular — se afirman al enfriar.',
-    ],
-  },
-];
+import { apiClient, apiRoutes } from '@/lib/api';
+import type { Recipe, RecipeFilters } from '@/types';
+
+interface RecipesResponse {
+  data: {
+    results: Recipe[];
+    count?: number;
+    next?: string | null;
+    previous?: string | null;
+  };
+}
+
+interface RecipeDetailResponse {
+  data: Recipe;
+}
+
+interface ShoppingListResponse {
+  data: { ingredients?: string[] } | string[];
+}
+
+function parseErrorDetail(err: unknown, fallback: string): string {
+  if (!axios.isAxiosError(err)) return fallback;
+  if (!err.response) return 'Error de conexión. Verificá tu internet.';
+  const detail = (err.response.data as { detail?: string } | undefined)?.detail;
+  return detail ?? fallback;
+}
 
 interface RecipesState {
+  // List
   recipes: Recipe[];
-  favorites: string[];
+  recipesLoading: boolean;
+  recipesError: string | null;
+  currentPage: number;
+  hasMore: boolean;
+
+  // Detail
+  currentRecipe: Recipe | null;
+  detailLoading: boolean;
+  detailError: string | null;
+
+  // Favorites — Set keeps O(1) lookups for heart icons
+  favorites: Set<number>;
+
+  // Shopping list
+  shoppingList: string[];
+  shoppingListLoading: boolean;
+  shoppingListError: string | null;
+
+  filters: RecipeFilters;
 }
 
 interface RecipesActions {
-  toggleFavorite: (id: string) => void;
-  isFavorite: (id: string) => boolean;
+  getRecipes: (page?: number) => Promise<void>;
+  getRecipeDetail: (id: number) => Promise<void>;
+  toggleFavorite: (recipeId: number, isFavorite: boolean) => Promise<void>;
+  getShoppingList: () => Promise<void>;
+  setFilters: (filters: RecipeFilters) => void;
+  clearError: () => void;
 }
 
 export const useRecipesStore = create<RecipesState & RecipesActions>((set, get) => ({
-  recipes: SEED_RECIPES,
-  favorites: ['r1', 'r3'],
+  recipes: [],
+  recipesLoading: false,
+  recipesError: null,
+  currentPage: 1,
+  hasMore: false,
 
-  toggleFavorite: (id) =>
-    set((state) => ({
-      favorites: state.favorites.includes(id)
-        ? state.favorites.filter((f) => f !== id)
-        : [...state.favorites, id],
-    })),
+  currentRecipe: null,
+  detailLoading: false,
+  detailError: null,
 
-  isFavorite: (id) => get().favorites.includes(id),
+  favorites: new Set<number>(),
+
+  shoppingList: [],
+  shoppingListLoading: false,
+  shoppingListError: null,
+
+  filters: {},
+
+  getRecipes: async (page = 1) => {
+    set({ recipesLoading: true, recipesError: null });
+    try {
+      const { data } = await apiClient.get<RecipesResponse>(apiRoutes.recipes.list, {
+        params: { page, ...get().filters },
+      });
+      const { results, next } = data.data;
+
+      // Seed the favorites Set with any `is_favorite: true` annotations the
+      // backend may have included alongside the recipes.
+      const annotatedFavorites = results
+        .filter((r) => r.is_favorite)
+        .map((r) => r.id);
+
+      set((state) => ({
+        recipes:        page === 1 ? results : [...state.recipes, ...results],
+        currentPage:    page,
+        hasMore:        Boolean(next),
+        recipesLoading: false,
+        favorites:      annotatedFavorites.length > 0
+          ? new Set([...state.favorites, ...annotatedFavorites])
+          : state.favorites,
+      }));
+    } catch (err) {
+      set({
+        recipesError: parseErrorDetail(err, 'No pudimos cargar las recetas.'),
+        recipesLoading: false,
+      });
+    }
+  },
+
+  getRecipeDetail: async (id) => {
+    set({ detailLoading: true, detailError: null });
+    try {
+      const { data } = await apiClient.get<RecipeDetailResponse>(
+        apiRoutes.recipes.detail(id),
+      );
+      set((state) => ({
+        currentRecipe: data.data,
+        detailLoading: false,
+        favorites: data.data.is_favorite
+          ? new Set(state.favorites).add(data.data.id)
+          : state.favorites,
+      }));
+    } catch (err) {
+      set({
+        detailError: parseErrorDetail(err, 'No pudimos cargar la receta.'),
+        detailLoading: false,
+      });
+    }
+  },
+
+  toggleFavorite: async (recipeId, isFavorite) => {
+    // Optimistic update — flip the Set immediately, roll back on error.
+    const prev = get().favorites;
+    const next = new Set(prev);
+    if (isFavorite) next.add(recipeId);
+    else next.delete(recipeId);
+    set({ favorites: next });
+
+    try {
+      if (isFavorite) {
+        await apiClient.post(apiRoutes.recipes.favorite(recipeId));
+      } else {
+        await apiClient.delete(apiRoutes.recipes.favorite(recipeId));
+      }
+    } catch (err) {
+      // Roll back optimistic flip.
+      set({
+        favorites: prev,
+        detailError: parseErrorDetail(err, 'No pudimos actualizar tus favoritos.'),
+      });
+    }
+  },
+
+  getShoppingList: async () => {
+    set({ shoppingListLoading: true, shoppingListError: null });
+    try {
+      const { data } = await apiClient.get<ShoppingListResponse>(
+        apiRoutes.recipes.shoppingList,
+      );
+      // Backend wrapper may be { data: { ingredients: [] } } or { data: [] }.
+      const payload = data.data;
+      const ingredients = Array.isArray(payload) ? payload : (payload.ingredients ?? []);
+      set({ shoppingList: ingredients, shoppingListLoading: false });
+    } catch (err) {
+      set({
+        shoppingList: [],
+        shoppingListError: parseErrorDetail(err, 'No pudimos cargar la lista.'),
+        shoppingListLoading: false,
+      });
+    }
+  },
+
+  setFilters: (filters) => set({ filters, currentPage: 1 }),
+
+  clearError: () => set({ recipesError: null, detailError: null }),
 }));

@@ -1,11 +1,12 @@
 import { NavLink } from 'react-router-dom';
-import { ScanLine, BookOpen, ChefHat } from 'lucide-react';
+import { ScanLine, BookOpen, ChefHat, BarChart3 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const TABS = [
-  { to: '/scanner', label: 'Scanner', Icon: ScanLine },
-  { to: '/diario',  label: 'Diario',  Icon: BookOpen  },
-  { to: '/recetas', label: 'Recetas', Icon: ChefHat   },
+  { to: '/scanner',  label: 'Scanner',  Icon: ScanLine  },
+  { to: '/diario',   label: 'Diario',   Icon: BookOpen  },
+  { to: '/recetas',  label: 'Recetas',  Icon: ChefHat   },
+  { to: '/insights', label: 'Insights', Icon: BarChart3 },
 ] as const;
 
 export function BottomNav() {
@@ -15,7 +16,7 @@ export function BottomNav() {
       className="fixed bottom-0 left-0 right-0 z-30 bg-white border-t-hairline max-w-md mx-auto"
     >
       <div
-        className="grid grid-cols-3 px-4 pt-[10px]"
+        className="grid grid-cols-4 px-4 pt-[10px]"
         style={{ paddingBottom: 'max(30px, env(safe-area-inset-bottom, 30px))' }}
       >
         {TABS.map(({ to, label, Icon }) => (
