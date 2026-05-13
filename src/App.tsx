@@ -13,6 +13,7 @@ const DiarioPage        = lazy(() => import('./pages/DiarioPage'));
 const RecetasPage       = lazy(() => import('./pages/RecetasPage'));
 const RecetaDetailPage  = lazy(() => import('./pages/RecetaDetailPage'));
 const ShoppingListPage  = lazy(() => import('./pages/ShoppingListPage'));
+const InsightsPage      = lazy(() => import('./pages/InsightsPage'));
 const ProfilePage       = lazy(() => import('./pages/ProfilePage'));
 const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage'));
 const TermsPage         = lazy(() => import('./pages/TermsPage'));
@@ -103,6 +104,14 @@ export default function App() {
             element={
               <ProtectedRoute>
                 <ShoppingListPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/insights"
+            element={
+              <ProtectedRoute>
+                <InsightsPage />
               </ProtectedRoute>
             }
           />

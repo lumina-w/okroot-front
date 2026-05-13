@@ -144,6 +144,12 @@ export const apiRoutes = {
     favorite:       (id: number | string) => `/api/recipes/${id}/favorite/`,
     shoppingList:   '/api/recipes/shopping-list/',
   },
+  insights: {
+    weekly:   '/api/insights/weekly/',
+    streak:   '/api/insights/streak/',
+    glycemic: '/api/insights/glycemic/',
+    water:    '/api/insights/water/',
+  },
   scanner: {
     analyze:        '/api/scanner/analyze/',
     history:        '/api/scanner/history/',

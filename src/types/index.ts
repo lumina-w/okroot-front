@@ -232,6 +232,48 @@ export interface RecipeFilters {
   favorites?: boolean;
 }
 
+/* ── Insights ───────────────────────────────────────────── */
+
+export interface WeeklySummary {
+  avg_calories: number;
+  avg_protein: number;
+  avg_carbs: number;
+  avg_fat: number;
+  days_logged: number;
+  alerts: string[];
+  current_streak: number;
+  best_streak: number;
+}
+
+export interface StreakDay {
+  /** YYYY-MM-DD */
+  date: string;
+  logged: boolean;
+}
+
+export interface StreakData {
+  current: number;
+  best: number;
+  history: StreakDay[];
+}
+
+export interface GlycemicData {
+  avg_glucose: number;
+  min: number;
+  max: number;
+  readings_count: number;
+  /** `[low, high]` mg/dL */
+  target_range: [number, number];
+  in_range_percentage: number;
+}
+
+export interface WaterLog {
+  glasses: number;
+  goal: number;
+  goal_reached: boolean;
+  percentage: number;
+}
+
 /* ── Onboarding ─────────────────────────────────────────── */
 
 export interface OnboardingData {

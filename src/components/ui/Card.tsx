@@ -6,6 +6,9 @@ interface CardProps {
   padding?: string;
   onClick?: () => void;
   as?: React.ElementType;
+  'aria-label'?: string;
+  'aria-labelledby'?: string;
+  role?: string;
 }
 
 export function Card({
@@ -14,10 +17,16 @@ export function Card({
   padding = 'p-4',
   onClick,
   as: Tag = 'div',
+  'aria-label': ariaLabel,
+  'aria-labelledby': ariaLabelledBy,
+  role,
 }: CardProps) {
   return (
     <Tag
       onClick={onClick}
+      aria-label={ariaLabel}
+      aria-labelledby={ariaLabelledBy}
+      role={role}
       className={cn(
         'bg-white rounded-xl border-hairline',
         padding,
