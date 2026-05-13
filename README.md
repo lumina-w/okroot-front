@@ -33,18 +33,50 @@ pnpm dev
 | `pnpm dev` | Inicia Vite en `localhost:5173` |
 | `pnpm build` | Type-check + build de producción |
 | `pnpm preview` | Sirve el build local |
-| `pnpm typecheck` | `tsc --noEmit` |
+| `pnpm typecheck` | `tsc --noEmit -p tsconfig.app.json` |
 | `pnpm lint` | ESLint |
 | `pnpm format` | Prettier |
+| `pnpm prerelease` | Type-check + lint + build + bundle-size sanity check |
 
 ## Variables de entorno
 
 Copiar `.env.example` → `.env.local`:
 
+| Variable | Obligatoria | Descripción |
+| --- | --- | --- |
+| `VITE_API_BASE_URL` | sí | Base URL del backend Django (sin slash final) |
+| `VITE_APP_ENV` | no | `development` \| `staging` \| `production` (solo diagnóstico) |
+| `VITE_SENTRY_DSN` | no | Activa el reporting al `ErrorBoundary` cuando esté wired |
+| `VITE_GA_ID` | no | Reservado para analytics futuros |
+
 ```
-VITE_API_BASE_URL=http://localhost:8000/api
+VITE_API_BASE_URL=https://root-api.wavival.dev
 VITE_APP_ENV=development
 ```
+
+## Deploy
+
+Auto-deploy desde `main` vía Netlify. La configuración vive en
+`netlify.toml`:
+
+- `pnpm install --frozen-lockfile && pnpm build` como build command
+- `dist/` como publish dir
+- Headers de seguridad (`X-Frame-Options`, `X-Content-Type-Options`,
+  `Referrer-Policy`, `HSTS`, `Permissions-Policy`)
+- Cache inmutable para `/assets/*`, `no-cache` para `index.html`
+- SPA fallback `/* → /index.html`
+
+Antes de promover a producción:
+
+```bash
+pnpm prerelease   # tsc + (lint cuando esté configurado) + build + size
+```
+
+## Offline & sync
+
+La app persiste mutaciones en IndexedDB (Dexie) cuando no hay red y
+sincroniza vía `POST /api/sync/batch/` cuando vuelve la conectividad.
+Detalles en `src/lib/db.ts`, `src/lib/connectivity.ts` y `src/lib/sync.ts`.
 
 ## Estructura
 

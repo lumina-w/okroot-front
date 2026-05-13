@@ -4,6 +4,7 @@
   "short_name": "Root",
   "description": "Nutrición personalizada para celíacas, diabéticas e intolerantes a la lactosa.",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#2A1650",

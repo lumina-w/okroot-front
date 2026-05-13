@@ -18,6 +18,10 @@
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
     "noImplicitOverride": true,
+    "noImplicitReturns": true,
+    // noUncheckedIndexedAccess: enable in a follow-up PR — it surfaces 4
+    // pre-existing destructuring sites in src/pages/DiarioPage.tsx that
+    // need narrowing. Out of scope for the release-prep pass.
     "exactOptionalPropertyTypes": false,
 
     "baseUrl": ".",
