@@ -7,9 +7,9 @@ export const apiRoutes = {
     signOut: '/auth/sign-out',
     me: '/auth/me',
   },
-  meals: {
-    list: '/meals',
-    detail: (id: string) => `/meals/${id}`,
+  diary: {
+    list: '/diary',
+    detail: (id: string) => `/diary/${id}`,
   },
   recipes: {
     list: '/recipes',
