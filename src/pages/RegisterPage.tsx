@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -24,8 +25,9 @@ type FormData = z.infer<typeof schema>;
 
 export default function RegisterPage() {
   usePageTitle('Crear cuenta');
-  const navigate = useNavigate();
-  const signIn   = useAuthStore((s) => s.signIn);
+  const navigate     = useNavigate();
+  const registerUser = useAuthStore((s) => s.register);
+  const [formError, setFormError] = useState<string | null>(null);
 
   const {
     register,
@@ -33,9 +35,19 @@ export default function RegisterPage() {
     formState: { errors, isSubmitting },
   } = useForm<FormData>({ resolver: zodResolver(schema) });
 
-  const onSubmit = ({ email, name }: FormData) => {
-    signIn(email, name);
-    navigate('/onboarding', { replace: true });
+  const onSubmit = async ({ email, name, password, confirmPassword }: FormData) => {
+    setFormError(null);
+    try {
+      await registerUser({
+        email,
+        name,
+        password,
+        password_confirm: confirmPassword,
+      });
+      navigate('/onboarding', { replace: true });
+    } catch {
+      setFormError('No se pudo crear la cuenta. Verificá los datos.');
+    }
   };
 
   return (
@@ -98,6 +110,15 @@ export default function RegisterPage() {
         />
 
         <div className="h-1" aria-hidden="true" />
+
+        {formError && (
+          <p
+            role="alert"
+            className="font-sans text-caption text-no m-0 -mt-1"
+          >
+            {formError}
+          </p>
+        )}
 
         <Button
           type="submit"

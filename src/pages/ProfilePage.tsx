@@ -4,6 +4,7 @@ import { LogOut, Wheat, Droplet, Milk } from 'lucide-react';
 
 import { BackButton, Button, Input, SelectableCard } from '@/components/ui';
 import { useAuthStore } from '@/stores/auth';
+import { apiClient, apiRoutes } from '@/lib/api';
 import { usePageTitle } from '@/lib/usePageTitle';
 import type { Condition, Goal, ActivityLevel } from '@/types';
 
@@ -40,10 +41,10 @@ function conditionIdFromLabel(label: string): Condition | null {
 
 export default function ProfilePage() {
   usePageTitle('Mi perfil');
-  const navigate   = useNavigate();
-  const user       = useAuthStore((s) => s.user);
-  const updateUser = useAuthStore((s) => s.updateUser);
-  const signOut    = useAuthStore((s) => s.signOut);
+  const navigate = useNavigate();
+  const user     = useAuthStore((s) => s.user);
+  const fetchMe  = useAuthStore((s) => s.fetchMe);
+  const signOut  = useAuthStore((s) => s.signOut);
 
   const initialConditionIds: Condition[] = (user?.conditions ?? [])
     .map(conditionIdFromLabel)
@@ -56,6 +57,8 @@ export default function ProfilePage() {
   const [height, setHeight]         = useState(String(user?.height ?? ''));
   const [activity, setActivity]     = useState<ActivityLevel>((user as { activityLevel?: ActivityLevel } | null)?.activityLevel ?? 'leve');
   const [saved, setSaved]           = useState(false);
+  const [saving, setSaving]         = useState(false);
+  const [saveError, setSaveError]   = useState<string | null>(null);
 
   const toggleCondition = (id: Condition) => {
     setConditions((c) =>
@@ -64,21 +67,32 @@ export default function ProfilePage() {
     setSaved(false);
   };
 
-  const handleSave = () => {
-    updateUser({
-      conditions:    conditions.map((c) => CONDITION_LABELS[c]),
-      goal,
-      age:           Number(age) || undefined,
-      weight:        Number(weight) || undefined,
-      height:        Number(height) || undefined,
-      activityLevel: activity,
-    });
-    setSaved(true);
-    setTimeout(() => setSaved(false), 2500);
+  const handleSave = async () => {
+    setSaving(true);
+    setSaveError(null);
+    try {
+      await apiClient.patch(apiRoutes.auth.profile, {
+        is_celiaca:     conditions.includes('celiaca'),
+        is_diabetica:   conditions.includes('diabetica'),
+        is_lactosa:     conditions.includes('lactosa'),
+        fit_goal:       goal,
+        age:            Number(age) || null,
+        weight:         Number(weight) || null,
+        height:         Number(height) || null,
+        activity_level: activity,
+      });
+      await fetchMe();
+      setSaved(true);
+      setTimeout(() => setSaved(false), 2500);
+    } catch {
+      setSaveError('No se pudieron guardar los cambios.');
+    } finally {
+      setSaving(false);
+    }
   };
 
-  const handleSignOut = () => {
-    signOut();
+  const handleSignOut = async () => {
+    await signOut();
     navigate('/login', { replace: true });
   };
 
@@ -240,8 +254,22 @@ export default function ProfilePage() {
         className="fixed bottom-0 inset-x-0 z-20 max-w-md mx-auto px-6 pt-4 bg-cream border-t-hairline flex flex-col gap-2"
         style={{ paddingBottom: 'max(16px, env(safe-area-inset-bottom, 16px))' }}
       >
-        <Button onClick={handleSave} aria-label="Guardar cambios del perfil">
-          {saved ? 'Cambios guardados' : 'Guardar cambios'}
+        {saveError && (
+          <p role="alert" className="font-sans text-caption text-no m-0">
+            {saveError}
+          </p>
+        )}
+        <Button
+          onClick={handleSave}
+          disabled={saving}
+          aria-busy={saving}
+          aria-label="Guardar cambios del perfil"
+        >
+          {saving
+            ? 'Guardando…'
+            : saved
+              ? 'Cambios guardados'
+              : 'Guardar cambios'}
         </Button>
         <button
           type="button"

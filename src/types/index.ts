@@ -26,6 +26,13 @@ export interface User {
   height?: number;
   activityLevel?: ActivityLevel;
   goal?: Goal;
+  /* ── Backend fields ───────────────────────────────────── */
+  is_celiaca?: boolean;
+  is_diabetica?: boolean;
+  is_lactosa?: boolean;
+  fit_goal?: Goal | string;
+  activity_level?: ActivityLevel | string;
+  tdee_kcal?: number;
 }
 
 /* ── Scanner ────────────────────────────────────────────── */

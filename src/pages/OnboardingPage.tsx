@@ -4,6 +4,7 @@ import { ChevronLeft, ArrowRight, Wheat, Droplet, Milk } from 'lucide-react';
 
 import { Button, Input, Progress, SelectableCard } from '@/components/ui';
 import { useAuthStore } from '@/stores/auth';
+import { apiClient, apiRoutes } from '@/lib/api';
 import { usePageTitle } from '@/lib/usePageTitle';
 import type { Condition, Goal, ActivityLevel, OnboardingData } from '@/types';
 
@@ -31,8 +32,8 @@ const ACTIVITY_LEVELS: { id: ActivityLevel; label: string }[] = [
 
 export default function OnboardingPage() {
   usePageTitle('Configuración inicial');
-  const navigate              = useNavigate();
-  const setUserFromOnboarding = useAuthStore((s) => s.setUserFromOnboarding);
+  const navigate = useNavigate();
+  const fetchMe  = useAuthStore((s) => s.fetchMe);
 
   const [step, setStep]             = useState(0);
   const [conditions, setConditions] = useState<Condition[]>(['celiaca']);
@@ -41,6 +42,8 @@ export default function OnboardingPage() {
   const [weight, setWeight]         = useState('');
   const [height, setHeight]         = useState('');
   const [activity, setActivity]     = useState<ActivityLevel>('leve');
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   const toggleCondition = (id: Condition) => {
     setConditions((c) =>
@@ -54,7 +57,7 @@ export default function OnboardingPage() {
     return !!(age && weight && height && activity);
   };
 
-  const handleNext = () => {
+  const handleNext = async () => {
     if (step < TOTAL_STEPS - 1) {
       setStep((s) => s + 1);
       return;
@@ -67,8 +70,26 @@ export default function OnboardingPage() {
       height:        Number(height),
       activityLevel: activity,
     };
-    setUserFromOnboarding(data);
-    navigate('/scanner', { replace: true });
+    setSubmitting(true);
+    setSubmitError(null);
+    try {
+      await apiClient.post(apiRoutes.auth.onboarding, {
+        is_celiaca:     conditions.includes('celiaca'),
+        is_diabetica:   conditions.includes('diabetica'),
+        is_lactosa:     conditions.includes('lactosa'),
+        fit_goal:       data.goal,
+        age:            data.age,
+        weight:         data.weight,
+        height:         data.height,
+        activity_level: data.activityLevel,
+      });
+      await fetchMe();
+      navigate('/scanner', { replace: true });
+    } catch {
+      setSubmitError('No pudimos guardar tu configuración. Intentá de nuevo.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const handleBack = () => {
@@ -247,13 +268,27 @@ export default function OnboardingPage() {
 
       <div className="flex-1 min-h-4" aria-hidden="true" />
 
+      {submitError && (
+        <p
+          role="alert"
+          className="font-sans text-caption text-no m-0"
+        >
+          {submitError}
+        </p>
+      )}
+
       <Button
         onClick={handleNext}
-        disabled={!canProceed()}
+        disabled={!canProceed() || submitting}
+        aria-busy={submitting}
         icon={<ArrowRight size={16} color="var(--color-cream)" strokeWidth={1.8} aria-hidden="true" />}
         aria-label={step === TOTAL_STEPS - 1 ? 'Empezar a usar Root' : 'Continuar al paso siguiente'}
       >
-        {step === TOTAL_STEPS - 1 ? 'Empezar a usar Root' : 'Continuar'}
+        {submitting
+          ? 'Guardando…'
+          : step === TOTAL_STEPS - 1
+            ? 'Empezar a usar Root'
+            : 'Continuar'}
       </Button>
     </div>
   );

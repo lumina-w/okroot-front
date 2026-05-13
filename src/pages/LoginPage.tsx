@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -18,6 +19,7 @@ export default function LoginPage() {
   usePageTitle('Iniciar sesión');
   const navigate = useNavigate();
   const signIn   = useAuthStore((s) => s.signIn);
+  const [formError, setFormError] = useState<string | null>(null);
 
   const {
     register,
@@ -25,9 +27,14 @@ export default function LoginPage() {
     formState: { errors, isSubmitting },
   } = useForm<FormData>({ resolver: zodResolver(schema) });
 
-  const onSubmit = ({ email }: FormData) => {
-    signIn(email);
-    navigate('/scanner', { replace: true });
+  const onSubmit = async ({ email, password }: FormData) => {
+    setFormError(null);
+    try {
+      await signIn(email, password);
+      navigate('/scanner', { replace: true });
+    } catch {
+      setFormError('Email o contraseña incorrectos');
+    }
   };
 
   return (
@@ -78,6 +85,15 @@ export default function LoginPage() {
         </Link>
 
         <div className="h-1" aria-hidden="true" />
+
+        {formError && (
+          <p
+            role="alert"
+            className="font-sans text-caption text-no m-0 -mt-1"
+          >
+            {formError}
+          </p>
+        )}
 
         <Button type="submit" disabled={isSubmitting} aria-busy={isSubmitting}>
           {isSubmitting ? 'Ingresando…' : 'Ingresar'}
