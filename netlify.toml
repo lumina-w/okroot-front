@@ -1,11 +1,47 @@
 [build]
-command = "pnpm install && pnpm build"
-publish = "dist"
+  command = "pnpm install --frozen-lockfile && pnpm build"
+  publish = "dist"
 
 [build.environment]
-NODE_VERSION = "20"
+  NODE_VERSION = "20"
+  PNPM_VERSION = "9.12.0"
+  # Production API. Override per-context (deploy preview, branch deploy)
+  # via the Netlify UI if you need to point to a staging backend.
+  VITE_API_BASE_URL = "https://root-api.wavival.dev"
+  VITE_APP_ENV = "production"
 
+# SPA fallback — let React Router handle client-side routes.
 [[redirects]]
-from = "/*"
-to = "/index.html"
-status = 200
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+# Default security headers for every response.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options          = "SAMEORIGIN"
+    X-Content-Type-Options   = "nosniff"
+    X-XSS-Protection         = "1; mode=block"
+    Referrer-Policy          = "strict-origin-when-cross-origin"
+    Permissions-Policy       = "camera=(self), microphone=(), geolocation=()"
+    Strict-Transport-Security = "max-age=31536000; includeSubDomains; preload"
+
+# index.html must always come from the network so deployed HTML
+# never points at stale hashed assets.
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Cache-Control = "no-cache, no-store, must-revalidate"
+
+# Vite emits content-hashed filenames in /assets — safe to cache forever.
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, immutable, max-age=31536000"
+
+# PWA manifest + icons should refresh more eagerly than hashed assets.
+[[headers]]
+  for = "/manifest.json"
+  [headers.values]
+    Cache-Control = "public, max-age=3600"

@@ -12,6 +12,9 @@ export default defineConfig({
   server: {
     port: 5173,
     host: true,
+    headers: {
+      'X-Content-Type-Options': 'nosniff',
+    },
   },
   build: {
     target: 'es2022',
