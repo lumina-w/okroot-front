@@ -31,7 +31,15 @@ type Tab = 'historial' | 'manual';
 export function AddFoodSheet({ open, onOpenChange, mealSlot, mealLabel }: AddFoodSheetProps) {
   const [tab, setTab] = useState<Tab>('historial');
 
-  const history  = useScannerStore((s) => s.history);
+  const rawHistory = useScannerStore((s) => s.history);
+  // The diary's "Del historial" tab needs name + macros, which the backend
+  // doesn't currently return. Filter to entries that have both so this
+  // surface keeps working with legacy/seed entries until scan→diary is
+  // wired in a later phase.
+  const history = rawHistory.filter(
+    (s): s is typeof s & { name: string; macros: NonNullable<typeof s.macros> } =>
+      typeof s.name === 'string' && s.macros != null,
+  );
   const addEntry = useDiaryStore((s) => s.addEntry);
 
   const {

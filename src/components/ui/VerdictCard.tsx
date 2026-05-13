@@ -1,4 +1,6 @@
-import { CheckCircle, AlertTriangle, XCircle } from 'lucide-react';
+import { CheckCircle, AlertTriangle, XCircle, HelpCircle } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
+
 import { Pill } from './Pill';
 import { Button } from './Button';
 import type { ScanResult, Verdict } from '@/types';
@@ -7,17 +9,15 @@ import type { PillVariant } from './Pill';
 interface VerdictConfig {
   bar:       string;
   topBg:     string;
-  dot:       string;
   textColor: string;
   label:     string;
-  Icon:      React.ComponentType<{ size: number; color: string; strokeWidth: number; 'aria-hidden': boolean }>;
+  Icon:      LucideIcon;
 }
 
 const VERDICT_CONFIG: Record<Verdict, VerdictConfig> = {
   ok: {
     bar:       '#10b981',
     topBg:     '#ecfdf5',
-    dot:       '#059669',
     textColor: '#047857',
     label:     'Podés comerlo',
     Icon:      CheckCircle,
@@ -25,7 +25,6 @@ const VERDICT_CONFIG: Record<Verdict, VerdictConfig> = {
   caution: {
     bar:       'var(--color-honey)',
     topBg:     'var(--color-stone)',
-    dot:       'var(--color-honey)',
     textColor: 'var(--color-honey)',
     label:     'Tener cuidado',
     Icon:      AlertTriangle,
@@ -33,10 +32,16 @@ const VERDICT_CONFIG: Record<Verdict, VerdictConfig> = {
   no: {
     bar:       '#dc2626',
     topBg:     '#fef2f2',
-    dot:       '#dc2626',
     textColor: '#b91c1c',
     label:     'No recomendado',
     Icon:      XCircle,
+  },
+  unknown: {
+    bar:       '#9ca3af',
+    topBg:     '#f3f4f6',
+    textColor: '#4b5563',
+    label:     'Sin información suficiente',
+    Icon:      HelpCircle,
   },
 };
 
@@ -44,27 +49,47 @@ const PILL_VARIANT: Record<Verdict, PillVariant> = {
   ok:      'condition',
   caution: 'caution',
   no:      'no',
+  unknown: 'condition',
 };
 
 interface VerdictCardProps {
   data: ScanResult;
-  onSave: () => void;
+  onSave?: () => void;
   onRescan: () => void;
 }
 
+function splitAnalysis(text: string): { title: string; body: string } {
+  const trimmed = text.trim();
+  if (!trimmed) return { title: 'Producto escaneado', body: '' };
+  const firstBreak = trimmed.indexOf('\n');
+  if (firstBreak === -1) return { title: trimmed, body: '' };
+  return {
+    title: trimmed.slice(0, firstBreak).trim(),
+    body:  trimmed.slice(firstBreak + 1).trim(),
+  };
+}
+
 export function VerdictCard({ data, onSave, onRescan }: VerdictCardProps) {
-  const cfg = VERDICT_CONFIG[data.verdict];
-  const macros = [
-    { value: data.macros.kcal.toString(), label: 'Kcal' },
-    { value: `${data.macros.protein} g`, label: 'Prot' },
-    { value: `${data.macros.carbs} g`,   label: 'Carbs' },
-    { value: `${data.macros.fat} g`,     label: 'Grasa' },
-  ];
+  const cfg  = VERDICT_CONFIG[data.verdict] ?? VERDICT_CONFIG.unknown;
+  const tags = data.triggered_conditions ?? data.tags ?? [];
+
+  const { title, body } = data.name
+    ? { title: data.name, body: data.analysis_text ?? data.analysis ?? '' }
+    : splitAnalysis(data.analysis_text ?? data.analysis ?? '');
+
+  const macros = data.macros
+    ? [
+        { value: data.macros.kcal.toString(),    label: 'Kcal' },
+        { value: `${data.macros.protein} g`,     label: 'Prot' },
+        { value: `${data.macros.carbs} g`,       label: 'Carbs' },
+        { value: `${data.macros.fat} g`,         label: 'Grasa' },
+      ]
+    : null;
 
   return (
     <article
       className="bg-white rounded-xl border-hairline overflow-hidden shadow-floating animate-slide-up"
-      aria-label={`Resultado del análisis: ${data.name}`}
+      aria-label={`Resultado del análisis: ${title}`}
     >
       {/* State bar */}
       <div style={{ height: 4, background: cfg.bar }} role="presentation" />
@@ -95,17 +120,19 @@ export function VerdictCard({ data, onSave, onRescan }: VerdictCardProps) {
       <div className="p-4 flex flex-col gap-3">
         <div>
           <h2 className="font-display font-semibold text-display-md text-text m-0 mb-1.5 leading-[1.2]">
-            {data.name}
+            {title}
           </h2>
-          <p className="font-sans text-body-sm text-muted leading-[1.5] m-0">
-            {data.analysis}
-          </p>
+          {body && (
+            <p className="font-sans text-body-sm text-muted leading-[1.5] m-0 whitespace-pre-wrap">
+              {body}
+            </p>
+          )}
         </div>
 
         {/* Tags */}
-        {data.tags.length > 0 && (
+        {tags.length > 0 && (
           <ul className="flex flex-wrap gap-[5px] p-0 m-0 list-none" aria-label="Etiquetas">
-            {data.tags.map((tag) => (
+            {tags.map((tag) => (
               <li key={tag}>
                 <Pill variant={PILL_VARIANT[data.verdict]}>{tag}</Pill>
               </li>
@@ -113,31 +140,46 @@ export function VerdictCard({ data, onSave, onRescan }: VerdictCardProps) {
           </ul>
         )}
 
-        {/* Macros grid */}
-        <dl className="grid grid-cols-4 gap-1.5" aria-label="Información nutricional">
-          {macros.map(({ value, label }) => (
-            <div
-              key={label}
-              className="bg-cream rounded-[10px] py-2 px-1 flex flex-col items-center gap-0.5"
-            >
-              <dt className="t-micro">{label}</dt>
-              <dd className="font-display font-semibold text-display-sm text-deep leading-tight m-0">
-                {value}
-              </dd>
-            </div>
-          ))}
-        </dl>
+        {/* Cross-contamination warning */}
+        {data.cross_contamination_warning && (
+          <div
+            className="rounded-lg px-3 py-2 font-sans text-caption text-caution"
+            style={{ background: 'var(--color-stone)' }}
+            role="note"
+          >
+            ⚠️ Riesgo de contaminación cruzada
+          </div>
+        )}
+
+        {/* Macros grid (legacy/optional) */}
+        {macros && (
+          <dl className="grid grid-cols-4 gap-1.5" aria-label="Información nutricional">
+            {macros.map(({ value, label }) => (
+              <div
+                key={label}
+                className="bg-cream rounded-[10px] py-2 px-1 flex flex-col items-center gap-0.5"
+              >
+                <dt className="t-micro">{label}</dt>
+                <dd className="font-display font-semibold text-display-sm text-deep leading-tight m-0">
+                  {value}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        )}
 
         {/* Actions */}
         <div className="flex gap-2 mt-1">
-          <Button variant="primary" onClick={onSave} className="flex-1">
-            Guardar al diario
-          </Button>
+          {onSave && (
+            <Button variant="primary" onClick={onSave} className="flex-1">
+              Guardar al diario
+            </Button>
+          )}
           <Button
-            variant="ghost"
+            variant={onSave ? 'ghost' : 'primary'}
             onClick={onRescan}
-            fullWidth={false}
-            className="px-4"
+            fullWidth={!onSave}
+            className={onSave ? 'px-4' : undefined}
             aria-label="Escanear otro producto"
           >
             Nuevo escaneo

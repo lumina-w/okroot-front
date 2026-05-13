@@ -67,16 +67,35 @@ export interface User {
 
 /* ── Scanner ────────────────────────────────────────────── */
 
-export type Verdict = 'ok' | 'caution' | 'no';
+export type Verdict = 'ok' | 'caution' | 'no' | 'unknown';
+
+export type RiskLevel = 'safe' | 'trace_risk' | 'contains' | 'unknown';
 
 export interface ScanResult {
-  id: string;
-  name: string;
+  id: number;
+  /** owner user id */
+  user?: number;
   verdict: Verdict;
-  analysis: string;
-  tags: string[];
-  macros: Macros;
-  scannedAt: string; // ISO 8601
+  /** free-text response from the AI */
+  analysis_text: string;
+  thumbnail_url?: string;
+  risk_level: RiskLevel;
+  cross_contamination_warning?: boolean;
+  triggered_conditions?: string[];
+  hidden_ingredients?: string[];
+  tokens_used?: number;
+  created_at: string;
+  synced_at?: string;
+
+  /* ── Legacy / display-only (optional) ──────────────────
+   * Older surfaces (AddFoodSheet, mock seeds) still read these.
+   * The backend does not return them; treat as opt-in.
+   * ───────────────────────────────────────────────────── */
+  name?: string;
+  analysis?: string;
+  tags?: string[];
+  macros?: Macros;
+  scannedAt?: string;
 }
 
 /* ── Diary ──────────────────────────────────────────────── */

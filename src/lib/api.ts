@@ -139,6 +139,8 @@ export const apiRoutes = {
     detail: (id: string) => `/api/recipes/${id}/`,
   },
   scanner: {
-    analyze: '/api/scanner/analyze/',
+    analyze:        '/api/scanner/analyze/',
+    history:        '/api/scanner/history/',
+    historyDetail:  (id: number | string) => `/api/scanner/history/${id}/`,
   },
 } as const;
