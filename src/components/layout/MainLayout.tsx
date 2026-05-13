@@ -1,4 +1,4 @@
-import { BottomNav } from '@/components/ui';
+import { BottomNav, SyncStatusBadge } from '@/components/ui';
 
 interface MainLayoutProps {
   children: React.ReactNode;
@@ -13,6 +13,7 @@ export function MainLayout({ children }: MainLayoutProps) {
       >
         Ir al contenido principal
       </a>
+      <SyncStatusBadge />
       <main id="main-content" tabIndex={-1}>
         {children}
       </main>

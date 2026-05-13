@@ -3,6 +3,7 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 
 import { Spinner } from '@/components/ui';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
+import { syncService } from '@/lib/sync';
 import { useAuthStore } from '@/stores/auth';
 
 const LoginPage         = lazy(() => import('./pages/LoginPage'));
@@ -36,7 +37,11 @@ function AppInitializer({ children }: { children: React.ReactNode }) {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    initialize().finally(() => setReady(true));
+    initialize().finally(() => {
+      syncService.start();
+      setReady(true);
+    });
+    return () => { syncService.stop(); };
   }, [initialize]);
 
   if (!ready) return <FullPageSpinner />;

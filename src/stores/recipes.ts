@@ -2,6 +2,8 @@ import axios from 'axios';
 import { create } from 'zustand';
 
 import { apiClient, apiRoutes } from '@/lib/api';
+import { addPendingOp, db, generateIdempotencyKey } from '@/lib/db';
+import { connectivityManager } from '@/lib/connectivity';
 import type { Recipe, RecipeFilters } from '@/types';
 
 interface RecipesResponse {
@@ -140,14 +142,47 @@ export const useRecipesStore = create<RecipesState & RecipesActions>((set, get) 
     else next.delete(recipeId);
     set({ favorites: next });
 
+    const idempotencyKey = generateIdempotencyKey();
+
     try {
       if (isFavorite) {
-        await apiClient.post(apiRoutes.recipes.favorite(recipeId));
+        await apiClient.post(apiRoutes.recipes.favorite(recipeId), {
+          idempotency_key: idempotencyKey,
+        });
+        const now = new Date().toISOString();
+        await db.favorites.add({
+          recipe_id: recipeId,
+          idempotency_key: idempotencyKey,
+          synced: true,
+          synced_at: now,
+          created_at: now,
+        });
       } else {
         await apiClient.delete(apiRoutes.recipes.favorite(recipeId));
+        await db.favorites.where('recipe_id').equals(recipeId).delete();
       }
     } catch (err) {
-      // Roll back optimistic flip.
+      const offline = !connectivityManager.isOnline() ||
+        (axios.isAxiosError(err) && !err.response);
+
+      if (offline) {
+        const now = new Date().toISOString();
+        if (isFavorite) {
+          await db.favorites.add({
+            recipe_id: recipeId,
+            idempotency_key: idempotencyKey,
+            synced: false,
+            created_at: now,
+          });
+          await addPendingOp('favorite', 'create', { recipe: recipeId }, idempotencyKey);
+        } else {
+          await db.favorites.where('recipe_id').equals(recipeId).delete();
+          await addPendingOp('favorite', 'delete', { recipe: recipeId }, idempotencyKey);
+        }
+        return;
+      }
+
+      // Online error: roll back optimistic flip and surface the message.
       set({
         favorites: prev,
         detailError: parseErrorDetail(err, 'No pudimos actualizar tus favoritos.'),
