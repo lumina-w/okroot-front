@@ -1,12 +1,18 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ChevronLeft, ArrowRight, Wheat, Droplet, Milk } from 'lucide-react';
+import axios from 'axios';
 
-import { Button, Input, Progress, SelectableCard } from '@/components/ui';
+import { Alert, Button, Input, Progress, SelectableCard } from '@/components/ui';
 import { useAuthStore } from '@/stores/auth';
-import { apiClient, apiRoutes } from '@/lib/api';
 import { usePageTitle } from '@/lib/usePageTitle';
-import type { Condition, Goal, ActivityLevel, OnboardingData } from '@/types';
+import type {
+  ActivityLevel,
+  ActivityLevelBackend,
+  Condition,
+  FitGoalBackend,
+  Goal,
+} from '@/types';
 
 const TOTAL_STEPS = 3;
 
@@ -30,10 +36,35 @@ const ACTIVITY_LEVELS: { id: ActivityLevel; label: string }[] = [
   { id: 'intensa',    label: 'Intensa'    },
 ];
 
+const FIT_GOAL_MAP: Record<Goal, FitGoalBackend> = {
+  bajar:    'reduce_fat',
+  musculo:  'build_muscle',
+  mantener: 'maintain',
+  mejor:    'none',
+};
+
+const ACTIVITY_LEVEL_MAP: Record<ActivityLevel, ActivityLevelBackend> = {
+  sedentaria: 'sedentary',
+  leve:       'lightly_active',
+  moderada:   'moderately_active',
+  intensa:    'very_active',
+};
+
+function parseOnboardingError(err: unknown): string {
+  if (!axios.isAxiosError(err)) {
+    return 'Error inesperado. Intentá de nuevo.';
+  }
+  if (!err.response) {
+    return 'Error de conexión. Verificá tu internet.';
+  }
+  const detail = (err.response.data as { detail?: string } | undefined)?.detail;
+  return detail ?? 'No pudimos guardar tu configuración. Intentá de nuevo.';
+}
+
 export default function OnboardingPage() {
   usePageTitle('Configuración inicial');
   const navigate = useNavigate();
-  const fetchMe  = useAuthStore((s) => s.fetchMe);
+  const onboardingComplete = useAuthStore((s) => s.user?.onboarding_complete);
 
   const [step, setStep]             = useState(0);
   const [conditions, setConditions] = useState<Condition[]>(['celiaca']);
@@ -44,6 +75,13 @@ export default function OnboardingPage() {
   const [activity, setActivity]     = useState<ActivityLevel>('leve');
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+
+  // If the user already completed onboarding, don't let them sit on this page.
+  useEffect(() => {
+    if (onboardingComplete) {
+      navigate('/scanner', { replace: true });
+    }
+  }, [onboardingComplete, navigate]);
 
   const toggleCondition = (id: Condition) => {
     setConditions((c) =>
@@ -62,31 +100,34 @@ export default function OnboardingPage() {
       setStep((s) => s + 1);
       return;
     }
-    const data: OnboardingData = {
-      conditions,
-      goal,
-      age:           Number(age),
-      weight:        Number(weight),
-      height:        Number(height),
-      activityLevel: activity,
-    };
+    const weight_kg = parseFloat(weight);
+    const height_cm = parseFloat(height);
+    const ageNum    = parseInt(age, 10);
+    if (
+      !Number.isFinite(weight_kg) ||
+      !Number.isFinite(height_cm) ||
+      !Number.isFinite(ageNum)
+    ) {
+      setSubmitError('Completá todos los campos correctamente.');
+      return;
+    }
+
     setSubmitting(true);
     setSubmitError(null);
     try {
-      await apiClient.post(apiRoutes.auth.onboarding, {
+      await useAuthStore.getState().onboarding({
         is_celiaca:     conditions.includes('celiaca'),
         is_diabetica:   conditions.includes('diabetica'),
         is_lactosa:     conditions.includes('lactosa'),
-        fit_goal:       data.goal,
-        age:            data.age,
-        weight:         data.weight,
-        height:         data.height,
-        activity_level: data.activityLevel,
+        fit_goal:       FIT_GOAL_MAP[goal],
+        weight_kg,
+        height_cm,
+        age:            ageNum,
+        activity_level: ACTIVITY_LEVEL_MAP[activity],
       });
-      await fetchMe();
       navigate('/scanner', { replace: true });
-    } catch {
-      setSubmitError('No pudimos guardar tu configuración. Intentá de nuevo.');
+    } catch (err) {
+      setSubmitError(parseOnboardingError(err));
     } finally {
       setSubmitting(false);
     }
@@ -268,14 +309,7 @@ export default function OnboardingPage() {
 
       <div className="flex-1 min-h-4" aria-hidden="true" />
 
-      {submitError && (
-        <p
-          role="alert"
-          className="font-sans text-caption text-no m-0"
-        >
-          {submitError}
-        </p>
-      )}
+      {submitError && <Alert variant="destructive">{submitError}</Alert>}
 
       <Button
         onClick={handleNext}

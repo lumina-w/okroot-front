@@ -3,8 +3,9 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Link, useNavigate } from 'react-router-dom';
+import axios from 'axios';
 
-import { BrandMark, Button, Input } from '@/components/ui';
+import { Alert, BrandMark, Button, Input } from '@/components/ui';
 import { useAuthStore } from '@/stores/auth';
 import { usePageTitle } from '@/lib/usePageTitle';
 
@@ -15,25 +16,44 @@ const schema = z.object({
 
 type FormData = z.infer<typeof schema>;
 
+function parseLoginError(err: unknown): string {
+  if (!axios.isAxiosError(err)) {
+    return 'Error inesperado. Intentá de nuevo.';
+  }
+  if (!err.response) {
+    return 'Error de conexión. Verificá tu internet.';
+  }
+  if (err.response.status === 429) {
+    return 'Demasiados intentos. Esperá 10 minutos.';
+  }
+  const detail = (err.response.data as { detail?: string } | undefined)?.detail;
+  return detail ?? 'Email o contraseña incorrectos.';
+}
+
 export default function LoginPage() {
   usePageTitle('Iniciar sesión');
   const navigate = useNavigate();
-  const signIn   = useAuthStore((s) => s.signIn);
-  const [formError, setFormError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const {
     register,
     handleSubmit,
-    formState: { errors, isSubmitting },
+    formState: { errors },
   } = useForm<FormData>({ resolver: zodResolver(schema) });
 
   const onSubmit = async ({ email, password }: FormData) => {
-    setFormError(null);
+    setLoading(true);
+    setError(null);
     try {
-      await signIn(email, password);
-      navigate('/scanner', { replace: true });
-    } catch {
-      setFormError('Email o contraseña incorrectos');
+      await useAuthStore.getState().signIn(email, password);
+      const user = useAuthStore.getState().user;
+      const destination = user?.onboarding_complete ? '/scanner' : '/onboarding';
+      navigate(destination, { replace: true });
+    } catch (err) {
+      setError(parseLoginError(err));
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -86,17 +106,10 @@ export default function LoginPage() {
 
         <div className="h-1" aria-hidden="true" />
 
-        {formError && (
-          <p
-            role="alert"
-            className="font-sans text-caption text-no m-0 -mt-1"
-          >
-            {formError}
-          </p>
-        )}
+        {error && <Alert variant="destructive">{error}</Alert>}
 
-        <Button type="submit" disabled={isSubmitting} aria-busy={isSubmitting}>
-          {isSubmitting ? 'Ingresando…' : 'Ingresar'}
+        <Button type="submit" disabled={loading} aria-busy={loading}>
+          {loading ? 'Ingresando…' : 'Ingresar'}
         </Button>
 
         {/* Divider */}

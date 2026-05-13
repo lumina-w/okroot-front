@@ -4,8 +4,9 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useNavigate } from 'react-router-dom';
 import { ChevronLeft, ArrowRight } from 'lucide-react';
+import axios from 'axios';
 
-import { Button, Input } from '@/components/ui';
+import { Alert, Button, Input } from '@/components/ui';
 import { useAuthStore } from '@/stores/auth';
 import { usePageTitle } from '@/lib/usePageTitle';
 
@@ -23,30 +24,51 @@ const schema = z
 
 type FormData = z.infer<typeof schema>;
 
+function parseRegisterError(err: unknown): string {
+  if (!axios.isAxiosError(err)) {
+    return 'Error inesperado. Intentá de nuevo.';
+  }
+  if (!err.response) {
+    return 'Error de conexión. Verificá tu internet.';
+  }
+  const status = err.response.status;
+  const data = err.response.data as
+    | { detail?: string; email?: string[]; password?: string[] }
+    | undefined;
+
+  if (status === 409) return 'Ese email ya está registrado.';
+  if (status === 429) return 'Demasiados intentos. Esperá unos minutos.';
+
+  if (data?.detail) return data.detail;
+  if (data?.email?.[0]) return data.email[0];
+  if (data?.password?.[0]) return data.password[0];
+  if (status === 400) return 'Revisá los datos e intentá de nuevo.';
+
+  return 'No se pudo crear la cuenta. Intentá de nuevo.';
+}
+
 export default function RegisterPage() {
   usePageTitle('Crear cuenta');
-  const navigate     = useNavigate();
-  const registerUser = useAuthStore((s) => s.register);
-  const [formError, setFormError] = useState<string | null>(null);
+  const navigate = useNavigate();
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const {
     register,
     handleSubmit,
-    formState: { errors, isSubmitting },
+    formState: { errors },
   } = useForm<FormData>({ resolver: zodResolver(schema) });
 
-  const onSubmit = async ({ email, name, password, confirmPassword }: FormData) => {
-    setFormError(null);
+  const onSubmit = async ({ email, name, password }: FormData) => {
+    setLoading(true);
+    setError(null);
     try {
-      await registerUser({
-        email,
-        name,
-        password,
-        password_confirm: confirmPassword,
-      });
+      await useAuthStore.getState().register(email, name, password);
       navigate('/onboarding', { replace: true });
-    } catch {
-      setFormError('No se pudo crear la cuenta. Verificá los datos.');
+    } catch (err) {
+      setError(parseRegisterError(err));
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -111,22 +133,15 @@ export default function RegisterPage() {
 
         <div className="h-1" aria-hidden="true" />
 
-        {formError && (
-          <p
-            role="alert"
-            className="font-sans text-caption text-no m-0 -mt-1"
-          >
-            {formError}
-          </p>
-        )}
+        {error && <Alert variant="destructive">{error}</Alert>}
 
         <Button
           type="submit"
-          disabled={isSubmitting}
-          aria-busy={isSubmitting}
+          disabled={loading}
+          aria-busy={loading}
           icon={<ArrowRight size={16} color="var(--color-cream)" strokeWidth={1.8} />}
         >
-          {isSubmitting ? 'Creando cuenta…' : 'Crear cuenta y continuar'}
+          {loading ? 'Creando cuenta…' : 'Crear cuenta y continuar'}
         </Button>
       </form>
 

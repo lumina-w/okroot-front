@@ -12,7 +12,9 @@ export { SelectableCard} from './SelectableCard';
 export { MealAccordion } from './MealAccordion';
 export { Sheet }         from './Sheet';
 export { BackButton }    from './BackButton';
+export { Alert }         from './Alert';
 
 export type { ButtonVariant }   from './Button';
 export type { PillVariant }     from './Pill';
 export type { ProgressVariant } from './Progress';
+export type { AlertVariant }    from './Alert';

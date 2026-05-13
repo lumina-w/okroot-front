@@ -26,11 +26,15 @@ export type AuthStatus =
   | 'authenticated'
   | 'unauthenticated';
 
-export interface RegisterData {
-  email: string;
-  name: string;
-  password: string;
-  password_confirm: string;
+export interface OnboardingPayload {
+  is_celiaca: boolean;
+  is_diabetica: boolean;
+  is_lactosa: boolean;
+  fit_goal: string;
+  weight_kg: number;
+  height_cm: number;
+  age: number;
+  activity_level: string;
 }
 
 interface AuthTokensResponse {
@@ -46,8 +50,9 @@ interface AuthState {
 
 interface AuthActions {
   initialize: () => Promise<void>;
-  register: (data: RegisterData) => Promise<void>;
+  register: (email: string, name: string, password: string) => Promise<void>;
   signIn: (email: string, password: string) => Promise<void>;
+  onboarding: (data: OnboardingPayload) => Promise<void>;
   signOut: () => Promise<void>;
   refreshTokens: () => Promise<boolean>;
   fetchMe: () => Promise<void>;
@@ -75,26 +80,48 @@ export const useAuthStore = create<AuthState & AuthActions>((set, get) => ({
     }
   },
 
-  register: async (data) => {
+  register: async (email, name, password) => {
     set({ status: 'loading' });
-    const { data: res } = await apiClient.post<AuthTokensResponse>(
-      apiRoutes.auth.register,
-      data,
-    );
-    setAccessToken(res.access);
-    setRefreshToken(res.refresh);
-    set({ user: res.user, status: 'authenticated' });
+    try {
+      const { data: res } = await apiClient.post<AuthTokensResponse>(
+        apiRoutes.auth.register,
+        { email, name, password },
+      );
+      setAccessToken(res.access);
+      setRefreshToken(res.refresh);
+      set({ user: res.user, status: 'authenticated' });
+    } catch (err) {
+      set({ status: 'unauthenticated' });
+      throw err;
+    }
   },
 
   signIn: async (email, password) => {
     set({ status: 'loading' });
-    const { data: res } = await apiClient.post<AuthTokensResponse>(
-      apiRoutes.auth.login,
-      { email, password },
+    try {
+      const { data: res } = await apiClient.post<AuthTokensResponse>(
+        apiRoutes.auth.login,
+        { email, password },
+      );
+      setAccessToken(res.access);
+      setRefreshToken(res.refresh);
+      set({ user: res.user, status: 'authenticated' });
+    } catch (err) {
+      set({ status: 'unauthenticated' });
+      throw err;
+    }
+  },
+
+  onboarding: async (data) => {
+    const { data: res } = await apiClient.post<{ user: User } | User>(
+      apiRoutes.auth.onboarding,
+      data,
     );
-    setAccessToken(res.access);
-    setRefreshToken(res.refresh);
-    set({ user: res.user, status: 'authenticated' });
+    const user =
+      'user' in (res as { user?: User })
+        ? (res as { user: User }).user
+        : (res as User);
+    set({ user });
   },
 
   signOut: async () => {
