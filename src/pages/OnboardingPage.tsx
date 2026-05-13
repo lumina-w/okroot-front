@@ -5,13 +5,15 @@ import axios from 'axios';
 
 import { Alert, Button, Input, Progress, SelectableCard } from '@/components/ui';
 import { useAuthStore } from '@/stores/auth';
+import {
+  ACTIVITY_LEVEL_MAP,
+  FIT_GOAL_MAP,
+} from '@/lib/constants';
 import { usePageTitle } from '@/lib/usePageTitle';
 import type {
-  ActivityLevel,
   ActivityLevelBackend,
   Condition,
   FitGoalBackend,
-  Goal,
 } from '@/types';
 
 const TOTAL_STEPS = 3;
@@ -22,33 +24,20 @@ const CONDITIONS: { id: Condition; title: string; subtitle: string; icon: React.
   { id: 'lactosa',   title: 'Intolerante a la lactosa', subtitle: 'Sin leche ni derivados',          icon: <Milk    size={20} color="var(--color-violet)" strokeWidth={1.8} aria-hidden="true" /> },
 ];
 
-const GOALS: { id: Goal; title: string; subtitle: string }[] = [
-  { id: 'bajar',    title: 'Bajar grasa corporal', subtitle: 'Déficit calórico moderado' },
-  { id: 'musculo',  title: 'Ganar músculo',         subtitle: 'Superávit + alto en proteína' },
-  { id: 'mantener', title: 'Mantener peso',          subtitle: 'Macros balanceados' },
-  { id: 'mejor',    title: 'Comer mejor',            subtitle: 'Sin objetivo numérico — calidad sobre cantidad' },
+const FIT_GOAL_OPTIONS: { code: FitGoalBackend; subtitle: string }[] = [
+  { code: 'reduce_fat',   subtitle: 'Déficit calórico moderado' },
+  { code: 'build_muscle', subtitle: 'Superávit + alto en proteína' },
+  { code: 'maintain',     subtitle: 'Macros balanceados' },
+  { code: 'none',         subtitle: 'Sin objetivo numérico — calidad sobre cantidad' },
 ];
 
-const ACTIVITY_LEVELS: { id: ActivityLevel; label: string }[] = [
-  { id: 'sedentaria', label: 'Sedentaria' },
-  { id: 'leve',       label: 'Leve'       },
-  { id: 'moderada',   label: 'Moderada'   },
-  { id: 'intensa',    label: 'Intensa'    },
+const ACTIVITY_LEVEL_OPTIONS: ActivityLevelBackend[] = [
+  'sedentary',
+  'lightly_active',
+  'moderately_active',
+  'very_active',
+  'extra_active',
 ];
-
-const FIT_GOAL_MAP: Record<Goal, FitGoalBackend> = {
-  bajar:    'reduce_fat',
-  musculo:  'build_muscle',
-  mantener: 'maintain',
-  mejor:    'none',
-};
-
-const ACTIVITY_LEVEL_MAP: Record<ActivityLevel, ActivityLevelBackend> = {
-  sedentaria: 'sedentary',
-  leve:       'lightly_active',
-  moderada:   'moderately_active',
-  intensa:    'very_active',
-};
 
 function parseOnboardingError(err: unknown): string {
   if (!axios.isAxiosError(err)) {
@@ -68,11 +57,11 @@ export default function OnboardingPage() {
 
   const [step, setStep]             = useState(0);
   const [conditions, setConditions] = useState<Condition[]>(['celiaca']);
-  const [goal, setGoal]             = useState<Goal>('mejor');
+  const [fitGoal, setFitGoal]       = useState<FitGoalBackend>('none');
   const [age, setAge]               = useState('');
   const [weight, setWeight]         = useState('');
   const [height, setHeight]         = useState('');
-  const [activity, setActivity]     = useState<ActivityLevel>('leve');
+  const [activityLevel, setActivityLevel] = useState<ActivityLevelBackend>('lightly_active');
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
@@ -91,8 +80,8 @@ export default function OnboardingPage() {
 
   const canProceed = (): boolean => {
     if (step === 0) return conditions.length > 0;
-    if (step === 1) return !!goal;
-    return !!(age && weight && height && activity);
+    if (step === 1) return !!fitGoal;
+    return !!(age && weight && height && activityLevel);
   };
 
   const handleNext = async () => {
@@ -119,11 +108,11 @@ export default function OnboardingPage() {
         is_celiaca:     conditions.includes('celiaca'),
         is_diabetica:   conditions.includes('diabetica'),
         is_lactosa:     conditions.includes('lactosa'),
-        fit_goal:       FIT_GOAL_MAP[goal],
+        fit_goal:       fitGoal,
+        activity_level: activityLevel,
         weight_kg,
         height_cm,
         age:            ageNum,
-        activity_level: ACTIVITY_LEVEL_MAP[activity],
       });
       navigate('/scanner', { replace: true });
     } catch (err) {
@@ -210,12 +199,12 @@ export default function OnboardingPage() {
             aria-label="Objetivo nutricional"
             className="flex flex-col gap-[10px]"
           >
-            {GOALS.map(({ id, title, subtitle }) => (
+            {FIT_GOAL_OPTIONS.map(({ code, subtitle }) => (
               <SelectableCard
-                key={id}
-                selected={goal === id}
-                onClick={() => setGoal(id)}
-                title={title}
+                key={code}
+                selected={fitGoal === code}
+                onClick={() => setFitGoal(code)}
+                title={FIT_GOAL_MAP[code] ?? code}
                 subtitle={subtitle}
                 role="radio"
               />
@@ -271,36 +260,22 @@ export default function OnboardingPage() {
               placeholder="165"
             />
 
-            <fieldset className="border-none p-0 m-0">
+            <fieldset className="border-none p-0 m-0 mt-1">
               <legend className="t-micro mb-1.5">Nivel de actividad</legend>
               <div
                 role="radiogroup"
                 aria-label="Nivel de actividad física"
-                className="flex flex-wrap gap-1.5"
+                className="flex flex-col gap-[10px]"
               >
-                {ACTIVITY_LEVELS.map(({ id, label }) => {
-                  const active = activity === id;
-                  return (
-                    <button
-                      key={id}
-                      type="button"
-                      role="radio"
-                      aria-checked={active}
-                      onClick={() => setActivity(id)}
-                      className={[
-                        'flex-1 basis-[calc(50%-3px)] py-[10px] px-2 rounded-full',
-                        'font-sans text-body-sm font-medium cursor-pointer',
-                        'transition-[background,color,border] duration-200',
-                        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet',
-                        active
-                          ? 'bg-violet text-white border-none'
-                          : 'bg-white text-text border-hairline',
-                      ].join(' ')}
-                    >
-                      {label}
-                    </button>
-                  );
-                })}
+                {ACTIVITY_LEVEL_OPTIONS.map((code) => (
+                  <SelectableCard
+                    key={code}
+                    selected={activityLevel === code}
+                    onClick={() => setActivityLevel(code)}
+                    title={ACTIVITY_LEVEL_MAP[code] ?? code}
+                    role="radio"
+                  />
+                ))}
               </div>
             </fieldset>
           </div>
