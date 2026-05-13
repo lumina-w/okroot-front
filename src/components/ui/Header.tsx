@@ -8,10 +8,20 @@ interface HeaderProps {
   /** If provided the avatar becomes a link (e.g. "/perfil") */
   avatarTo?: string;
   badges?: string[];
+  /** Shown in place of badges when the array is empty. Render is skipped if omitted. */
+  noBadgesLabel?: string;
   children?: React.ReactNode;
 }
 
-export function Header({ eyebrow, title, avatar, avatarTo, badges = [], children }: HeaderProps) {
+export function Header({
+  eyebrow,
+  title,
+  avatar,
+  avatarTo,
+  badges = [],
+  noBadgesLabel,
+  children,
+}: HeaderProps) {
   const avatarNode = avatar ? (
     <div
       className="shrink-0 w-9 h-9 rounded-full grid place-items-center font-display font-semibold text-[13px]"
@@ -56,13 +66,17 @@ export function Header({ eyebrow, title, avatar, avatarTo, badges = [], children
         )}
       </div>
 
-      {badges.length > 0 && (
+      {badges.length > 0 ? (
         <div className="flex gap-1.5 mt-2 flex-wrap" aria-label="Condiciones activas">
           {badges.map((b) => (
             <Pill key={b} variant="onDeep">{b}</Pill>
           ))}
         </div>
-      )}
+      ) : noBadgesLabel ? (
+        <p className="font-sans text-caption text-cream-60 mt-2 m-0">
+          {noBadgesLabel}
+        </p>
+      ) : null}
 
       {children}
     </header>

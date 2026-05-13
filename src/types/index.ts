@@ -12,16 +12,53 @@ export interface Macros {
 /* ── User ───────────────────────────────────────────────── */
 
 export type Condition = 'celiaca' | 'diabetica' | 'lactosa';
+
+/** UI-side activity level (Spanish). Mapped to `ActivityLevelBackend` when posting. */
 export type ActivityLevel = 'sedentaria' | 'leve' | 'moderada' | 'intensa';
+/** UI-side goal (Spanish). Mapped to `FitGoalBackend` when posting. */
 export type Goal = 'bajar' | 'musculo' | 'mantener' | 'mejor';
+
+/** Backend enum values for `fit_goal`. */
+export type FitGoalBackend = 'none' | 'reduce_fat' | 'build_muscle' | 'maintain';
+
+/** Backend enum values for `activity_level`. */
+export type ActivityLevelBackend =
+  | 'sedentary'
+  | 'lightly_active'
+  | 'moderately_active'
+  | 'very_active'
+  | 'extra_active';
 
 export interface User {
   id: string;
   email: string;
   name: string;
-  /** Display labels, e.g. ['Celíaca', 'Diabética T2'] */
-  conditions: string[];
-  age?: number;
+
+  /* ── Conditions ──────────────────────────────────────── */
+  is_celiaca: boolean;
+  is_diabetica: boolean;
+  is_lactosa: boolean;
+
+  /* ── Onboarding payload ──────────────────────────────── */
+  fit_goal: FitGoalBackend | string;
+  weight_kg: number | null;
+  height_cm: number | null;
+  age: number | null;
+  activity_level: ActivityLevelBackend | string;
+
+  /* ── Derived / account flags ─────────────────────────── */
+  tdee_kcal: number | null;
+  daily_calorie_target: number | null;
+  is_pro: boolean;
+  onboarding_complete: boolean;
+  is_active: boolean;
+  date_joined: string;
+
+  /* ── Legacy / display-only (optional) ───────────────────
+   * Older screens (ProfilePage, ScannerPage badges) still read
+   * these. They are not returned by the backend; treat as opt-in.
+   * ────────────────────────────────────────────────────── */
+  conditions?: string[];
   weight?: number;
   height?: number;
   activityLevel?: ActivityLevel;
@@ -30,16 +67,35 @@ export interface User {
 
 /* ── Scanner ────────────────────────────────────────────── */
 
-export type Verdict = 'ok' | 'caution' | 'no';
+export type Verdict = 'ok' | 'caution' | 'no' | 'unknown';
+
+export type RiskLevel = 'safe' | 'trace_risk' | 'contains' | 'unknown';
 
 export interface ScanResult {
-  id: string;
-  name: string;
+  id: number;
+  /** owner user id */
+  user?: number;
   verdict: Verdict;
-  analysis: string;
-  tags: string[];
-  macros: Macros;
-  scannedAt: string; // ISO 8601
+  /** free-text response from the AI */
+  analysis_text: string;
+  thumbnail_url?: string;
+  risk_level: RiskLevel;
+  cross_contamination_warning?: boolean;
+  triggered_conditions?: string[];
+  hidden_ingredients?: string[];
+  tokens_used?: number;
+  created_at: string;
+  synced_at?: string;
+
+  /* ── Legacy / display-only (optional) ──────────────────
+   * Older surfaces (AddFoodSheet, mock seeds) still read these.
+   * The backend does not return them; treat as opt-in.
+   * ───────────────────────────────────────────────────── */
+  name?: string;
+  analysis?: string;
+  tags?: string[];
+  macros?: Macros;
+  scannedAt?: string;
 }
 
 /* ── Diary ──────────────────────────────────────────────── */

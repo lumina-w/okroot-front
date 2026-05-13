@@ -1,11 +1,21 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { LogOut, Wheat, Droplet, Milk } from 'lucide-react';
+import axios from 'axios';
 
-import { BackButton, Button, Input, SelectableCard } from '@/components/ui';
+import { Alert, BackButton, Button, Input, SelectableCard } from '@/components/ui';
 import { useAuthStore } from '@/stores/auth';
+import { apiClient, apiRoutes } from '@/lib/api';
+import {
+  ACTIVITY_LEVEL_MAP,
+  FIT_GOAL_MAP,
+} from '@/lib/constants';
 import { usePageTitle } from '@/lib/usePageTitle';
-import type { Condition, Goal, ActivityLevel } from '@/types';
+import type {
+  ActivityLevelBackend,
+  Condition,
+  FitGoalBackend,
+} from '@/types';
 
 const CONDITIONS: { id: Condition; title: string; subtitle: string; icon: React.ReactNode }[] = [
   { id: 'celiaca',   title: 'Celíaca',                  subtitle: 'Sin TACC en absolutamente todo',   icon: <Wheat   size={20} color="var(--color-violet)" strokeWidth={1.8} aria-hidden="true" /> },
@@ -13,76 +23,115 @@ const CONDITIONS: { id: Condition; title: string; subtitle: string; icon: React.
   { id: 'lactosa',   title: 'Intolerante a la lactosa',  subtitle: 'Sin leche ni derivados',           icon: <Milk    size={20} color="var(--color-violet)" strokeWidth={1.8} aria-hidden="true" /> },
 ];
 
-const CONDITION_LABELS: Record<Condition, string> = {
-  celiaca:   'Celíaca',
-  diabetica: 'Diabética T2',
-  lactosa:   'Sin lactosa',
-};
-
-const GOALS: { id: Goal; title: string; subtitle: string }[] = [
-  { id: 'bajar',    title: 'Bajar grasa corporal', subtitle: 'Déficit calórico moderado' },
-  { id: 'musculo',  title: 'Ganar músculo',         subtitle: 'Superávit + alto en proteína' },
-  { id: 'mantener', title: 'Mantener peso',          subtitle: 'Macros balanceados' },
-  { id: 'mejor',    title: 'Comer mejor',            subtitle: 'Sin objetivo numérico' },
+const FIT_GOAL_OPTIONS: { code: FitGoalBackend; subtitle: string }[] = [
+  { code: 'reduce_fat',   subtitle: 'Déficit calórico moderado' },
+  { code: 'build_muscle', subtitle: 'Superávit + alto en proteína' },
+  { code: 'maintain',     subtitle: 'Macros balanceados' },
+  { code: 'none',         subtitle: 'Sin objetivo numérico' },
 ];
 
-const ACTIVITY_LEVELS: { id: ActivityLevel; label: string }[] = [
-  { id: 'sedentaria', label: 'Sedentaria' },
-  { id: 'leve',       label: 'Leve'       },
-  { id: 'moderada',   label: 'Moderada'   },
-  { id: 'intensa',    label: 'Intensa'    },
+const ACTIVITY_LEVEL_OPTIONS: ActivityLevelBackend[] = [
+  'sedentary',
+  'lightly_active',
+  'moderately_active',
+  'very_active',
+  'extra_active',
 ];
 
-function conditionIdFromLabel(label: string): Condition | null {
-  const entry = Object.entries(CONDITION_LABELS).find(([, v]) => v === label);
-  return entry ? (entry[0] as Condition) : null;
+function initialConditions(
+  is_celiaca = false,
+  is_diabetica = false,
+  is_lactosa = false,
+): Condition[] {
+  const out: Condition[] = [];
+  if (is_celiaca)   out.push('celiaca');
+  if (is_diabetica) out.push('diabetica');
+  if (is_lactosa)   out.push('lactosa');
+  return out;
+}
+
+function parseSaveError(err: unknown): string {
+  if (!axios.isAxiosError(err)) return 'Error inesperado. Intentá de nuevo.';
+  if (!err.response) return 'Error de conexión. Verificá tu internet.';
+  const detail = (err.response.data as { detail?: string } | undefined)?.detail;
+  return detail ?? 'No se pudieron guardar los cambios.';
 }
 
 export default function ProfilePage() {
   usePageTitle('Mi perfil');
-  const navigate   = useNavigate();
-  const user       = useAuthStore((s) => s.user);
-  const updateUser = useAuthStore((s) => s.updateUser);
-  const signOut    = useAuthStore((s) => s.signOut);
+  const navigate = useNavigate();
+  const user     = useAuthStore((s) => s.user);
+  const signOut  = useAuthStore((s) => s.signOut);
 
-  const initialConditionIds: Condition[] = (user?.conditions ?? [])
-    .map(conditionIdFromLabel)
-    .filter((c): c is Condition => c !== null);
+  const [conditions, setConditions] = useState<Condition[]>(
+    initialConditions(user?.is_celiaca, user?.is_diabetica, user?.is_lactosa),
+  );
+  const [fitGoal, setFitGoal] = useState<FitGoalBackend>(
+    (user?.fit_goal as FitGoalBackend) ?? 'none',
+  );
+  const [activityLevel, setActivityLevel] = useState<ActivityLevelBackend>(
+    (user?.activity_level as ActivityLevelBackend) ?? 'lightly_active',
+  );
+  const [age, setAge]       = useState(user?.age != null ? String(user.age) : '');
+  const [weight, setWeight] = useState(user?.weight_kg != null ? String(user.weight_kg) : '');
+  const [height, setHeight] = useState(user?.height_cm != null ? String(user.height_cm) : '');
 
-  const [conditions, setConditions] = useState<Condition[]>(initialConditionIds);
-  const [goal, setGoal]             = useState<Goal>((user as { goal?: Goal } | null)?.goal ?? 'mejor');
-  const [age, setAge]               = useState(String(user?.age ?? ''));
-  const [weight, setWeight]         = useState(String(user?.weight ?? ''));
-  const [height, setHeight]         = useState(String(user?.height ?? ''));
-  const [activity, setActivity]     = useState<ActivityLevel>((user as { activityLevel?: ActivityLevel } | null)?.activityLevel ?? 'leve');
-  const [saved, setSaved]           = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError]     = useState<string | null>(null);
+  const [success, setSuccess] = useState<string | null>(null);
+
+  const clearStatus = () => {
+    if (error) setError(null);
+    if (success) setSuccess(null);
+  };
 
   const toggleCondition = (id: Condition) => {
+    clearStatus();
     setConditions((c) =>
       c.includes(id) ? c.filter((x) => x !== id) : [...c, id],
     );
-    setSaved(false);
   };
 
-  const handleSave = () => {
-    updateUser({
-      conditions:    conditions.map((c) => CONDITION_LABELS[c]),
-      goal,
-      age:           Number(age) || undefined,
-      weight:        Number(weight) || undefined,
-      height:        Number(height) || undefined,
-      activityLevel: activity,
-    });
-    setSaved(true);
-    setTimeout(() => setSaved(false), 2500);
+  const handleSave = async () => {
+    setLoading(true);
+    setError(null);
+    setSuccess(null);
+    try {
+      const weight_kg = parseFloat(weight);
+      const height_cm = parseInt(height, 10);
+      const ageNum    = parseInt(age, 10);
+
+      await apiClient.patch(apiRoutes.auth.profile, {
+        is_celiaca:     conditions.includes('celiaca'),
+        is_diabetica:   conditions.includes('diabetica'),
+        is_lactosa:     conditions.includes('lactosa'),
+        fit_goal:       fitGoal,
+        activity_level: activityLevel,
+        weight_kg:      Number.isFinite(weight_kg) ? weight_kg : null,
+        height_cm:      Number.isFinite(height_cm) ? height_cm : null,
+        age:            Number.isFinite(ageNum)    ? ageNum    : null,
+      });
+
+      // The backend recalculates TDEE on PATCH; refresh `user` so the rest
+      // of the app sees the new values.
+      await useAuthStore.getState().fetchMe();
+      setSuccess('Perfil actualizado');
+      setTimeout(() => setSuccess(null), 2500);
+    } catch (err) {
+      setError(parseSaveError(err));
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const handleSignOut = () => {
-    signOut();
+  const handleSignOut = async () => {
+    await signOut();
     navigate('/login', { replace: true });
   };
 
   const avatarInitial = (user?.name ?? 'A').slice(0, 1).toUpperCase();
+  const currentGoalLabel     = user?.fit_goal       ? FIT_GOAL_MAP[user.fit_goal]       : undefined;
+  const currentActivityLabel = user?.activity_level ? ACTIVITY_LEVEL_MAP[user.activity_level] : undefined;
 
   return (
     <div className="screen min-h-dvh bg-cream pb-32">
@@ -110,6 +159,24 @@ export default function ProfilePage() {
           </p>
           <p className="font-sans text-caption text-muted m-0">{user?.email}</p>
         </div>
+
+        {/* Current settings summary */}
+        {(currentGoalLabel || currentActivityLabel) && (
+          <div className="flex flex-col gap-1 bg-mist rounded-xl px-4 py-3">
+            {currentGoalLabel && (
+              <p className="font-sans text-body-sm text-text m-0">
+                <span className="text-muted">Objetivo actual: </span>
+                <span className="font-medium">{currentGoalLabel}</span>
+              </p>
+            )}
+            {currentActivityLabel && (
+              <p className="font-sans text-body-sm text-text m-0">
+                <span className="text-muted">Actividad actual: </span>
+                <span className="font-medium">{currentActivityLabel}</span>
+              </p>
+            )}
+          </div>
+        )}
 
         {/* Conditions */}
         <section aria-labelledby="profile-conditions">
@@ -144,12 +211,12 @@ export default function ProfilePage() {
             aria-label="Objetivo nutricional"
             className="flex flex-col gap-[10px]"
           >
-            {GOALS.map(({ id, title, subtitle }) => (
+            {FIT_GOAL_OPTIONS.map(({ code, subtitle }) => (
               <SelectableCard
-                key={id}
-                selected={goal === id}
-                onClick={() => { setGoal(id); setSaved(false); }}
-                title={title}
+                key={code}
+                selected={fitGoal === code}
+                onClick={() => { setFitGoal(code); clearStatus(); }}
+                title={FIT_GOAL_MAP[code] ?? code}
                 subtitle={subtitle}
                 role="radio"
               />
@@ -171,7 +238,7 @@ export default function ProfilePage() {
                 min={10}
                 max={120}
                 value={age}
-                onChange={(e) => { setAge(e.target.value); setSaved(false); }}
+                onChange={(e) => { setAge(e.target.value); clearStatus(); }}
                 suffix="años"
                 placeholder="28"
               />
@@ -182,7 +249,7 @@ export default function ProfilePage() {
                 min={30}
                 max={300}
                 value={weight}
-                onChange={(e) => { setWeight(e.target.value); setSaved(false); }}
+                onChange={(e) => { setWeight(e.target.value); clearStatus(); }}
                 suffix="kg"
                 placeholder="62"
               />
@@ -194,43 +261,32 @@ export default function ProfilePage() {
               min={100}
               max={250}
               value={height}
-              onChange={(e) => { setHeight(e.target.value); setSaved(false); }}
+              onChange={(e) => { setHeight(e.target.value); clearStatus(); }}
               suffix="cm"
               placeholder="165"
             />
+          </div>
+        </section>
 
-            <fieldset className="border-none p-0 m-0">
-              <legend className="t-micro mb-1.5">Nivel de actividad</legend>
-              <div
-                role="radiogroup"
-                aria-label="Nivel de actividad física"
-                className="flex flex-wrap gap-1.5"
-              >
-                {ACTIVITY_LEVELS.map(({ id, label }) => {
-                  const active = activity === id;
-                  return (
-                    <button
-                      key={id}
-                      type="button"
-                      role="radio"
-                      aria-checked={active}
-                      onClick={() => { setActivity(id); setSaved(false); }}
-                      className={[
-                        'flex-1 basis-[calc(50%-3px)] py-[10px] px-2 rounded-full',
-                        'font-sans text-body-sm font-medium cursor-pointer',
-                        'transition-[background,color,border] duration-200',
-                        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet',
-                        active
-                          ? 'bg-violet text-white border-none'
-                          : 'bg-white text-text border-hairline',
-                      ].join(' ')}
-                    >
-                      {label}
-                    </button>
-                  );
-                })}
-              </div>
-            </fieldset>
+        {/* Activity */}
+        <section aria-labelledby="profile-activity">
+          <h2 id="profile-activity" className="font-display font-semibold text-display-sm text-deep m-0 mb-3">
+            Nivel de actividad
+          </h2>
+          <div
+            role="radiogroup"
+            aria-label="Nivel de actividad física"
+            className="flex flex-col gap-[10px]"
+          >
+            {ACTIVITY_LEVEL_OPTIONS.map((code) => (
+              <SelectableCard
+                key={code}
+                selected={activityLevel === code}
+                onClick={() => { setActivityLevel(code); clearStatus(); }}
+                title={ACTIVITY_LEVEL_MAP[code] ?? code}
+                role="radio"
+              />
+            ))}
           </div>
         </section>
       </div>
@@ -240,8 +296,15 @@ export default function ProfilePage() {
         className="fixed bottom-0 inset-x-0 z-20 max-w-md mx-auto px-6 pt-4 bg-cream border-t-hairline flex flex-col gap-2"
         style={{ paddingBottom: 'max(16px, env(safe-area-inset-bottom, 16px))' }}
       >
-        <Button onClick={handleSave} aria-label="Guardar cambios del perfil">
-          {saved ? 'Cambios guardados' : 'Guardar cambios'}
+        {error && <Alert variant="destructive">{error}</Alert>}
+        {success && <Alert variant="success">{success}</Alert>}
+        <Button
+          onClick={handleSave}
+          disabled={loading}
+          aria-busy={loading}
+          aria-label="Guardar cambios del perfil"
+        >
+          {loading ? 'Guardando…' : 'Guardar cambios'}
         </Button>
         <button
           type="button"
