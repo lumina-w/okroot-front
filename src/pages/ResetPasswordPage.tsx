@@ -37,7 +37,7 @@ export default function ResetPasswordPage() {
         <BackButton to="/login" label="Volver al inicio" />
       </div>
 
-      <BrandMark className="mb-8" />
+      <BrandMark size={96} className="mb-8" />
 
       {!sent ? (
         <>

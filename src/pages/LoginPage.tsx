@@ -1,11 +1,13 @@
+import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Link, useNavigate } from 'react-router-dom';
 
 import { BrandMark, Button, Input } from '@/components/ui';
-import { useAuthStore } from '@/stores/auth';
+import { useAuth } from '@/hooks/useAuth';
 import { usePageTitle } from '@/lib/usePageTitle';
+import { isApiError } from '@/lib/api';
 
 const schema = z.object({
   email:    z.string().email('Email no válido'),
@@ -17,36 +19,53 @@ type FormData = z.infer<typeof schema>;
 export default function LoginPage() {
   usePageTitle('Iniciar sesión');
   const navigate = useNavigate();
-  const signIn   = useAuthStore((s) => s.signIn);
+  const { login, loginMutation, isLogged } = useAuth();
+  const { isPending, error } = loginMutation;
+
+  useEffect(() => {
+    if (isLogged) navigate('/scanner', { replace: true });
+  }, [isLogged, navigate]);
 
   const {
     register,
     handleSubmit,
-    formState: { errors, isSubmitting },
+    setError,
+    formState: { errors },
   } = useForm<FormData>({ resolver: zodResolver(schema) });
 
-  const onSubmit = ({ email }: FormData) => {
-    signIn(email);
-    navigate('/scanner', { replace: true });
+  const onSubmit = async (data: FormData) => {
+    try {
+      await login(data);
+      navigate('/scanner', { replace: true });
+    } catch (err) {
+      if (isApiError(err)) {
+        if (err.fields) {
+          for (const [field, msgs] of Object.entries(err.fields)) {
+            if (field === 'email' || field === 'password') {
+              setError(field, { type: 'server', message: msgs[0] });
+            }
+          }
+        } else if (err.field === 'email' || err.field === 'password') {
+          setError(err.field, { type: 'server', message: err.message });
+        }
+      }
+    }
   };
 
   return (
     <div className="screen min-h-dvh flex flex-col px-6 pt-[72px] pb-8 gap-7">
-      {/* Brand */}
       <div className="flex flex-col items-center gap-3" aria-hidden="true">
-        <BrandMark size={56} />
+        <BrandMark size={96} />
         <span className="font-display font-bold text-[28px] text-deep tracking-[-0.02em]">
           Root
         </span>
       </div>
 
-      {/* Heading */}
       <div className="flex flex-col gap-1.5">
         <h1 className="t-display-xl">Bienvenida de vuelta</h1>
         <p className="t-body-md text-muted m-0">Entrá para retomar tu diario.</p>
       </div>
 
-      {/* Form */}
       <form
         onSubmit={handleSubmit(onSubmit)}
         noValidate
@@ -77,13 +96,21 @@ export default function LoginPage() {
           ¿Olvidaste tu contraseña?
         </Link>
 
+        {error && !error.fields && !error.field && (
+          <div
+            role="alert"
+            className="text-body-sm text-red-700 bg-red-50 border border-red-200 rounded-md px-3 py-2"
+          >
+            {error.message}
+          </div>
+        )}
+
         <div className="h-1" aria-hidden="true" />
 
-        <Button type="submit" disabled={isSubmitting} aria-busy={isSubmitting}>
-          {isSubmitting ? 'Ingresando…' : 'Ingresar'}
+        <Button type="submit" disabled={isPending} aria-busy={isPending}>
+          {isPending ? 'Ingresando…' : 'Ingresar'}
         </Button>
 
-        {/* Divider */}
         <div className="flex items-center gap-3 my-2" aria-hidden="true">
           <div className="flex-1 h-[0.5px] bg-border" />
           <span className="t-micro">o</span>
@@ -99,7 +126,6 @@ export default function LoginPage() {
         </Button>
       </form>
 
-      {/* Tagline */}
       <div className="flex-1" aria-hidden="true" />
       <p className="t-tagline text-center" aria-hidden="true">
         Comé limpio. Vivé libre.

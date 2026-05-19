@@ -11,6 +11,8 @@ const ScannerPage       = lazy(() => import('./pages/ScannerPage'));
 const DiarioPage        = lazy(() => import('./pages/DiarioPage'));
 const RecetasPage       = lazy(() => import('./pages/RecetasPage'));
 const RecetaDetailPage  = lazy(() => import('./pages/RecetaDetailPage'));
+const ShoppingListPage  = lazy(() => import('./pages/ShoppingListPage'));
+const InsightsPage      = lazy(() => import('./pages/InsightsPage'));
 const ProfilePage       = lazy(() => import('./pages/ProfilePage'));
 const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage'));
 const TermsPage         = lazy(() => import('./pages/TermsPage'));
@@ -30,7 +32,7 @@ function FullPageSpinner() {
 
 export default function App() {
   return (
-    <div className="w-full max-w-md mx-auto min-h-dvh relative bg-cream shadow-[0_0_60px_rgba(42,22,80,0.35)]">
+    <div className="w-full max-w-md mx-auto min-h-dvh relative bg-lavender shadow-[0_0_60px_rgba(42,22,80,0.35)] rounded-[28px] overflow-hidden">
       <Suspense fallback={<FullPageSpinner />}>
         <Routes>
           {/* Public */}
@@ -76,10 +78,26 @@ export default function App() {
             }
           />
           <Route
+            path="/recetas/shopping-list"
+            element={
+              <ProtectedRoute>
+                <ShoppingListPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
             path="/recetas/:id"
             element={
               <ProtectedRoute>
                 <RecetaDetailPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/insights"
+            element={
+              <ProtectedRoute>
+                <InsightsPage />
               </ProtectedRoute>
             }
           />

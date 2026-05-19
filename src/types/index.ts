@@ -15,18 +15,7 @@ export type Condition = 'celiaca' | 'diabetica' | 'lactosa';
 export type ActivityLevel = 'sedentaria' | 'leve' | 'moderada' | 'intensa';
 export type Goal = 'bajar' | 'musculo' | 'mantener' | 'mejor';
 
-export interface User {
-  id: string;
-  email: string;
-  name: string;
-  /** Display labels, e.g. ['Celíaca', 'Diabética T2'] */
-  conditions: string[];
-  age?: number;
-  weight?: number;
-  height?: number;
-  activityLevel?: ActivityLevel;
-  goal?: Goal;
-}
+export type { User, UserProfile, FitGoal } from './auth';
 
 /* ── Scanner ────────────────────────────────────────────── */
 

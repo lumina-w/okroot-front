@@ -1,0 +1,191 @@
+import { describe, expect, it, beforeEach } from 'vitest';
+import { renderHook, waitFor, act } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { http, HttpResponse } from 'msw';
+import type { PropsWithChildren } from 'react';
+
+import { useAuth } from './useAuth';
+import { useAuthStore } from '@/stores/auth';
+import { initAuthBridge } from '@/lib/authBridge';
+import { mapUserProfileToUser } from '@/lib/userMapper';
+import { server } from '@/test/mocks/server';
+import { API_BASE_URL } from '@/lib/api';
+import { fakeProfile } from '@/test/mocks/handlers';
+
+initAuthBridge();
+
+function makeAccessToken(expSecondsFromNow: number): string {
+  const header = Buffer.from('{"alg":"HS256","typ":"JWT"}').toString('base64url');
+  const payload = Buffer.from(
+    JSON.stringify({
+      token_type: 'access',
+      exp: Math.floor(Date.now() / 1000) + expSecondsFromNow,
+      iat: Math.floor(Date.now() / 1000),
+      jti: 'test',
+      user_id: 1,
+    }),
+  ).toString('base64url');
+  return `${header}.${payload}.sig`;
+}
+
+function wrapper() {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+  });
+  return ({ children }: PropsWithChildren) => (
+    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+  );
+}
+
+describe('useAuth', () => {
+  beforeEach(() => {
+    localStorage.clear();
+    useAuthStore.getState().clearAuth();
+  });
+
+  it('login success populates store', async () => {
+    const { result } = renderHook(() => useAuth(), { wrapper: wrapper() });
+
+    expect(result.current.isLogged).toBe(false);
+
+    await act(async () => {
+      await result.current.login({ email: 'ana@test.com', password: 'good-pass' });
+    });
+
+    await waitFor(() => {
+      expect(result.current.isLogged).toBe(true);
+    });
+    expect(result.current.user?.email).toBe('ana@test.com');
+    expect(result.current.user?.isCeliaca).toBe(true);
+  });
+
+  it('login 401 surfaces ApiError', async () => {
+    const { result } = renderHook(() => useAuth(), { wrapper: wrapper() });
+
+    await act(async () => {
+      await expect(
+        result.current.login({ email: 'ana@test.com', password: 'WRONG' }),
+      ).rejects.toMatchObject({ status: 401, code: 'unauthorized' });
+    });
+    expect(result.current.isLogged).toBe(false);
+  });
+
+  it('register success persists session', async () => {
+    const { result } = renderHook(() => useAuth(), { wrapper: wrapper() });
+
+    await act(async () => {
+      await result.current.register({
+        email: 'new@test.com',
+        name: 'New',
+        password: 'super-secret',
+      });
+    });
+
+    await waitFor(() => {
+      expect(result.current.isLogged).toBe(true);
+    });
+    expect(result.current.user?.email).toBe('new@test.com');
+  });
+
+  it('logout clears store + calls backend', async () => {
+    let calledLogout = false;
+    server.use(
+      http.post(`${API_BASE_URL}/auth/logout/`, () => {
+        calledLogout = true;
+        return new HttpResponse(null, { status: 204 });
+      }),
+    );
+
+    const { result } = renderHook(() => useAuth(), { wrapper: wrapper() });
+
+    await act(async () => {
+      await result.current.login({ email: 'ana@test.com', password: 'good-pass' });
+    });
+    expect(result.current.isLogged).toBe(true);
+
+    await act(async () => {
+      await result.current.logout();
+    });
+
+    expect(calledLogout).toBe(true);
+    expect(result.current.isLogged).toBe(false);
+  });
+
+  it('me query hydrates user when access token present', async () => {
+    useAuthStore.getState().setSession({
+      access: makeAccessToken(3600),
+      refresh: 'r.tok',
+      user: { ...mapUserProfileToUser(fakeProfile), name: 'Stale' },
+    });
+
+    const { result } = renderHook(() => useAuth(), { wrapper: wrapper() });
+
+    await waitFor(() => {
+      expect(result.current.user?.name).toBe('Ana');
+    });
+  });
+
+  it('proactively refreshes near-expiry access token', async () => {
+    const aboutToExpire = makeAccessToken(60);
+    let refreshCalls = 0;
+    server.use(
+      http.post(`${API_BASE_URL}/auth/refresh/`, async ({ request }) => {
+        refreshCalls += 1;
+        const auth = request.headers.get('authorization');
+        const body = (await request.json()) as { refresh?: string };
+        expect(auth).toBeNull();
+        expect(body.refresh).toBe('r.tok');
+        return HttpResponse.json({
+          access: makeAccessToken(3600),
+          refresh: 'rotated.refresh',
+        });
+      }),
+    );
+
+    useAuthStore.getState().setSession({
+      access: aboutToExpire,
+      refresh: 'r.tok',
+      user: mapUserProfileToUser(fakeProfile),
+    });
+
+    renderHook(() => useAuth(), { wrapper: wrapper() });
+
+    await waitFor(
+      () => {
+        expect(refreshCalls).toBe(1);
+      },
+      { timeout: 2000 },
+    );
+
+    await waitFor(() => {
+      expect(useAuthStore.getState().refresh).toBe('rotated.refresh');
+    });
+  });
+
+  it('logs out when proactive refresh fails', async () => {
+    const aboutToExpire = makeAccessToken(60);
+    server.use(
+      http.post(`${API_BASE_URL}/auth/refresh/`, () =>
+        HttpResponse.json(
+          { detail: 'Token is blacklisted', code: 'token_not_valid' },
+          { status: 401 },
+        ),
+      ),
+    );
+
+    useAuthStore.getState().setSession({
+      access: aboutToExpire,
+      refresh: 'dead.tok',
+      user: mapUserProfileToUser(fakeProfile),
+    });
+
+    renderHook(() => useAuth(), { wrapper: wrapper() });
+
+    await waitFor(
+      () => {
+        expect(useAuthStore.getState().access).toBeNull();
+      },
+      { timeout: 2000 },
+    );
+  });
+});

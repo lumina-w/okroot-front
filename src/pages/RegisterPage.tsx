@@ -5,8 +5,9 @@ import { useNavigate } from 'react-router-dom';
 import { ChevronLeft, ArrowRight } from 'lucide-react';
 
 import { Button, Input } from '@/components/ui';
-import { useAuthStore } from '@/stores/auth';
+import { useAuth } from '@/hooks/useAuth';
 import { usePageTitle } from '@/lib/usePageTitle';
+import { isApiError } from '@/lib/api';
 
 const schema = z
   .object({
@@ -25,22 +26,40 @@ type FormData = z.infer<typeof schema>;
 export default function RegisterPage() {
   usePageTitle('Crear cuenta');
   const navigate = useNavigate();
-  const signIn   = useAuthStore((s) => s.signIn);
+  const { register: registerUser, registerMutation } = useAuth();
+  const { isPending, error } = registerMutation;
 
   const {
     register,
     handleSubmit,
-    formState: { errors, isSubmitting },
+    setError,
+    formState: { errors },
   } = useForm<FormData>({ resolver: zodResolver(schema) });
 
-  const onSubmit = ({ email, name }: FormData) => {
-    signIn(email, name);
-    navigate('/onboarding', { replace: true });
+  const onSubmit = async ({ email, name, password }: FormData) => {
+    try {
+      await registerUser({ email, name, password });
+      navigate('/onboarding', { replace: true });
+    } catch (err) {
+      if (isApiError(err)) {
+        if (err.fields) {
+          for (const [field, msgs] of Object.entries(err.fields)) {
+            if (field === 'email' || field === 'password' || field === 'name') {
+              setError(field as 'email' | 'password' | 'name', {
+                type: 'server',
+                message: msgs[0],
+              });
+            }
+          }
+        } else if (err.field === 'email' || err.field === 'password' || err.field === 'name') {
+          setError(err.field, { type: 'server', message: err.message });
+        }
+      }
+    }
   };
 
   return (
     <div className="screen min-h-dvh flex flex-col px-6 pt-[60px] pb-8 gap-[22px]">
-      {/* Back */}
       <button
         type="button"
         onClick={() => navigate(-1)}
@@ -51,13 +70,11 @@ export default function RegisterPage() {
         Volver
       </button>
 
-      {/* Heading */}
       <div className="flex flex-col gap-1.5">
         <h1 className="t-display-xl">Crear cuenta</h1>
         <p className="t-body-md text-muted m-0">Gratis. Sin tarjeta. Sin excusas.</p>
       </div>
 
-      {/* Form */}
       <form
         onSubmit={handleSubmit(onSubmit)}
         noValidate
@@ -97,19 +114,27 @@ export default function RegisterPage() {
           {...register('confirmPassword')}
         />
 
+        {error && !error.fields && !error.field && (
+          <div
+            role="alert"
+            className="text-body-sm text-red-700 bg-red-50 border border-red-200 rounded-md px-3 py-2"
+          >
+            {error.message}
+          </div>
+        )}
+
         <div className="h-1" aria-hidden="true" />
 
         <Button
           type="submit"
-          disabled={isSubmitting}
-          aria-busy={isSubmitting}
+          disabled={isPending}
+          aria-busy={isPending}
           icon={<ArrowRight size={16} color="var(--color-cream)" strokeWidth={1.8} />}
         >
-          {isSubmitting ? 'Creando cuenta…' : 'Crear cuenta y continuar'}
+          {isPending ? 'Creando cuenta…' : 'Crear cuenta y continuar'}
         </Button>
       </form>
 
-      {/* Legal */}
       <div className="flex-1" aria-hidden="true" />
       <p className="font-sans text-caption text-muted text-center m-0">
         Al crear cuenta aceptás los{' '}

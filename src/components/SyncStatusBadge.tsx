@@ -1,0 +1,83 @@
+import { useEffect, useState } from 'react';
+import { CloudOff, RefreshCw, AlertCircle } from 'lucide-react';
+
+import { countPendingOps } from '@/lib/db';
+import { connectivityManager } from '@/lib/ConnectivityManager';
+import { syncManager } from '@/services/SyncManager';
+
+interface Counts {
+  pending: number;
+  failed: number;
+}
+
+const POLL_MS = 2000;
+
+export function SyncStatusBadge() {
+  const [{ pending, failed }, setCounts] = useState<Counts>({ pending: 0, failed: 0 });
+  const [online, setOnline] = useState<boolean>(() => connectivityManager.isOnline());
+
+  useEffect(() => {
+    let cancelled = false;
+    const refresh = async () => {
+      try {
+        const [p, f] = await Promise.all([
+          countPendingOps('pending'),
+          countPendingOps('failed'),
+        ]);
+        if (!cancelled) setCounts({ pending: p, failed: f });
+      } catch {
+        /* indexedDB unavailable — skip */
+      }
+    };
+    void refresh();
+    const interval = setInterval(refresh, POLL_MS);
+    const offConn = connectivityManager.onChange((next) => setOnline(next));
+    const offSync = syncManager.onSync(() => void refresh());
+    return () => {
+      cancelled = true;
+      clearInterval(interval);
+      offConn();
+      offSync();
+    };
+  }, []);
+
+  if (online && pending === 0 && failed === 0) return null;
+
+  return (
+    <div
+      className="flex items-center gap-2 px-2 py-1 rounded-full bg-white/15"
+      role="status"
+      aria-live="polite"
+    >
+      {!online && (
+        <span
+          className="inline-flex items-center gap-1 font-sans text-caption font-medium text-cream"
+          aria-label="Sin conexión"
+        >
+          <CloudOff size={12} strokeWidth={1.8} aria-hidden="true" />
+          Offline
+        </span>
+      )}
+      {pending > 0 && (
+        <span
+          className="inline-flex items-center gap-1 font-sans text-caption font-medium text-cream"
+          aria-label={`${pending} operaciones pendientes`}
+        >
+          <RefreshCw size={12} strokeWidth={1.8} aria-hidden="true" />
+          {pending}
+        </span>
+      )}
+      {failed > 0 && (
+        <button
+          type="button"
+          onClick={() => void syncManager.syncAll()}
+          className="inline-flex items-center gap-1 font-sans text-caption font-medium text-cream cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet rounded"
+          aria-label={`${failed} operaciones fallidas. Tocá para reintentar.`}
+        >
+          <AlertCircle size={12} strokeWidth={1.8} aria-hidden="true" />
+          {failed}
+        </button>
+      )}
+    </div>
+  );
+}

@@ -1,4 +1,4 @@
-import { CheckCircle, AlertTriangle, XCircle } from 'lucide-react';
+import { CheckCircle, AlertTriangle, XCircle, type LucideIcon } from 'lucide-react';
 import { Pill } from './Pill';
 import { Button } from './Button';
 import type { ScanResult, Verdict } from '@/types';
@@ -10,7 +10,7 @@ interface VerdictConfig {
   dot:       string;
   textColor: string;
   label:     string;
-  Icon:      React.ComponentType<{ size: number; color: string; strokeWidth: number; 'aria-hidden': boolean }>;
+  Icon:      LucideIcon;
 }
 
 const VERDICT_CONFIG: Record<Verdict, VerdictConfig> = {
