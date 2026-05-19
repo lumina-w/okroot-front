@@ -57,6 +57,12 @@ function formatHumanDate(isoDate: string): string {
 
 export default function DiarioPage() {
   usePageTitle('Mi diario');
+<<<<<<< HEAD
+=======
+  const user          = useAuthStore((s) => s.user);
+  const { goals, entriesForSlot, totals, removeEntry } = useDiaryStore();
+  const totalsToday   = totals();
+>>>>>>> 8cbd90c ([UPDATING] --login-integration)
 
   const user = useAuthStore((s) => s.user);
 

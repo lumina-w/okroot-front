@@ -33,6 +33,7 @@ export interface User {
   id: string;
   email: string;
   name: string;
+<<<<<<< HEAD
 
   /* ── Conditions ──────────────────────────────────────── */
   is_celiaca: boolean;
@@ -59,6 +60,14 @@ export interface User {
    * these. They are not returned by the backend; treat as opt-in.
    * ────────────────────────────────────────────────────── */
   conditions?: string[];
+=======
+  /** Display labels, e.g. ['Celíaca', 'Diabética T2'] */
+  conditions: string[];
+  /** Backend slugs, e.g. ['celiaca', 'diabetica'] */
+  dietary_restrictions?: string[];
+  tdee_override?: number | null;
+  age?: number;
+>>>>>>> 8cbd90c ([UPDATING] --login-integration)
   weight?: number;
   height?: number;
   activityLevel?: ActivityLevel;

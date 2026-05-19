@@ -5,11 +5,15 @@ import axios from 'axios';
 
 import { Alert, BackButton, Button, Input, SelectableCard } from '@/components/ui';
 import { useAuthStore } from '@/stores/auth';
+<<<<<<< HEAD
 import { apiClient, apiRoutes } from '@/lib/api';
 import {
   ACTIVITY_LEVEL_MAP,
   FIT_GOAL_MAP,
 } from '@/lib/constants';
+=======
+import { useAuth } from '@/hooks/useAuth';
+>>>>>>> 8cbd90c ([UPDATING] --login-integration)
 import { usePageTitle } from '@/lib/usePageTitle';
 import type {
   ActivityLevelBackend,
@@ -59,9 +63,16 @@ function parseSaveError(err: unknown): string {
 
 export default function ProfilePage() {
   usePageTitle('Mi perfil');
+<<<<<<< HEAD
   const navigate = useNavigate();
   const user     = useAuthStore((s) => s.user);
   const signOut  = useAuthStore((s) => s.signOut);
+=======
+  const navigate   = useNavigate();
+  const user       = useAuthStore((s) => s.user);
+  const updateUser = useAuthStore((s) => s.updateUser);
+  const { logout } = useAuth();
+>>>>>>> 8cbd90c ([UPDATING] --login-integration)
 
   const [conditions, setConditions] = useState<Condition[]>(
     initialConditions(user?.is_celiaca, user?.is_diabetica, user?.is_lactosa),
@@ -125,7 +136,11 @@ export default function ProfilePage() {
   };
 
   const handleSignOut = async () => {
+<<<<<<< HEAD
     await signOut();
+=======
+    await logout();
+>>>>>>> 8cbd90c ([UPDATING] --login-integration)
     navigate('/login', { replace: true });
   };
 
