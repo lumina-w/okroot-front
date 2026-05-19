@@ -4,6 +4,7 @@ import { LogOut, Wheat, Droplet, Milk } from 'lucide-react';
 
 import { BackButton, Button, Input, SelectableCard } from '@/components/ui';
 import { useAuthStore } from '@/stores/auth';
+import { useAuth } from '@/hooks/useAuth';
 import { usePageTitle } from '@/lib/usePageTitle';
 import type { Condition, Goal, ActivityLevel } from '@/types';
 
@@ -43,7 +44,7 @@ export default function ProfilePage() {
   const navigate   = useNavigate();
   const user       = useAuthStore((s) => s.user);
   const updateUser = useAuthStore((s) => s.updateUser);
-  const signOut    = useAuthStore((s) => s.signOut);
+  const { logout } = useAuth();
 
   const initialConditionIds: Condition[] = (user?.conditions ?? [])
     .map(conditionIdFromLabel)
@@ -77,8 +78,8 @@ export default function ProfilePage() {
     setTimeout(() => setSaved(false), 2500);
   };
 
-  const handleSignOut = () => {
-    signOut();
+  const handleSignOut = async () => {
+    await logout();
     navigate('/login', { replace: true });
   };
 

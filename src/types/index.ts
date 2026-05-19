@@ -21,6 +21,9 @@ export interface User {
   name: string;
   /** Display labels, e.g. ['Celíaca', 'Diabética T2'] */
   conditions: string[];
+  /** Backend slugs, e.g. ['celiaca', 'diabetica'] */
+  dietary_restrictions?: string[];
+  tdee_override?: number | null;
   age?: number;
   weight?: number;
   height?: number;

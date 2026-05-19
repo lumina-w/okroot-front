@@ -25,7 +25,7 @@ const dateLabel = new Intl.DateTimeFormat('es-AR', {
 export default function DiarioPage() {
   usePageTitle('Mi diario');
   const user          = useAuthStore((s) => s.user);
-  const { goals, entriesForSlot, totals, addEntry, removeEntry } = useDiaryStore();
+  const { goals, entriesForSlot, totals, removeEntry } = useDiaryStore();
   const totalsToday   = totals();
 
   const kcalPct     = Math.min((totalsToday.kcal    / goals.kcal)    * 100, 100);

@@ -1,14 +1,18 @@
+import { Navigate, useLocation } from 'react-router-dom';
+import { useAuthStore } from '@/stores/auth';
+
 interface ProtectedRouteProps {
   children: React.ReactNode;
 }
 
-/**
- * Route guard stub — always passes through.
- * Wire up auth redirect here when sign-in is implemented:
- *
- *   const status = useAuthStore((s) => s.status);
- *   if (status === 'unauthenticated') return <Navigate to="/login" replace />;
- */
 export function ProtectedRoute({ children }: ProtectedRouteProps) {
+  const access = useAuthStore((s) => s.access);
+  const user   = useAuthStore((s) => s.user);
+  const location = useLocation();
+
+  if (!access || !user) {
+    return <Navigate to="/login" replace state={{ from: location }} />;
+  }
+
   return <>{children}</>;
 }
