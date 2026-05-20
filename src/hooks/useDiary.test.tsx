@@ -113,7 +113,7 @@ describe('useDiary', () => {
 
   it('surfaces 401 as error', async () => {
     server.use(
-      http.get(`${API_BASE_URL}/diary/`, () =>
+      http.get(`${API_BASE_URL}/diary/day/`, () =>
         HttpResponse.json({ detail: 'Unauthenticated' }, { status: 401 }),
       ),
     );
