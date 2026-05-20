@@ -1,8 +1,9 @@
 import { describe, expect, it, beforeEach } from 'vitest';
-import { http, HttpResponse } from 'msw';
 
-import { authApi, configureApiAuth, isApiError, request, API_BASE_URL } from './api';
+import { authApi, configureApiAuth, isApiError, request } from './api';
 import { server } from '@/test/mocks/server';
+import { http, HttpResponse } from 'msw';
+import { API_BASE_URL } from './api';
 import { fakeAccess, fakeRefresh } from '@/test/mocks/handlers';
 
 describe('api fetch wrapper', () => {
@@ -29,7 +30,11 @@ describe('api fetch wrapper', () => {
 
   it('maps 400 with field errors to ApiError.fields', async () => {
     try {
-      await authApi.register({ email: 'dup@test.com', name: 'Dup', password: 'longenough' });
+      await authApi.register({
+        email: 'dup@test.com',
+        name: 'Dup',
+        password: 'longenough',
+      });
       throw new Error('expected reject');
     } catch (err) {
       expect(isApiError(err)).toBe(true);
@@ -41,33 +46,26 @@ describe('api fetch wrapper', () => {
     }
   });
 
-  it('login success maps user profile to camelCase', async () => {
-    const res = await authApi.login({ email: 'ana@test.com', password: 'good-pass' });
-    expect(res.access).toBe(fakeAccess);
-    expect(res.refresh).toBe(fakeRefresh);
-    expect(res.user.email).toBe('ana@test.com');
-    expect(res.user.isCeliaca).toBe(true);
-    expect(res.user.isDiabetica).toBe(false);
-    expect(res.user.fitGoal).toBe('none');
-    expect(res.user.dateJoined).toBeInstanceOf(Date);
-  });
-
-  it('register success returns mapped user', async () => {
+  it('register success returns AuthResponse', async () => {
     const res = await authApi.register({
       email: 'new@test.com',
       name: 'New',
       password: 'super-secret',
     });
+    expect(res.access).toBe(fakeAccess);
+    expect(res.refresh).toBe(fakeRefresh);
     expect(res.user.email).toBe('new@test.com');
     expect(res.user.name).toBe('New');
-    expect(res.user.preferLocalIngredients).toBe(true);
   });
 
   it('refresh sends body without Authorization header', async () => {
     let received: { auth: string | null; body: unknown } = { auth: '__INIT__', body: null };
     server.use(
       http.post(`${API_BASE_URL}/auth/refresh/`, async ({ request: req }) => {
-        received = { auth: req.headers.get('authorization'), body: await req.json() };
+        received = {
+          auth: req.headers.get('authorization'),
+          body: await req.json(),
+        };
         return HttpResponse.json({ access: 'NEW_ACCESS', refresh: 'NEW_REFRESH' });
       }),
     );
@@ -83,7 +81,7 @@ describe('api fetch wrapper', () => {
     expect(res).toEqual({ access: 'NEW_ACCESS', refresh: 'NEW_REFRESH' });
   });
 
-  it('refresh 401 surfaces normalized error', async () => {
+  it('refresh 401 surfaces normalized error with code', async () => {
     server.use(
       http.post(`${API_BASE_URL}/auth/refresh/`, () =>
         HttpResponse.json(
@@ -105,32 +103,28 @@ describe('api fetch wrapper', () => {
     }
   });
 
-  it('retries once after 401 using refresh handler', async () => {
+  it('login success returns AuthResponse with tokens + user', async () => {
+    const res = await authApi.login({ email: 'ana@test.com', password: 'good-pass' });
+    expect(res.access).toBe(fakeAccess);
+    expect(res.refresh).toBe(fakeRefresh);
+    expect(res.user.email).toBe('ana@test.com');
+  });
+
+  it('retries once after 401 when refresh provides a new access token', async () => {
     let attempt = 0;
     server.use(
       http.get(`${API_BASE_URL}/auth/me/`, ({ request: req }) => {
         attempt += 1;
-        if (attempt === 1) return HttpResponse.json({ detail: 'expired' }, { status: 401 });
+        if (attempt === 1) {
+          return HttpResponse.json({ detail: 'expired' }, { status: 401 });
+        }
         const auth = req.headers.get('authorization') ?? '';
         expect(auth).toBe('Bearer NEW_ACCESS');
         return HttpResponse.json({
-          id: 1,
+          id: 'u_1',
           email: 'ana@test.com',
           name: 'Ana',
-          is_celiaca: true,
-          is_diabetica: false,
-          is_lactosa: false,
-          fit_goal: 'none',
-          weight_kg: null,
-          height_cm: null,
-          age: null,
-          activity_level: 'sedentary',
-          tdee_kcal: null,
-          daily_calorie_target: null,
-          is_pro: false,
-          prefer_local_ingredients: true,
-          onboarding_complete: false,
-          date_joined: '2026-05-19T10:00:00Z',
+          conditions: [],
         });
       }),
     );
@@ -143,8 +137,26 @@ describe('api fetch wrapper', () => {
 
     const me = await authApi.me();
     expect(me.email).toBe('ana@test.com');
-    expect(me.isCeliaca).toBe(true);
     expect(attempt).toBe(2);
+  });
+
+  it('calls onUnauthorized when refresh returns null', async () => {
+    let unauthorized = false;
+    server.use(
+      http.get(`${API_BASE_URL}/auth/me/`, () =>
+        HttpResponse.json({ detail: 'nope' }, { status: 401 }),
+      ),
+    );
+    configureApiAuth({
+      getAccessToken: () => 'STALE',
+      refreshAccessToken: async () => null,
+      onUnauthorized: () => {
+        unauthorized = true;
+      },
+    });
+
+    await expect(authApi.me()).rejects.toMatchObject({ status: 401 });
+    expect(unauthorized).toBe(true);
   });
 
   it('sends Authorization header when token is available', async () => {

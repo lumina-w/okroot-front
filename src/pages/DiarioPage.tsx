@@ -47,6 +47,9 @@ function toDiaryEntry(m: MealEntry): DiaryEntry & { backendId: number } {
 
 export default function DiarioPage() {
   usePageTitle('Mi diario');
+  const user          = useAuthStore((s) => s.user);
+  const { goals, entriesForSlot, totals, removeEntry } = useDiaryStore();
+  const totalsToday   = totals();
 
   const [selectedDate, setSelectedDate] = useState<string>(todayIsoDate());
 

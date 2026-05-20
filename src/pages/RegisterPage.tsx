@@ -50,8 +50,7 @@ function parseRegisterError(err: unknown): string {
 
 export default function RegisterPage() {
   usePageTitle('Crear cuenta');
-<<<<<<< HEAD
-  const navigate = useNavigate();
+  const navigate     = useNavigate();
   const { register: registerUser, registerMutation } = useAuth();
   const { isPending, error } = registerMutation;
 
@@ -62,7 +61,7 @@ export default function RegisterPage() {
     formState: { errors },
   } = useForm<FormData>({ resolver: zodResolver(schema) });
 
-  const onSubmit = async ({ email, name, password }: FormData) => {
+  const onSubmit = async ({ email, password, name }: FormData) => {
     try {
       await registerUser({ email, name, password });
       navigate('/onboarding', { replace: true });
@@ -140,7 +139,7 @@ export default function RegisterPage() {
           {...register('confirmPassword')}
         />
 
-        {error && !error.fields && !error.field && (
+        {error && (
           <div
             role="alert"
             className="text-body-sm text-red-700 bg-red-50 border border-red-200 rounded-md px-3 py-2"

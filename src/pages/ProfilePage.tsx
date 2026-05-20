@@ -6,7 +6,7 @@ import axios from 'axios';
 import { BackButton, Button, Input, SelectableCard } from '@/components/ui';
 import { useAuth } from '@/hooks/useAuth';
 import { useAuthStore } from '@/stores/auth';
-import { useTriggers } from '@/hooks/useTriggers';
+import { useAuth } from '@/hooks/useAuth';
 import { usePageTitle } from '@/lib/usePageTitle';
 import type { TriggerCondition } from '@/types/auth';
 import {
@@ -50,13 +50,6 @@ export default function ProfilePage() {
   const user       = useAuthStore((s) => s.user);
   const updateUser = useAuthStore((s) => s.updateUser);
   const { logout } = useAuth();
-  const {
-    triggers,
-    add: addTrigger,
-    remove: removeTrigger,
-    isAdding: isAddingTrigger,
-    isRemoving: isRemovingTrigger,
-  } = useTriggers();
 
   const [triggerFormOpen, setTriggerFormOpen]   = useState(false);
   const [triggerName, setTriggerName]           = useState('');

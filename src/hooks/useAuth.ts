@@ -14,7 +14,6 @@ import type {
   AuthResponse,
   LoginPayload,
   RegisterPayload,
-  RegisterResponse,
   User,
 } from '@/types/auth';
 
@@ -29,10 +28,10 @@ export interface UseAuthResult {
   user: User | null;
   isLoadingUser: boolean;
   login: (payload: LoginPayload) => Promise<AuthResponse>;
-  register: (payload: RegisterPayload) => Promise<RegisterResponse>;
+  register: (payload: RegisterPayload) => Promise<AuthResponse>;
   logout: () => Promise<void>;
   loginMutation: UseMutationResult<AuthResponse, ApiError, LoginPayload>;
-  registerMutation: UseMutationResult<RegisterResponse, ApiError, RegisterPayload>;
+  registerMutation: UseMutationResult<AuthResponse, ApiError, RegisterPayload>;
   logoutMutation: UseMutationResult<void, ApiError, void>;
   isPending: boolean;
   error: ApiError | null;
@@ -41,15 +40,16 @@ export interface UseAuthResult {
 export function useAuth(): UseAuthResult {
   const queryClient = useQueryClient();
 
-  const user       = useAuthStore((s) => s.user);
-  const access     = useAuthStore((s) => s.access);
-  const refresh    = useAuthStore((s) => s.refresh);
+  const user      = useAuthStore((s) => s.user);
+  const access    = useAuthStore((s) => s.access);
+  const refresh   = useAuthStore((s) => s.refresh);
   const setSession = useAuthStore((s) => s.setSession);
   const setUser    = useAuthStore((s) => s.setUser);
   const clearAuth  = useAuthStore((s) => s.clearAuth);
 
   const isLogged = Boolean(access && user);
 
+  /* ── /auth/me — validates token + hydrates user on boot ───── */
   const meQuery = useQuery<User, ApiError>({
     queryKey: ME_QUERY_KEY,
     queryFn: () => authApi.me(),
@@ -121,7 +121,7 @@ export function useAuth(): UseAuthResult {
     },
   });
 
-  const registerMutation = useMutation<RegisterResponse, ApiError, RegisterPayload>({
+  const registerMutation = useMutation<AuthResponse, ApiError, RegisterPayload>({
     mutationFn: (payload) => authApi.register(payload),
     onSuccess: (res) => {
       setSession(res);

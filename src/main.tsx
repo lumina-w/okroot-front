@@ -4,16 +4,10 @@ import { BrowserRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 import App from './App';
-import { initAuthBridge } from '@/lib/authBridge';
-import { connectivityManager } from '@/lib/ConnectivityManager';
-import { syncManager } from '@/services/SyncManager';
+import { initAuthBridge } from './lib/authBridge';
 import './styles/globals.css';
 
 initAuthBridge();
-connectivityManager.init();
-if (typeof window !== 'undefined' && connectivityManager.isOnline()) {
-  void syncManager.syncAll();
-}
 
 const queryClient = new QueryClient({
   defaultOptions: {

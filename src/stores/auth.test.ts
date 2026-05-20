@@ -1,8 +1,5 @@
 import { describe, expect, it, beforeEach } from 'vitest';
-
 import { useAuthStore } from './auth';
-import { mapUserProfileToUser } from '@/lib/userMapper';
-import { fakeProfile } from '@/test/mocks/handlers';
 import type { AuthResponse } from '@/types/auth';
 
 const STORAGE_KEY = 'root.auth';
@@ -10,7 +7,14 @@ const STORAGE_KEY = 'root.auth';
 const session: AuthResponse = {
   access: 'access.jwt.token',
   refresh: 'refresh.jwt.token',
-  user: mapUserProfileToUser(fakeProfile),
+  user: {
+    id: 'u_1',
+    email: 'ana@test.com',
+    name: 'Ana',
+    conditions: [],
+    dietary_restrictions: [],
+    tdee_override: null,
+  },
 };
 
 describe('useAuthStore', () => {
@@ -19,17 +23,22 @@ describe('useAuthStore', () => {
     useAuthStore.getState().clearAuth();
   });
 
-  it('setSession persists to localStorage', () => {
+  it('sets session and persists to localStorage', () => {
     useAuthStore.getState().setSession(session);
 
     const state = useAuthStore.getState();
     expect(state.access).toBe(session.access);
     expect(state.refresh).toBe(session.refresh);
-    expect(state.user?.email).toBe(session.user.email);
+    expect(state.user).toEqual(session.user);
     expect(state.status).toBe('authenticated');
 
     const raw = localStorage.getItem(STORAGE_KEY);
     expect(raw).not.toBeNull();
+    expect(JSON.parse(raw as string)).toMatchObject({
+      access: session.access,
+      refresh: session.refresh,
+      user: { id: 'u_1' },
+    });
   });
 
   it('clearAuth wipes state and storage', () => {
@@ -40,10 +49,11 @@ describe('useAuthStore', () => {
     expect(state.access).toBeNull();
     expect(state.refresh).toBeNull();
     expect(state.user).toBeNull();
+    expect(state.status).toBe('unauthenticated');
     expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
   });
 
-  it('setTokens updates both access + refresh', () => {
+  it('setTokens updates both access + refresh and rewrites storage', () => {
     useAuthStore.getState().setSession(session);
     useAuthStore.getState().setTokens('new.access', 'new.refresh');
 
@@ -56,37 +66,44 @@ describe('useAuthStore', () => {
     expect(persisted.refresh).toBe('new.refresh');
   });
 
-  it('setAccessToken updates only access', () => {
+  it('setAccessToken updates only the access token and rewrites storage', () => {
     useAuthStore.getState().setSession(session);
-    useAuthStore.getState().setAccessToken('new.access');
+    useAuthStore.getState().setAccessToken('new.access.token');
 
     const state = useAuthStore.getState();
-    expect(state.access).toBe('new.access');
+    expect(state.access).toBe('new.access.token');
     expect(state.refresh).toBe(session.refresh);
+
+    const persisted = JSON.parse(localStorage.getItem(STORAGE_KEY) as string);
+    expect(persisted.access).toBe('new.access.token');
+    expect(persisted.refresh).toBe(session.refresh);
   });
 
-  it('hydrate restores from localStorage and revives Date', () => {
+  it('hydrate restores state from localStorage', () => {
     localStorage.setItem(
       STORAGE_KEY,
-      JSON.stringify({ access: session.access, refresh: session.refresh, user: session.user }),
+      JSON.stringify({
+        access: session.access,
+        refresh: session.refresh,
+        user: session.user,
+      }),
     );
 
     useAuthStore.getState().hydrate();
 
     const state = useAuthStore.getState();
     expect(state.access).toBe(session.access);
-    expect(state.user?.email).toBe(session.user.email);
-    expect(state.user?.dateJoined).toBeInstanceOf(Date);
+    expect(state.user?.email).toBe('ana@test.com');
     expect(state.status).toBe('authenticated');
   });
 
-  it('hydrate ignores malformed payloads', () => {
+  it('hydrate ignores malformed localStorage payloads', () => {
     localStorage.setItem(STORAGE_KEY, '{not json');
     useAuthStore.getState().hydrate();
     expect(useAuthStore.getState().access).toBeNull();
   });
 
-  it('updateUser patches without touching tokens', () => {
+  it('updateUser patches user without touching tokens', () => {
     useAuthStore.getState().setSession(session);
     useAuthStore.getState().updateUser({ name: 'Anita' });
 
@@ -95,7 +112,7 @@ describe('useAuthStore', () => {
     expect(state.access).toBe(session.access);
   });
 
-  it('setUserFromOnboarding maps UI slugs to backend fields', () => {
+  it('setUserFromOnboarding maps condition slugs to display labels', () => {
     useAuthStore.getState().setSession(session);
     useAuthStore.getState().setUserFromOnboarding({
       conditions: ['celiaca', 'lactosa'],
@@ -106,15 +123,9 @@ describe('useAuthStore', () => {
       activityLevel: 'leve',
     });
 
-    const u = useAuthStore.getState().user;
-    expect(u?.isCeliaca).toBe(true);
-    expect(u?.isDiabetica).toBe(false);
-    expect(u?.isLactosa).toBe(true);
-    expect(u?.fitGoal).toBe('maintain');
-    expect(u?.activityLevel).toBe('light');
-    expect(u?.weightKg).toBe(60);
-    expect(u?.heightCm).toBe(165);
-    expect(u?.age).toBe(30);
-    expect(u?.onboardingComplete).toBe(true);
+    const state = useAuthStore.getState();
+    expect(state.user?.conditions).toEqual(['Celíaca', 'Sin lactosa']);
+    expect(state.user?.dietary_restrictions).toEqual(['celiaca', 'lactosa']);
+    expect(state.user?.age).toBe(30);
   });
 });

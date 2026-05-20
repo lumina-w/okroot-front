@@ -18,7 +18,21 @@ export type ActivityLevel = 'sedentaria' | 'leve' | 'moderada' | 'intensa';
 /** UI-side goal (Spanish). Mapped to `FitGoalBackend` when posting. */
 export type Goal = 'bajar' | 'musculo' | 'mantener' | 'mejor';
 
-export type { User, UserProfile, FitGoal } from './auth';
+export interface User {
+  id: string;
+  email: string;
+  name: string;
+  /** Display labels, e.g. ['Celíaca', 'Diabética T2'] */
+  conditions: string[];
+  /** Backend slugs, e.g. ['celiaca', 'diabetica'] */
+  dietary_restrictions?: string[];
+  tdee_override?: number | null;
+  age?: number;
+  weight?: number;
+  height?: number;
+  activityLevel?: ActivityLevel;
+  goal?: Goal;
+}
 
 /* ── Scanner ────────────────────────────────────────────── */
 

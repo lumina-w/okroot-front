@@ -48,20 +48,16 @@ export default function LoginPage() {
     formState: { errors },
   } = useForm<FormData>({ resolver: zodResolver(schema) });
 
-  const onSubmit = async (data: FormData) => {
+  const onSubmit = async (values: FormData) => {
     try {
-      await login(data);
+      await login(values);
       navigate('/scanner', { replace: true });
     } catch (err) {
-      if (isApiError(err)) {
-        if (err.fields) {
-          for (const [field, msgs] of Object.entries(err.fields)) {
-            if (field === 'email' || field === 'password') {
-              setError(field, { type: 'server', message: msgs[0] });
-            }
+      if (isApiError(err) && err.fields) {
+        for (const [field, msgs] of Object.entries(err.fields)) {
+          if (field === 'email' || field === 'password') {
+            setError(field, { type: 'server', message: msgs[0] });
           }
-        } else if (err.field === 'email' || err.field === 'password') {
-          setError(err.field, { type: 'server', message: err.message });
         }
       }
     }
@@ -111,7 +107,7 @@ export default function LoginPage() {
           ¿Olvidaste tu contraseña?
         </Link>
 
-        {error && !error.fields && !error.field && (
+        {error && (
           <div
             role="alert"
             className="text-body-sm text-red-700 bg-red-50 border border-red-200 rounded-md px-3 py-2"

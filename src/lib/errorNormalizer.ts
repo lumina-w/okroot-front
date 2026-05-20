@@ -5,11 +5,14 @@ export interface NormalizedError {
   status?: number;
 }
 
-const FALLBACK_MSG = 'Ocurrió un error inesperado.';
+const FALLBACK: NormalizedError = {
+  message: 'Ocurrió un error inesperado.',
+  code: 'unknown_error',
+};
 
 export function normalizeError(error: unknown, status?: number): NormalizedError {
   if (!error || typeof error !== 'object') {
-    return { message: FALLBACK_MSG, code: 'unknown_error', status };
+    return { ...FALLBACK, status };
   }
 
   const e = error as Record<string, unknown>;
@@ -64,5 +67,5 @@ export function normalizeError(error: unknown, status?: number): NormalizedError
     };
   }
 
-  return { message: FALLBACK_MSG, code: 'unknown_error', status };
+  return { ...FALLBACK, status };
 }

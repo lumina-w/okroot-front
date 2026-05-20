@@ -7,12 +7,9 @@ import type { PropsWithChildren } from 'react';
 import { useAuth } from './useAuth';
 import { useAuthStore } from '@/stores/auth';
 import { initAuthBridge } from '@/lib/authBridge';
-import { mapUserProfileToUser } from '@/lib/userMapper';
 import { server } from '@/test/mocks/server';
 import { API_BASE_URL } from '@/lib/api';
-import { fakeProfile } from '@/test/mocks/handlers';
-
-initAuthBridge();
+import { fakeUser } from '@/test/mocks/handlers';
 
 function makeAccessToken(expSecondsFromNow: number): string {
   const header = Buffer.from('{"alg":"HS256","typ":"JWT"}').toString('base64url');
@@ -27,6 +24,8 @@ function makeAccessToken(expSecondsFromNow: number): string {
   ).toString('base64url');
   return `${header}.${payload}.sig`;
 }
+
+initAuthBridge();
 
 function wrapper() {
   const queryClient = new QueryClient({
@@ -43,7 +42,7 @@ describe('useAuth', () => {
     useAuthStore.getState().clearAuth();
   });
 
-  it('login success populates store', async () => {
+  it('login success populates store + sets isLogged', async () => {
     const { result } = renderHook(() => useAuth(), { wrapper: wrapper() });
 
     expect(result.current.isLogged).toBe(false);
@@ -55,8 +54,9 @@ describe('useAuth', () => {
     await waitFor(() => {
       expect(result.current.isLogged).toBe(true);
     });
+
     expect(result.current.user?.email).toBe('ana@test.com');
-    expect(result.current.user?.isCeliaca).toBe(true);
+    expect(useAuthStore.getState().access).toBeTruthy();
   });
 
   it('login 401 surfaces ApiError', async () => {
@@ -67,24 +67,8 @@ describe('useAuth', () => {
         result.current.login({ email: 'ana@test.com', password: 'WRONG' }),
       ).rejects.toMatchObject({ status: 401, code: 'unauthorized' });
     });
+
     expect(result.current.isLogged).toBe(false);
-  });
-
-  it('register success persists session', async () => {
-    const { result } = renderHook(() => useAuth(), { wrapper: wrapper() });
-
-    await act(async () => {
-      await result.current.register({
-        email: 'new@test.com',
-        name: 'New',
-        password: 'super-secret',
-      });
-    });
-
-    await waitFor(() => {
-      expect(result.current.isLogged).toBe(true);
-    });
-    expect(result.current.user?.email).toBe('new@test.com');
   });
 
   it('logout clears store + calls backend', async () => {
@@ -109,13 +93,14 @@ describe('useAuth', () => {
 
     expect(calledLogout).toBe(true);
     expect(result.current.isLogged).toBe(false);
+    expect(useAuthStore.getState().access).toBeNull();
   });
 
-  it('me query hydrates user when access token present', async () => {
+  it('me query hydrates user when access token is present', async () => {
     useAuthStore.getState().setSession({
-      access: makeAccessToken(3600),
-      refresh: 'r.tok',
-      user: { ...mapUserProfileToUser(fakeProfile), name: 'Stale' },
+      access: 'fake.access.token',
+      refresh: 'fake.refresh.token',
+      user: { ...fakeUser, name: 'Stale' },
     });
 
     const { result } = renderHook(() => useAuth(), { wrapper: wrapper() });
@@ -125,7 +110,7 @@ describe('useAuth', () => {
     });
   });
 
-  it('proactively refreshes near-expiry access token', async () => {
+  it('proactively refreshes access (and refresh) token before expiry', async () => {
     const aboutToExpire = makeAccessToken(60);
     let refreshCalls = 0;
     server.use(
@@ -145,7 +130,7 @@ describe('useAuth', () => {
     useAuthStore.getState().setSession({
       access: aboutToExpire,
       refresh: 'r.tok',
-      user: mapUserProfileToUser(fakeProfile),
+      user: fakeUser,
     });
 
     renderHook(() => useAuth(), { wrapper: wrapper() });
@@ -158,11 +143,13 @@ describe('useAuth', () => {
     );
 
     await waitFor(() => {
-      expect(useAuthStore.getState().refresh).toBe('rotated.refresh');
+      const state = useAuthStore.getState();
+      expect(state.access).not.toBe(aboutToExpire);
+      expect(state.refresh).toBe('rotated.refresh');
     });
   });
 
-  it('logs out when proactive refresh fails', async () => {
+  it('logs out when proactive refresh fails (401)', async () => {
     const aboutToExpire = makeAccessToken(60);
     server.use(
       http.post(`${API_BASE_URL}/auth/refresh/`, () =>
@@ -176,7 +163,7 @@ describe('useAuth', () => {
     useAuthStore.getState().setSession({
       access: aboutToExpire,
       refresh: 'dead.tok',
-      user: mapUserProfileToUser(fakeProfile),
+      user: fakeUser,
     });
 
     renderHook(() => useAuth(), { wrapper: wrapper() });
@@ -187,5 +174,22 @@ describe('useAuth', () => {
       },
       { timeout: 2000 },
     );
+  });
+
+  it('register success persists session', async () => {
+    const { result } = renderHook(() => useAuth(), { wrapper: wrapper() });
+
+    await act(async () => {
+      await result.current.register({
+        email: 'new@test.com',
+        name: 'New',
+        password: 'super-secret',
+      });
+    });
+
+    await waitFor(() => {
+      expect(result.current.isLogged).toBe(true);
+    });
+    expect(result.current.user?.email).toBe('new@test.com');
   });
 });
