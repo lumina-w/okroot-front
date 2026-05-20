@@ -19,19 +19,32 @@ export type ActivityLevel = 'sedentaria' | 'leve' | 'moderada' | 'intensa';
 export type Goal = 'bajar' | 'musculo' | 'mantener' | 'mejor';
 
 export interface User {
-  id: string;
+  id: string | number;
   email: string;
   name: string;
   /** Display labels, e.g. ['Celíaca', 'Diabética T2'] */
-  conditions: string[];
+  conditions?: string[];
   /** Backend slugs, e.g. ['celiaca', 'diabetica'] */
   dietary_restrictions?: string[];
   tdee_override?: number | null;
-  age?: number;
-  weight?: number;
-  height?: number;
-  activityLevel?: ActivityLevel;
+  age?: number | null;
+  weight?: number | null;
+  height?: number | null;
+  activityLevel?: ActivityLevel | string;
   goal?: Goal;
+  /* camelCase backend fields (populated via mapUserProfileToUser) */
+  isCeliaca?: boolean;
+  isDiabetica?: boolean;
+  isLactosa?: boolean;
+  fitGoal?: string;
+  weightKg?: number | null;
+  heightCm?: number | null;
+  tdeeKcal?: number | null;
+  dailyCalorieTarget?: number | null;
+  isPro?: boolean;
+  preferLocalIngredients?: boolean;
+  onboardingComplete?: boolean;
+  dateJoined?: Date | string;
 }
 
 /* ── Scanner ────────────────────────────────────────────── */

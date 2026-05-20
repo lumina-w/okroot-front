@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { Heart, Clock, ChefHat, Check } from 'lucide-react';
 
 import { BackButton, Button, Sheet, Pill, Spinner } from '@/components/ui';
+import { MEAL_TYPE_LABEL } from '@/lib/constants';
 import { useRecipeDetail } from '@/hooks/useRecipeDetail';
 import { useDiary } from '@/hooks/useDiary';
 import { mealSlotFromType, todayIsoDate } from '@/lib/diaryMapper';
@@ -149,7 +150,7 @@ export default function RecetaDetailPage() {
                   </li>
                 )}
               </ul>
-            )}
+            </div>
           </div>
 
           <div className="grid grid-cols-3 gap-2" role="list" aria-label="Información rápida">

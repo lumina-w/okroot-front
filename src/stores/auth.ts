@@ -1,10 +1,8 @@
 import { create } from 'zustand';
-import type { User, OnboardingData, Condition } from '@/types';
-import type { AuthResponse, PersistedAuth } from '@/types/auth';
+import type { Condition, OnboardingData } from '@/types';
+import type { AuthResponse, PersistedAuth, User } from '@/types/auth';
 
 import { activityFromUi, fitGoalFromUi } from '@/lib/userMapper';
-import type { OnboardingData } from '@/types';
-import type { AuthResponse, PersistedAuth, User } from '@/types/auth';
 
 const STORAGE_KEY: string = import.meta.env.VITE_AUTH_STORAGE_KEY ?? 'root.auth';
 

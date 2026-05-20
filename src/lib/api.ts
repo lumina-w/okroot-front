@@ -1,5 +1,6 @@
 import { normalizeError } from './errorNormalizer';
 import type {
+  AddTriggerPayload,
   ApiError,
   ApiErrorCode,
   AuthResponse,
@@ -9,6 +10,7 @@ import type {
   RefreshResponse,
   RegisterPayload,
   User,
+  UserTrigger,
 } from '@/types/auth';
 
 export { decodeJWT, isTokenExpired, tokenExpiresAtMs, tokenUserId } from './jwtDecoder';
@@ -37,6 +39,11 @@ export const apiRoutes = {
   },
   scanner: {
     analyze: '/scanner/analyze/',
+  },
+  triggers: {
+    list: '/triggers/',
+    add:  '/triggers/',
+    detail: (id: number) => `/triggers/${id}/`,
   },
 } as const;
 
@@ -275,6 +282,18 @@ export const authApi = {
 
   me(): Promise<User> {
     return request<User>(apiRoutes.auth.me, { method: 'GET' });
+  },
+};
+
+export const triggersApi = {
+  list(): Promise<UserTrigger[]> {
+    return request<UserTrigger[]>(apiRoutes.triggers.list, { method: 'GET' });
+  },
+  add(payload: AddTriggerPayload): Promise<UserTrigger> {
+    return request<UserTrigger>(apiRoutes.triggers.add, { method: 'POST', body: payload });
+  },
+  remove(id: number): Promise<void> {
+    return request<void>(apiRoutes.triggers.detail(id), { method: 'DELETE' });
   },
 };
 
