@@ -3,23 +3,20 @@ import { useNavigate } from 'react-router-dom';
 import { LogOut, Wheat, Droplet, Milk } from 'lucide-react';
 import axios from 'axios';
 
-import { Alert, BackButton, Button, Input, SelectableCard } from '@/components/ui';
-import { useAuthStore } from '@/stores/auth';
-<<<<<<< HEAD
-import { apiClient, apiRoutes } from '@/lib/api';
-import {
-  ACTIVITY_LEVEL_MAP,
-  FIT_GOAL_MAP,
-} from '@/lib/constants';
-=======
+import { BackButton, Button, Input, SelectableCard } from '@/components/ui';
 import { useAuth } from '@/hooks/useAuth';
->>>>>>> 8cbd90c ([UPDATING] --login-integration)
+import { useAuthStore } from '@/stores/auth';
+import { useTriggers } from '@/hooks/useTriggers';
 import { usePageTitle } from '@/lib/usePageTitle';
-import type {
-  ActivityLevelBackend,
-  Condition,
-  FitGoalBackend,
-} from '@/types';
+import type { TriggerCondition } from '@/types/auth';
+import {
+  activityFromUi,
+  activityToUi,
+  conditionsFromUser,
+  fitGoalFromUi,
+  fitGoalToUi,
+} from '@/lib/userMapper';
+import type { ActivityLevel, Condition, Goal } from '@/types';
 
 const CONDITIONS: { id: Condition; title: string; subtitle: string; icon: React.ReactNode }[] = [
   { id: 'celiaca',   title: 'Celíaca',                  subtitle: 'Sin TACC en absolutamente todo',   icon: <Wheat   size={20} color="var(--color-violet)" strokeWidth={1.8} aria-hidden="true" /> },
@@ -27,11 +24,11 @@ const CONDITIONS: { id: Condition; title: string; subtitle: string; icon: React.
   { id: 'lactosa',   title: 'Intolerante a la lactosa',  subtitle: 'Sin leche ni derivados',           icon: <Milk    size={20} color="var(--color-violet)" strokeWidth={1.8} aria-hidden="true" /> },
 ];
 
-const FIT_GOAL_OPTIONS: { code: FitGoalBackend; subtitle: string }[] = [
-  { code: 'reduce_fat',   subtitle: 'Déficit calórico moderado' },
-  { code: 'build_muscle', subtitle: 'Superávit + alto en proteína' },
-  { code: 'maintain',     subtitle: 'Macros balanceados' },
-  { code: 'none',         subtitle: 'Sin objetivo numérico' },
+const GOALS: { id: Goal; title: string; subtitle: string }[] = [
+  { id: 'bajar',    title: 'Bajar grasa corporal', subtitle: 'Déficit calórico moderado' },
+  { id: 'musculo',  title: 'Ganar músculo',         subtitle: 'Superávit + alto en proteína' },
+  { id: 'mantener', title: 'Mantener peso',          subtitle: 'Macros balanceados' },
+  { id: 'mejor',    title: 'Comer mejor',            subtitle: 'Sin objetivo numérico' },
 ];
 
 const ACTIVITY_LEVEL_OPTIONS: ActivityLevelBackend[] = [
@@ -41,25 +38,6 @@ const ACTIVITY_LEVEL_OPTIONS: ActivityLevelBackend[] = [
   'very_active',
   'extra_active',
 ];
-
-function initialConditions(
-  is_celiaca = false,
-  is_diabetica = false,
-  is_lactosa = false,
-): Condition[] {
-  const out: Condition[] = [];
-  if (is_celiaca)   out.push('celiaca');
-  if (is_diabetica) out.push('diabetica');
-  if (is_lactosa)   out.push('lactosa');
-  return out;
-}
-
-function parseSaveError(err: unknown): string {
-  if (!axios.isAxiosError(err)) return 'Error inesperado. Intentá de nuevo.';
-  if (!err.response) return 'Error de conexión. Verificá tu internet.';
-  const detail = (err.response.data as { detail?: string } | undefined)?.detail;
-  return detail ?? 'No se pudieron guardar los cambios.';
-}
 
 export default function ProfilePage() {
   usePageTitle('Mi perfil');
@@ -72,75 +50,70 @@ export default function ProfilePage() {
   const user       = useAuthStore((s) => s.user);
   const updateUser = useAuthStore((s) => s.updateUser);
   const { logout } = useAuth();
->>>>>>> 8cbd90c ([UPDATING] --login-integration)
+  const {
+    triggers,
+    add: addTrigger,
+    remove: removeTrigger,
+    isAdding: isAddingTrigger,
+    isRemoving: isRemovingTrigger,
+  } = useTriggers();
 
-  const [conditions, setConditions] = useState<Condition[]>(
-    initialConditions(user?.is_celiaca, user?.is_diabetica, user?.is_lactosa),
-  );
-  const [fitGoal, setFitGoal] = useState<FitGoalBackend>(
-    (user?.fit_goal as FitGoalBackend) ?? 'none',
-  );
-  const [activityLevel, setActivityLevel] = useState<ActivityLevelBackend>(
-    (user?.activity_level as ActivityLevelBackend) ?? 'lightly_active',
-  );
-  const [age, setAge]       = useState(user?.age != null ? String(user.age) : '');
-  const [weight, setWeight] = useState(user?.weight_kg != null ? String(user.weight_kg) : '');
-  const [height, setHeight] = useState(user?.height_cm != null ? String(user.height_cm) : '');
+  const [triggerFormOpen, setTriggerFormOpen]   = useState(false);
+  const [triggerName, setTriggerName]           = useState('');
+  const [triggerCondition, setTriggerCondition] = useState<TriggerCondition>('custom');
 
-  const [loading, setLoading] = useState(false);
-  const [error, setError]     = useState<string | null>(null);
-  const [success, setSuccess] = useState<string | null>(null);
-
-  const clearStatus = () => {
-    if (error) setError(null);
-    if (success) setSuccess(null);
-  };
-
-  const toggleCondition = (id: Condition) => {
-    clearStatus();
-    setConditions((c) =>
-      c.includes(id) ? c.filter((x) => x !== id) : [...c, id],
-    );
-  };
-
-  const handleSave = async () => {
-    setLoading(true);
-    setError(null);
-    setSuccess(null);
+  const handleAddTrigger = async () => {
+    if (!triggerName.trim()) return;
     try {
-      const weight_kg = parseFloat(weight);
-      const height_cm = parseInt(height, 10);
-      const ageNum    = parseInt(age, 10);
-
-      await apiClient.patch(apiRoutes.auth.profile, {
-        is_celiaca:     conditions.includes('celiaca'),
-        is_diabetica:   conditions.includes('diabetica'),
-        is_lactosa:     conditions.includes('lactosa'),
-        fit_goal:       fitGoal,
-        activity_level: activityLevel,
-        weight_kg:      Number.isFinite(weight_kg) ? weight_kg : null,
-        height_cm:      Number.isFinite(height_cm) ? height_cm : null,
-        age:            Number.isFinite(ageNum)    ? ageNum    : null,
-      });
-
-      // The backend recalculates TDEE on PATCH; refresh `user` so the rest
-      // of the app sees the new values.
-      await useAuthStore.getState().fetchMe();
-      setSuccess('Perfil actualizado');
-      setTimeout(() => setSuccess(null), 2500);
-    } catch (err) {
-      setError(parseSaveError(err));
-    } finally {
-      setLoading(false);
+      await addTrigger({ ingredientName: triggerName.trim(), condition: triggerCondition });
+      setTriggerName('');
+      setTriggerCondition('custom');
+      setTriggerFormOpen(false);
+    } catch {
+      /* surfaced via hook error */
     }
   };
 
+  const triggerConditionLabel = (c: TriggerCondition): string => {
+    if (c === 'celiac') return 'Celiaquía';
+    if (c === 'lactose') return 'Intolerancia a la lactosa';
+    if (c === 'diabetes') return 'Diabetes';
+    if (c === 'custom') return 'Personalizado';
+    return c;
+  };
+
+  const initialConditions: Condition[] = user ? conditionsFromUser(user) : [];
+
+  const [conditions, setConditions] = useState<Condition[]>(initialConditions);
+  const [goal, setGoal]             = useState<Goal>(user ? fitGoalToUi(user.fitGoal) : 'mejor');
+  const [age, setAge]               = useState(String(user?.age ?? ''));
+  const [weight, setWeight]         = useState(String(user?.weightKg ?? ''));
+  const [height, setHeight]         = useState(String(user?.heightCm ?? ''));
+  const [activity, setActivity]     = useState<ActivityLevel>(activityToUi(user?.activityLevel));
+  const [saved, setSaved]           = useState(false);
+
+  const toggleCondition = (id: Condition) => {
+    setConditions((c) => (c.includes(id) ? c.filter((x) => x !== id) : [...c, id]));
+    setSaved(false);
+  };
+
+  const handleSave = () => {
+    updateUser({
+      isCeliaca:     conditions.includes('celiaca'),
+      isDiabetica:   conditions.includes('diabetica'),
+      isLactosa:     conditions.includes('lactosa'),
+      fitGoal:       fitGoalFromUi(goal),
+      age:           Number(age) || null,
+      weightKg:      Number(weight) || null,
+      heightCm:      Number(height) || null,
+      activityLevel: activityFromUi(activity),
+    });
+    setSaved(true);
+    setTimeout(() => setSaved(false), 2500);
+  };
+
   const handleSignOut = async () => {
-<<<<<<< HEAD
-    await signOut();
-=======
     await logout();
->>>>>>> 8cbd90c ([UPDATING] --login-integration)
     navigate('/login', { replace: true });
   };
 
@@ -150,17 +123,13 @@ export default function ProfilePage() {
 
   return (
     <div className="screen min-h-dvh bg-cream pb-32">
-      {/* Top bar */}
       <div className="sticky top-0 z-20 bg-cream/95 px-6 py-4 flex items-center justify-between border-b-hairline">
         <BackButton label="Volver" />
-        <h1 className="font-display font-semibold text-display-sm text-deep m-0">
-          Mi perfil
-        </h1>
+        <h1 className="font-display font-semibold text-display-sm text-deep m-0">Mi perfil</h1>
         <div className="w-[60px]" aria-hidden="true" />
       </div>
 
       <div className="px-6 pt-6 flex flex-col gap-6">
-        {/* Avatar + name */}
         <div className="flex flex-col items-center gap-2 pt-2">
           <div
             className="w-16 h-16 rounded-full grid place-items-center font-display font-semibold text-[22px]"
@@ -175,34 +144,11 @@ export default function ProfilePage() {
           <p className="font-sans text-caption text-muted m-0">{user?.email}</p>
         </div>
 
-        {/* Current settings summary */}
-        {(currentGoalLabel || currentActivityLabel) && (
-          <div className="flex flex-col gap-1 bg-mist rounded-xl px-4 py-3">
-            {currentGoalLabel && (
-              <p className="font-sans text-body-sm text-text m-0">
-                <span className="text-muted">Objetivo actual: </span>
-                <span className="font-medium">{currentGoalLabel}</span>
-              </p>
-            )}
-            {currentActivityLabel && (
-              <p className="font-sans text-body-sm text-text m-0">
-                <span className="text-muted">Actividad actual: </span>
-                <span className="font-medium">{currentActivityLabel}</span>
-              </p>
-            )}
-          </div>
-        )}
-
-        {/* Conditions */}
         <section aria-labelledby="profile-conditions">
           <h2 id="profile-conditions" className="font-display font-semibold text-display-sm text-deep m-0 mb-3">
             Condiciones
           </h2>
-          <div
-            role="group"
-            aria-label="Condiciones alimentarias"
-            className="flex flex-col gap-[10px]"
-          >
+          <div role="group" aria-label="Condiciones alimentarias" className="flex flex-col gap-[10px]">
             {CONDITIONS.map(({ id, title, subtitle, icon }) => (
               <SelectableCard
                 key={id}
@@ -216,17 +162,12 @@ export default function ProfilePage() {
           </div>
         </section>
 
-        {/* Goal */}
         <section aria-labelledby="profile-goal">
           <h2 id="profile-goal" className="font-display font-semibold text-display-sm text-deep m-0 mb-3">
             Objetivo
           </h2>
-          <div
-            role="radiogroup"
-            aria-label="Objetivo nutricional"
-            className="flex flex-col gap-[10px]"
-          >
-            {FIT_GOAL_OPTIONS.map(({ code, subtitle }) => (
+          <div role="radiogroup" aria-label="Objetivo nutricional" className="flex flex-col gap-[10px]">
+            {GOALS.map(({ id, title, subtitle }) => (
               <SelectableCard
                 key={code}
                 selected={fitGoal === code}
@@ -239,7 +180,96 @@ export default function ProfilePage() {
           </div>
         </section>
 
-        {/* Physical data */}
+        <section aria-labelledby="profile-triggers">
+          <h2 id="profile-triggers" className="font-display font-semibold text-display-sm text-deep m-0 mb-3">
+            Ingredientes a evitar
+          </h2>
+
+          {triggers.length > 0 ? (
+            <ul className="flex flex-col gap-2 p-0 m-0 list-none">
+              {triggers.map((t) => (
+                <li
+                  key={t.id}
+                  className="flex justify-between items-center bg-white rounded-xl border-hairline px-4 py-3"
+                >
+                  <div className="min-w-0">
+                    <p className="font-sans font-semibold text-body-sm text-text m-0 truncate">
+                      {t.ingredientName}
+                    </p>
+                    <p className="font-sans text-caption text-muted m-0">
+                      {triggerConditionLabel(t.condition)}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => void removeTrigger(t.id)}
+                    disabled={isRemovingTrigger}
+                    aria-label={`Eliminar ${t.ingredientName}`}
+                    className="p-1.5 rounded-md text-no font-sans font-semibold text-body-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-no disabled:opacity-50"
+                  >
+                    ✕
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="font-sans text-caption text-muted m-0">
+              Sin ingredientes registrados.
+            </p>
+          )}
+
+          {triggerFormOpen ? (
+            <div className="mt-3 flex flex-col gap-2 bg-white rounded-xl border-hairline px-4 py-3">
+              <Input
+                label="Ingrediente"
+                placeholder="Ej: Maní, soja, coco"
+                value={triggerName}
+                onChange={(e) => setTriggerName(e.target.value)}
+                autoComplete="off"
+              />
+              <label className="flex flex-col gap-1">
+                <span className="t-micro">Motivo</span>
+                <select
+                  value={triggerCondition}
+                  onChange={(e) => setTriggerCondition(e.target.value as TriggerCondition)}
+                  className="px-2 py-2 rounded-md border-hairline bg-white font-sans text-body-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet"
+                >
+                  <option value="custom">Personalizado</option>
+                  <option value="celiac">Celiaquía</option>
+                  <option value="lactose">Intolerancia a la lactosa</option>
+                  <option value="diabetes">Diabetes</option>
+                </select>
+              </label>
+              <div className="flex gap-2">
+                <Button
+                  onClick={handleAddTrigger}
+                  disabled={!triggerName.trim() || isAddingTrigger}
+                  className="flex-1"
+                >
+                  {isAddingTrigger ? 'Agregando…' : 'Agregar'}
+                </Button>
+                <Button
+                  variant="ghost"
+                  onClick={() => setTriggerFormOpen(false)}
+                  fullWidth={false}
+                  className="flex-1"
+                >
+                  Cancelar
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setTriggerFormOpen(true)}
+              className="mt-3 inline-flex items-center gap-1 px-3 py-2 rounded-md border border-violet text-violet font-sans font-semibold text-body-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet"
+              aria-label="Agregar ingrediente a evitar"
+            >
+              + Agregar ingrediente
+            </button>
+          )}
+        </section>
+
         <section aria-labelledby="profile-data">
           <h2 id="profile-data" className="font-display font-semibold text-display-sm text-deep m-0 mb-3">
             Datos físicos
@@ -283,30 +313,38 @@ export default function ProfilePage() {
           </div>
         </section>
 
-        {/* Activity */}
-        <section aria-labelledby="profile-activity">
-          <h2 id="profile-activity" className="font-display font-semibold text-display-sm text-deep m-0 mb-3">
-            Nivel de actividad
-          </h2>
-          <div
-            role="radiogroup"
-            aria-label="Nivel de actividad física"
-            className="flex flex-col gap-[10px]"
-          >
-            {ACTIVITY_LEVEL_OPTIONS.map((code) => (
-              <SelectableCard
-                key={code}
-                selected={activityLevel === code}
-                onClick={() => { setActivityLevel(code); clearStatus(); }}
-                title={ACTIVITY_LEVEL_MAP[code] ?? code}
-                role="radio"
-              />
-            ))}
+            <fieldset className="border-none p-0 m-0">
+              <legend className="t-micro mb-1.5">Nivel de actividad</legend>
+              <div role="radiogroup" aria-label="Nivel de actividad física" className="flex flex-wrap gap-1.5">
+                {ACTIVITY_LEVELS.map(({ id, label }) => {
+                  const active = activity === id;
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      role="radio"
+                      aria-checked={active}
+                      onClick={() => { setActivity(id); setSaved(false); }}
+                      className={[
+                        'flex-1 basis-[calc(50%-3px)] py-[10px] px-2 rounded-full',
+                        'font-sans text-body-sm font-medium cursor-pointer',
+                        'transition-[background,color,border] duration-200',
+                        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet',
+                        active
+                          ? 'bg-violet text-white border-none'
+                          : 'bg-white text-text border-hairline',
+                      ].join(' ')}
+                    >
+                      {label}
+                    </button>
+                  );
+                })}
+              </div>
+            </fieldset>
           </div>
         </section>
       </div>
 
-      {/* Sticky footer */}
       <div
         className="fixed bottom-0 inset-x-0 z-20 max-w-md mx-auto px-6 pt-4 bg-cream border-t-hairline flex flex-col gap-2"
         style={{ paddingBottom: 'max(16px, env(safe-area-inset-bottom, 16px))' }}

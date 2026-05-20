@@ -3,7 +3,7 @@ import { ScanLine, BookOpen, ChefHat, BarChart3 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const TABS = [
-  { to: '/scanner',  label: 'Scanner',  Icon: ScanLine  },
+  { to: '/scanner',  label: 'Scanner',  Icon: ScanLine },
   { to: '/diario',   label: 'Diario',   Icon: BookOpen  },
   { to: '/recetas',  label: 'Recetas',  Icon: ChefHat   },
   { to: '/insights', label: 'Insights', Icon: BarChart3 },

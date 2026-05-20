@@ -5,10 +5,7 @@ import axios from 'axios';
 
 import { Alert, Button, Input, Progress, SelectableCard } from '@/components/ui';
 import { useAuthStore } from '@/stores/auth';
-import {
-  ACTIVITY_LEVEL_MAP,
-  FIT_GOAL_MAP,
-} from '@/lib/constants';
+import { useTriggers } from '@/hooks/useTriggers';
 import { usePageTitle } from '@/lib/usePageTitle';
 import type {
   ActivityLevelBackend,
@@ -16,7 +13,7 @@ import type {
   FitGoalBackend,
 } from '@/types';
 
-const TOTAL_STEPS = 3;
+const TOTAL_STEPS = 4;
 
 const CONDITIONS: { id: Condition; title: string; subtitle: string; icon: React.ReactNode }[] = [
   { id: 'celiaca',   title: 'Celíaca',               subtitle: 'Sin TACC en absolutamente todo',   icon: <Wheat   size={20} color="var(--color-violet)" strokeWidth={1.8} aria-hidden="true" /> },
@@ -61,16 +58,9 @@ export default function OnboardingPage() {
   const [age, setAge]               = useState('');
   const [weight, setWeight]         = useState('');
   const [height, setHeight]         = useState('');
-  const [activityLevel, setActivityLevel] = useState<ActivityLevelBackend>('lightly_active');
-  const [submitting, setSubmitting] = useState(false);
-  const [submitError, setSubmitError] = useState<string | null>(null);
-
-  // If the user already completed onboarding, don't let them sit on this page.
-  useEffect(() => {
-    if (onboardingComplete) {
-      navigate('/scanner', { replace: true });
-    }
-  }, [onboardingComplete, navigate]);
+  const [activity, setActivity]     = useState<ActivityLevel>('leve');
+  const [triggerInput, setTriggerInput] = useState('');
+  const { triggers, add: addTrigger, remove: removeTrigger, isAdding } = useTriggers();
 
   const toggleCondition = (id: Condition) => {
     setConditions((c) =>
@@ -80,45 +70,40 @@ export default function OnboardingPage() {
 
   const canProceed = (): boolean => {
     if (step === 0) return conditions.length > 0;
-    if (step === 1) return !!fitGoal;
-    return !!(age && weight && height && activityLevel);
+    if (step === 1) return !!goal;
+    if (step === 2) return !!(age && weight && height && activity);
+    return true;
   };
 
-  const handleNext = async () => {
+  const handleNext = () => {
+    if (step === 2) {
+      const data: OnboardingData = {
+        conditions,
+        goal,
+        age:           Number(age),
+        weight:        Number(weight),
+        height:        Number(height),
+        activityLevel: activity,
+      };
+      setUserFromOnboarding(data);
+      setStep(3);
+      return;
+    }
     if (step < TOTAL_STEPS - 1) {
       setStep((s) => s + 1);
       return;
     }
-    const weight_kg = parseFloat(weight);
-    const height_cm = parseFloat(height);
-    const ageNum    = parseInt(age, 10);
-    if (
-      !Number.isFinite(weight_kg) ||
-      !Number.isFinite(height_cm) ||
-      !Number.isFinite(ageNum)
-    ) {
-      setSubmitError('Completá todos los campos correctamente.');
-      return;
-    }
+    navigate('/scanner', { replace: true });
+  };
 
-    setSubmitting(true);
-    setSubmitError(null);
+  const handleAddTriggerInput = async () => {
+    const name = triggerInput.trim();
+    if (!name) return;
     try {
-      await useAuthStore.getState().onboarding({
-        is_celiaca:     conditions.includes('celiaca'),
-        is_diabetica:   conditions.includes('diabetica'),
-        is_lactosa:     conditions.includes('lactosa'),
-        fit_goal:       fitGoal,
-        activity_level: activityLevel,
-        weight_kg,
-        height_cm,
-        age:            ageNum,
-      });
-      navigate('/scanner', { replace: true });
-    } catch (err) {
-      setSubmitError(parseOnboardingError(err));
-    } finally {
-      setSubmitting(false);
+      await addTrigger({ ingredientName: name, condition: 'custom' });
+      setTriggerInput('');
+    } catch {
+      /* ignored — surfaced via hook error */
     }
   };
 
@@ -279,6 +264,64 @@ export default function OnboardingPage() {
               </div>
             </fieldset>
           </div>
+        </section>
+      )}
+
+      {/* Step 4 — Triggers (opcional) */}
+      {step === 3 && (
+        <section aria-labelledby="ob-title-triggers">
+          <h1 id="ob-title-triggers" className="t-display-lg m-0 mb-1.5">
+            ¿Otros ingredientes que evitás?
+          </h1>
+          <p className="t-body-md text-muted m-0 mb-4">
+            Opcional. Podés agregar más desde tu perfil.
+          </p>
+
+          <div className="flex gap-2">
+            <Input
+              label="Ingrediente"
+              placeholder="Ej: Maní, soja, coco"
+              value={triggerInput}
+              onChange={(e) => setTriggerInput(e.target.value)}
+              autoComplete="off"
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  void handleAddTriggerInput();
+                }
+              }}
+            />
+            <Button
+              type="button"
+              onClick={() => void handleAddTriggerInput()}
+              disabled={!triggerInput.trim() || isAdding}
+              fullWidth={false}
+              className="self-end"
+            >
+              Agregar
+            </Button>
+          </div>
+
+          {triggers.length > 0 && (
+            <ul className="mt-4 flex flex-col gap-2 p-0 m-0 list-none" aria-label="Ingredientes agregados">
+              {triggers.map((t) => (
+                <li
+                  key={t.id}
+                  className="flex justify-between items-center bg-white rounded-xl border-hairline px-4 py-2.5"
+                >
+                  <span className="font-sans text-body-sm text-text">{t.ingredientName}</span>
+                  <button
+                    type="button"
+                    onClick={() => void removeTrigger(t.id)}
+                    aria-label={`Eliminar ${t.ingredientName}`}
+                    className="text-no font-sans font-semibold text-body-sm p-1 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-no"
+                  >
+                    ✕
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
       )}
 

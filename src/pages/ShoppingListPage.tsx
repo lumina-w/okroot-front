@@ -1,137 +1,166 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Check, RefreshCw } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ChevronLeft, ChevronDown, Copy } from 'lucide-react';
 
-import { Alert, BackButton, Button, Spinner } from '@/components/ui';
-import { useRecipesStore } from '@/stores/recipes';
+import { Spinner, Button } from '@/components/ui';
+import { useRecipes } from '@/hooks/useRecipes';
+import { isApiError } from '@/lib/api';
 import { usePageTitle } from '@/lib/usePageTitle';
-import { cn } from '@/lib/utils';
+
+const CHECK_STORAGE_KEY = 'root.shoppingList.checked';
+
+function loadChecks(): Record<string, boolean> {
+  if (typeof localStorage === 'undefined') return {};
+  try {
+    return JSON.parse(localStorage.getItem(CHECK_STORAGE_KEY) ?? '{}') as Record<string, boolean>;
+  } catch {
+    return {};
+  }
+}
+
+function saveChecks(map: Record<string, boolean>): void {
+  if (typeof localStorage === 'undefined') return;
+  localStorage.setItem(CHECK_STORAGE_KEY, JSON.stringify(map));
+}
 
 export default function ShoppingListPage() {
   usePageTitle('Lista de compras');
+  const { shoppingList, shoppingListError, shoppingListQuery } = useRecipes();
+  const [checks, setChecks] = useState<Record<string, boolean>>(loadChecks);
+  const [recipesOpen, setRecipesOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
 
-  const shoppingList         = useRecipesStore((s) => s.shoppingList);
-  const shoppingListLoading  = useRecipesStore((s) => s.shoppingListLoading);
-  const shoppingListError    = useRecipesStore((s) => s.shoppingListError);
-  const getShoppingList      = useRecipesStore((s) => s.getShoppingList);
+  useEffect(() => saveChecks(checks), [checks]);
 
-  // Local "checked" state so the user can tick off items while shopping.
-  // Not persisted — refreshing the page clears it.
-  const [checked, setChecked] = useState<Set<string>>(new Set());
+  const toggle = (ing: string) =>
+    setChecks((c) => ({ ...c, [ing]: !c[ing] }));
 
-  useEffect(() => {
-    void getShoppingList();
-  }, [getShoppingList]);
-
-  const toggle = (item: string) => {
-    setChecked((prev) => {
-      const next = new Set(prev);
-      if (next.has(item)) next.delete(item);
-      else next.add(item);
-      return next;
-    });
+  const handleCopy = async () => {
+    if (!shoppingList) return;
+    const text = shoppingList.ingredients.join('\n');
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      /* ignore */
+    }
   };
 
-  const totalRemaining = useMemo(
-    () => shoppingList.filter((i) => !checked.has(i)).length,
-    [shoppingList, checked],
+  const totalChecked = useMemo(
+    () => (shoppingList?.ingredients ?? []).filter((i) => checks[i]).length,
+    [shoppingList, checks],
   );
 
+  const errMsg = shoppingListError && isApiError(shoppingListError) ? shoppingListError.message : null;
+
   return (
-    <div className="screen min-h-dvh bg-cream pb-12">
-      {/* Top bar */}
+    <div className="screen min-h-dvh bg-cream pb-10">
       <div className="sticky top-0 z-20 bg-cream/95 px-6 py-4 flex items-center justify-between border-b-hairline">
-        <BackButton to="/recetas" label="Recetas" />
-        <h1 className="font-display font-semibold text-display-sm text-deep m-0">
-          Lista de compras
-        </h1>
-        <button
-          type="button"
-          onClick={() => void getShoppingList()}
-          aria-label="Recargar lista"
-          disabled={shoppingListLoading}
-          className="p-1.5 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet disabled:opacity-50"
+        <Link
+          to="/recetas"
+          className="inline-flex items-center gap-1 font-sans text-body-sm font-medium text-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet rounded"
+          aria-label="Volver a recetas"
         >
-          <RefreshCw
-            size={18}
-            strokeWidth={1.8}
-            aria-hidden="true"
-            className={shoppingListLoading ? 'animate-spin' : ''}
-          />
-        </button>
+          <ChevronLeft size={16} color="var(--color-deep)" strokeWidth={1.8} aria-hidden="true" />
+          Recetas
+        </Link>
+        <h1 className="font-display font-semibold text-display-sm text-deep m-0">Lista de compras</h1>
+        <div className="w-[60px]" aria-hidden="true" />
       </div>
 
       <div className="px-6 pt-5 flex flex-col gap-4">
-        <p className="font-sans text-caption text-muted m-0">
-          Basada en tus recetas favoritas y comidas recientes.
-        </p>
+        {shoppingListQuery.isLoading && (
+          <div className="flex justify-center py-10"><Spinner size={32} /></div>
+        )}
 
-        {shoppingListError && <Alert variant="destructive">{shoppingListError}</Alert>}
-
-        {shoppingListLoading && shoppingList.length === 0 && (
-          <div className="flex justify-center py-6">
-            <Spinner size={28} />
+        {errMsg && (
+          <div role="alert" className="text-body-sm text-red-700 bg-red-50 border border-red-200 rounded-md px-3 py-2">
+            {errMsg}
           </div>
         )}
 
-        {!shoppingListLoading && shoppingList.length === 0 && !shoppingListError && (
-          <p className="font-sans text-body-sm text-muted text-center py-10 m-0">
-            Tu lista está vacía. Marcá recetas como favoritas para
-            empezar a armarla.
-          </p>
-        )}
-
-        {shoppingList.length > 0 && (
+        {shoppingList && (
           <>
-            <p className="font-sans text-caption text-violet font-medium m-0" aria-live="polite">
-              {totalRemaining} item{totalRemaining !== 1 ? 's' : ''} pendiente{totalRemaining !== 1 ? 's' : ''}
+            <p className="font-sans text-caption text-muted m-0">
+              {totalChecked} de {shoppingList.ingredients.length} marcados
             </p>
 
-            <ul className="flex flex-col gap-2 p-0 m-0 list-none">
-              {shoppingList.map((item, idx) => {
-                const isChecked = checked.has(item);
-                return (
-                  <li key={`${item}-${idx}`}>
-                    <button
-                      type="button"
-                      onClick={() => toggle(item)}
-                      aria-pressed={isChecked}
-                      className={cn(
-                        'w-full flex items-center gap-3 bg-white rounded-xl border-hairline px-4 py-3 text-left',
-                        'transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet',
-                        isChecked && 'opacity-50',
-                      )}
-                    >
-                      <div
-                        aria-hidden="true"
-                        className={cn(
-                          'w-5 h-5 rounded-md shrink-0 grid place-items-center',
-                          isChecked
-                            ? 'bg-violet'
-                            : 'border border-[1.5px] border-border bg-transparent',
-                        )}
-                      >
-                        {isChecked && (
-                          <Check size={12} color="#fff" strokeWidth={2.4} aria-hidden="true" />
-                        )}
-                      </div>
-                      <span
-                        className={cn(
-                          'flex-1 font-sans text-body-sm text-text',
-                          isChecked && 'line-through',
-                        )}
-                      >
-                        {item}
-                      </span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
+            {shoppingList.ingredients.length === 0 ? (
+              <p className="text-center text-muted py-10 font-sans text-body-sm">
+                No tenés recetas con ingredientes pendientes.
+              </p>
+            ) : (
+              <ul className="flex flex-col gap-1.5 p-0 m-0 list-none">
+                {shoppingList.ingredients.map((ing) => {
+                  const isChecked = !!checks[ing];
+                  return (
+                    <li key={ing}>
+                      <label className="flex items-center gap-3 bg-white rounded-xl border-hairline px-4 py-3 cursor-pointer focus-within:ring-2 focus-within:ring-violet">
+                        <input
+                          type="checkbox"
+                          checked={isChecked}
+                          onChange={() => toggle(ing)}
+                          className="h-4 w-4"
+                          aria-label={`Marcar ${ing}`}
+                        />
+                        <span
+                          className={[
+                            'font-sans text-body-sm flex-1',
+                            isChecked ? 'line-through text-muted' : 'text-text',
+                          ].join(' ')}
+                        >
+                          {ing}
+                        </span>
+                      </label>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
 
-            {checked.size > 0 && (
-              <Button variant="ghost" onClick={() => setChecked(new Set())}>
-                Desmarcar todo
-              </Button>
+            <Button onClick={handleCopy} aria-label="Copiar lista al portapapeles">
+              <Copy size={16} strokeWidth={1.8} aria-hidden="true" className="mr-2 inline-block" />
+              {copied ? 'Copiado ✓' : 'Copiar lista'}
+            </Button>
+
+            {shoppingList.recipesIncluded.length > 0 && (
+              <section className="bg-white rounded-xl border-hairline overflow-hidden">
+                <button
+                  type="button"
+                  onClick={() => setRecipesOpen((o) => !o)}
+                  aria-expanded={recipesOpen}
+                  className="w-full flex items-center justify-between px-4 py-3 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-violet"
+                >
+                  <span className="font-display font-semibold text-display-sm text-deep">
+                    Recetas incluidas ({shoppingList.recipesIncluded.length})
+                  </span>
+                  <ChevronDown
+                    size={16}
+                    color="var(--color-muted)"
+                    strokeWidth={1.8}
+                    aria-hidden="true"
+                    className={recipesOpen ? 'rotate-180' : ''}
+                  />
+                </button>
+                {recipesOpen && (
+                  <ul className="border-t-hairline p-0 m-0 list-none">
+                    {shoppingList.recipesIncluded.map((r) => (
+                      <li key={r.recipeId} className="px-4 py-3 border-b-hairline last:border-b-0">
+                        <Link
+                          to={`/recetas/${r.recipeId}`}
+                          className="font-sans font-semibold text-body-sm text-deep block mb-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet rounded"
+                        >
+                          {r.recipeName}
+                        </Link>
+                        <p className="font-sans text-caption text-muted m-0">
+                          {r.ingredientsFromRecipe.join(', ')}
+                        </p>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
             )}
           </>
         )}

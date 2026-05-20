@@ -1,4 +1,4 @@
-import { describe, expect, it, vi, afterEach } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import { decodeJWT, isTokenExpired, tokenExpiresAtMs, tokenUserId } from './jwtDecoder';
 
@@ -9,10 +9,6 @@ function makeToken(payload: Record<string, unknown>): string {
 }
 
 describe('decodeJWT', () => {
-  afterEach(() => {
-    vi.useRealTimers();
-  });
-
   it('extracts user_id (not sub)', () => {
     const token = makeToken({
       token_type: 'access',
@@ -37,15 +33,9 @@ describe('decodeJWT', () => {
     const token = makeToken({ foo: 'bar' });
     expect(decodeJWT(token)).toBeNull();
   });
-
-  it('returns null on invalid base64 payload', () => {
-    expect(decodeJWT('header.!!!.sig')).toBeNull();
-  });
 });
 
 describe('isTokenExpired', () => {
-  afterEach(() => vi.useRealTimers());
-
   it('returns false when exp > now', () => {
     const token = makeToken({
       token_type: 'access',
@@ -68,7 +58,7 @@ describe('isTokenExpired', () => {
     expect(isTokenExpired(token)).toBe(true);
   });
 
-  it('returns true when token is malformed', () => {
+  it('returns true when token malformed', () => {
     expect(isTokenExpired('garbage')).toBe(true);
   });
 });

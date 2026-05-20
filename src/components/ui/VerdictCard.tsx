@@ -1,10 +1,4 @@
-<<<<<<< HEAD
-import { CheckCircle, AlertTriangle, XCircle, HelpCircle } from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
-
-=======
 import { CheckCircle, AlertTriangle, XCircle, type LucideIcon } from 'lucide-react';
->>>>>>> 8cbd90c ([UPDATING] --login-integration)
 import { Pill } from './Pill';
 import { Button } from './Button';
 import type { ScanResult, Verdict } from '@/types';

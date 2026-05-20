@@ -1,6 +1,8 @@
 import { authApi, configureApiAuth } from './api';
 import { useAuthStore } from '@/stores/auth';
 
+export { mapUserProfileToUser } from './userMapper';
+
 let initialized = false;
 
 export function initAuthBridge(): void {

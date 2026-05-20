@@ -50,8 +50,7 @@ function AppInitializer({ children }: { children: React.ReactNode }) {
 
 export default function App() {
   return (
-    <div className="w-full max-w-md mx-auto min-h-dvh relative bg-cream shadow-[0_0_60px_rgba(42,22,80,0.35)]">
-      <AppInitializer>
+    <div className="w-full max-w-md mx-auto min-h-dvh relative bg-lavender shadow-[0_0_60px_rgba(42,22,80,0.35)] rounded-[28px] overflow-hidden">
       <Suspense fallback={<FullPageSpinner />}>
         <Routes>
           {/* Public */}
@@ -97,18 +96,18 @@ export default function App() {
             }
           />
           <Route
-            path="/recetas/:id"
+            path="/recetas/shopping-list"
             element={
               <ProtectedRoute>
-                <RecetaDetailPage />
+                <ShoppingListPage />
               </ProtectedRoute>
             }
           />
           <Route
-            path="/lista-compras"
+            path="/recetas/:id"
             element={
               <ProtectedRoute>
-                <ShoppingListPage />
+                <RecetaDetailPage />
               </ProtectedRoute>
             }
           />

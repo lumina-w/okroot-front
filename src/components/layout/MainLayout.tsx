@@ -1,4 +1,6 @@
-import { BottomNav, SyncStatusBadge } from '@/components/ui';
+import { BottomNav } from '@/components/ui';
+import { AppHeader } from '@/components/AppHeader';
+import { SyncStatusBadge } from '@/components/SyncStatusBadge';
 
 interface MainLayoutProps {
   children: React.ReactNode;
@@ -6,14 +8,17 @@ interface MainLayoutProps {
 
 export function MainLayout({ children }: MainLayoutProps) {
   return (
-    <div className="screen min-h-dvh bg-cream pb-[110px] relative">
+    <div className="screen min-h-dvh bg-lavender pb-[110px] relative">
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 bg-white px-4 py-2 rounded-lg font-sans text-body-sm text-deep focus-visible:ring-2 focus-visible:ring-violet"
       >
         Ir al contenido principal
       </a>
-      <SyncStatusBadge />
+      <AppHeader />
+      <div className="fixed top-3 right-4 z-40">
+        <SyncStatusBadge />
+      </div>
       <main id="main-content" tabIndex={-1}>
         {children}
       </main>

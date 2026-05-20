@@ -18,61 +18,7 @@ export type ActivityLevel = 'sedentaria' | 'leve' | 'moderada' | 'intensa';
 /** UI-side goal (Spanish). Mapped to `FitGoalBackend` when posting. */
 export type Goal = 'bajar' | 'musculo' | 'mantener' | 'mejor';
 
-/** Backend enum values for `fit_goal`. */
-export type FitGoalBackend = 'none' | 'reduce_fat' | 'build_muscle' | 'maintain';
-
-/** Backend enum values for `activity_level`. */
-export type ActivityLevelBackend =
-  | 'sedentary'
-  | 'lightly_active'
-  | 'moderately_active'
-  | 'very_active'
-  | 'extra_active';
-
-export interface User {
-  id: string;
-  email: string;
-  name: string;
-<<<<<<< HEAD
-
-  /* ── Conditions ──────────────────────────────────────── */
-  is_celiaca: boolean;
-  is_diabetica: boolean;
-  is_lactosa: boolean;
-
-  /* ── Onboarding payload ──────────────────────────────── */
-  fit_goal: FitGoalBackend | string;
-  weight_kg: number | null;
-  height_cm: number | null;
-  age: number | null;
-  activity_level: ActivityLevelBackend | string;
-
-  /* ── Derived / account flags ─────────────────────────── */
-  tdee_kcal: number | null;
-  daily_calorie_target: number | null;
-  is_pro: boolean;
-  onboarding_complete: boolean;
-  is_active: boolean;
-  date_joined: string;
-
-  /* ── Legacy / display-only (optional) ───────────────────
-   * Older screens (ProfilePage, ScannerPage badges) still read
-   * these. They are not returned by the backend; treat as opt-in.
-   * ────────────────────────────────────────────────────── */
-  conditions?: string[];
-=======
-  /** Display labels, e.g. ['Celíaca', 'Diabética T2'] */
-  conditions: string[];
-  /** Backend slugs, e.g. ['celiaca', 'diabetica'] */
-  dietary_restrictions?: string[];
-  tdee_override?: number | null;
-  age?: number;
->>>>>>> 8cbd90c ([UPDATING] --login-integration)
-  weight?: number;
-  height?: number;
-  activityLevel?: ActivityLevel;
-  goal?: Goal;
-}
+export type { User, UserProfile, FitGoal } from './auth';
 
 /* ── Scanner ────────────────────────────────────────────── */
 

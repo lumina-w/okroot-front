@@ -1,22 +1,16 @@
-import { useEffect, useState } from 'react';
-import { ChevronLeft, ChevronRight, CalendarDays } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { Activity, Droplets, Sparkles } from 'lucide-react';
 
 import { MainLayout } from '@/components/layout/MainLayout';
-import {
-  Alert,
-  Button,
-  Card,
-  Header,
-  MealAccordion,
-  Progress,
-  Spinner,
-} from '@/components/ui';
+import { Header, Card, Progress, MealAccordion, Button, Spinner, Input } from '@/components/ui';
 import { AddFoodSheet } from '@/components/diary/AddFoodSheet';
-import { useAuthStore }  from '@/stores/auth';
-import { useDiaryStore } from '@/stores/diary';
-import { MEAL_TYPE_EMOJI, MEAL_TYPE_LABEL } from '@/lib/constants';
+import { useDiary, useDiaryWeek } from '@/hooks/useDiary';
+import { useHealthLog } from '@/hooks/useHealthLog';
+import { mealSlotFromType, todayIsoDate } from '@/lib/diaryMapper';
+import { isApiError } from '@/lib/api';
 import { usePageTitle } from '@/lib/usePageTitle';
-import { MEAL_TYPES, type MealType } from '@/types';
+import type { MealEntry, SkinStatus, EnergyLevel } from '@/types/diary';
+import type { DiaryEntry, MealSlot } from '@/types';
 
 /* Per-meal kcal share is a UX convenience; the backend doesn't currently
  * return per-meal goals. We split daily_calorie_target (or 1800 fallback)
@@ -28,52 +22,96 @@ const MEAL_KCAL_SHARE: Record<MealType, number> = {
   snack:     0.11,
 };
 
-function pad(n: number): string {
-  return String(n).padStart(2, '0');
-}
+const WEEK_DAYS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
 
-function addDays(isoDate: string, delta: number): string {
-  const [y, m, d] = isoDate.split('-').map(Number);
-  const dt = new Date(y, m - 1, d);
-  dt.setDate(dt.getDate() + delta);
-  return `${dt.getFullYear()}-${pad(dt.getMonth() + 1)}-${pad(dt.getDate())}`;
-}
+const KCAL_GOAL_TOTAL = 1800;
+const PROTEIN_GOAL = 95;
+const CARBS_GOAL = 220;
+const FAT_GOAL = 60;
 
-function isToday(isoDate: string): boolean {
-  const now = new Date();
-  const today = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
-  return isoDate === today;
-}
-
-function formatHumanDate(isoDate: string): string {
-  const [y, m, d] = isoDate.split('-').map(Number);
-  const dt = new Date(y, m - 1, d);
-  return new Intl.DateTimeFormat('es-AR', {
-    weekday: 'long',
-    day:     'numeric',
-    month:   'long',
-  }).format(dt);
+function toDiaryEntry(m: MealEntry): DiaryEntry & { backendId: number } {
+  return {
+    id: String(m.id),
+    backendId: m.id,
+    mealSlot: mealSlotFromType(m.mealType),
+    name: m.foodName,
+    macros: {
+      kcal:    m.estimatedCalories ?? 0,
+      protein: m.proteinG ? Math.round(parseFloat(m.proteinG)) : 0,
+      carbs:   m.carbsG ? Math.round(parseFloat(m.carbsG)) : 0,
+      fat:     m.fatG ? Math.round(parseFloat(m.fatG)) : 0,
+    },
+    loggedAt: m.date,
+  };
 }
 
 export default function DiarioPage() {
   usePageTitle('Mi diario');
-<<<<<<< HEAD
-=======
-  const user          = useAuthStore((s) => s.user);
-  const { goals, entriesForSlot, totals, removeEntry } = useDiaryStore();
-  const totalsToday   = totals();
->>>>>>> 8cbd90c ([UPDATING] --login-integration)
 
-  const user = useAuthStore((s) => s.user);
+  const [selectedDate, setSelectedDate] = useState<string>(todayIsoDate());
 
-  const currentDay      = useDiaryStore((s) => s.currentDay);
-  const currentDate     = useDiaryStore((s) => s.currentDate);
-  const isLoading       = useDiaryStore((s) => s.isLoading);
-  const error           = useDiaryStore((s) => s.error);
-  const getDayLog       = useDiaryStore((s) => s.getDayLog);
-  const deleteEntry     = useDiaryStore((s) => s.deleteEntry);
-  const setCurrentDate  = useDiaryStore((s) => s.setCurrentDate);
-  const clearError      = useDiaryStore((s) => s.clearError);
+  const {
+    entries,
+    totals,
+    isLoading: isDayLoading,
+    error: diaryError,
+    deleteMeal,
+  } = useDiary(selectedDate);
+
+  const weekQuery = useDiaryWeek();
+
+  const {
+    log: healthLog,
+    save: saveHealth,
+    isSaving: isSavingHealth,
+    week: healthWeek,
+    avgGlucose,
+    error: healthError,
+  } = useHealthLog(selectedDate);
+
+  const [sheetSlot, setSheetSlot] = useState<MealSlot | null>(null);
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const [skin, setSkin] = useState<SkinStatus | ''>('');
+  const [glucose, setGlucose] = useState('');
+  const [energy, setEnergy] = useState<EnergyLevel | 0>(0);
+  const [notes, setNotes] = useState('');
+  const [healthSaved, setHealthSaved] = useState(false);
+
+  const dateLabel = useMemo(
+    () =>
+      new Intl.DateTimeFormat('es-AR', {
+        weekday: 'long', day: 'numeric', month: 'long',
+      }).format(new Date(`${selectedDate}T00:00:00`)),
+    [selectedDate],
+  );
+
+  const totalsNum = useMemo(() => {
+    return {
+      kcal:    totals.calories,
+      protein: Math.round(parseFloat(totals.protein || '0')),
+      carbs:   Math.round(parseFloat(totals.carbs || '0')),
+      fat:     Math.round(parseFloat(totals.fat || '0')),
+    };
+  }, [totals]);
+
+  const kcalPct = Math.min((totalsNum.kcal / KCAL_GOAL_TOTAL) * 100, 100);
+  const kcalVariant =
+    totalsNum.kcal > KCAL_GOAL_TOTAL
+      ? 'exceeded'
+      : totalsNum.kcal > KCAL_GOAL_TOTAL * 0.9
+        ? 'caution'
+        : 'normal';
+
+  const entriesBySlot = useMemo(() => {
+    const map: Record<MealSlot, (DiaryEntry & { backendId: number })[]> = {
+      desayuno: [], almuerzo: [], cena: [], snack: [],
+    };
+    for (const e of entries) {
+      const ui = toDiaryEntry(e);
+      map[ui.mealSlot].push(ui);
+    }
+    return map;
+  }, [entries]);
 
   const currentHealthLog = useDiaryStore((s) => s.currentHealthLog);
   const healthLoading    = useDiaryStore((s) => s.healthLoading);
@@ -125,122 +163,107 @@ export default function DiarioPage() {
     setSheetOpen(true);
   };
 
-  const handlePrevDay = () => setCurrentDate(addDays(currentDate, -1));
-  const handleNextDay = () => setCurrentDate(addDays(currentDate, +1));
-  const handleToday   = () => {
-    const now = new Date();
-    setCurrentDate(`${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`);
+  const handleRemove = (uiId: string) => {
+    const num = Number(uiId);
+    if (Number.isFinite(num)) void deleteMeal(num);
   };
 
-  const onToggleWeek = async () => {
-    if (!showWeek && !weekSummary) {
-      await getWeekSummary();
+  const handleSaveHealth = async () => {
+    try {
+      await saveHealth({
+        ...(skin ? { skinStatus: skin } : {}),
+        ...(glucose ? { glucoseMgDl: glucose } : {}),
+        ...(energy ? { energyLevel: energy } : {}),
+        ...(notes ? { notes } : {}),
+      });
+      setHealthSaved(true);
+      setTimeout(() => setHealthSaved(false), 2000);
+    } catch {
+      /* surfaced via healthError */
     }
-    setShowWeek((s) => !s);
   };
+
+  const errorMsg = diaryError && isApiError(diaryError) ? diaryError.message : null;
+  const healthErrMsg = healthError && isApiError(healthError) ? healthError.message : null;
 
   return (
     <MainLayout>
       <Header
         eyebrow={formatHumanDate(currentDate)}
         title="Mi diario"
-        avatar={(user?.name ?? 'A').slice(0, 1).toUpperCase()}
-        avatarTo="/perfil"
       />
 
       <div className="px-6 pt-5 flex flex-col gap-4">
-        {/* Date nav */}
-        <div className="flex items-center justify-between">
-          <button
-            type="button"
-            onClick={handlePrevDay}
-            className="inline-flex items-center gap-1 font-sans text-body-sm font-medium text-deep p-2 -m-2 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet"
-            aria-label="Día anterior"
-          >
-            <ChevronLeft size={16} strokeWidth={1.8} aria-hidden="true" />
-            Anterior
-          </button>
-          <button
-            type="button"
-            onClick={handleToday}
-            disabled={isToday(currentDate)}
-            className="font-sans text-caption font-medium text-violet px-3 py-1 rounded-full bg-lavender disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet"
-          >
-            Hoy
-          </button>
-          <button
-            type="button"
-            onClick={handleNextDay}
-            className="inline-flex items-center gap-1 font-sans text-body-sm font-medium text-deep p-2 -m-2 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet"
-            aria-label="Día siguiente"
-          >
-            Siguiente
-            <ChevronRight size={16} strokeWidth={1.8} aria-hidden="true" />
-          </button>
+        {/* Date picker */}
+        <div className="flex items-center gap-2">
+          <label htmlFor="diary-date" className="t-micro shrink-0">Fecha</label>
+          <input
+            id="diary-date"
+            type="date"
+            value={selectedDate}
+            max={todayIsoDate()}
+            onChange={(e) => setSelectedDate(e.target.value || todayIsoDate())}
+            className="flex-1 px-3 py-2 rounded-lg border-hairline bg-white font-sans text-body-sm"
+            aria-label="Seleccionar fecha del diario"
+          />
         </div>
 
-        {error && (
-          <button
-            type="button"
-            onClick={clearError}
-            className="text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet rounded-lg"
-            aria-label="Cerrar error"
-          >
-            <Alert variant="destructive">{error}</Alert>
-          </button>
+        {errorMsg && (
+          <div role="alert" className="text-body-sm text-red-700 bg-red-50 border border-red-200 rounded-md px-3 py-2">
+            {errorMsg}
+          </div>
         )}
 
         {/* Calorie overview */}
         <Card>
-          <div className="flex justify-between items-baseline mb-2">
-            <div>
-              <p className="t-micro m-0 mb-0.5">
-                {isToday(currentDate) ? 'Consumidas hoy' : 'Consumidas'}
-              </p>
-              <p className="font-display font-semibold text-data-lg text-deep m-0 leading-tight whitespace-nowrap">
-                {Math.round(totalKcal)}{' '}
-                <span className="text-[13px] font-medium text-muted font-sans">
-                  / {dailyTarget} kcal
-                </span>
-              </p>
-            </div>
-            <div className="text-right">
-              <p className="t-micro m-0 mb-0.5">Restantes</p>
-              <p className="font-display font-semibold text-data-md text-violet m-0 leading-tight">
-                {Math.max(0, Math.round(dailyTarget - totalKcal))}
-              </p>
-            </div>
-          </div>
-
-          <Progress
-            value={kcalPct}
-            variant={kcalVariant}
-            label={`${Math.round(totalKcal)} de ${dailyTarget} kcal consumidas`}
-          />
-
-          {/* Macros row */}
-          <div className="mt-3.5 grid grid-cols-3 gap-[10px]" aria-label="Macros del día">
-            {[
-              { label: 'Prot',  val: totalProtein, goal: macroGoals.protein, unit: 'g' },
-              { label: 'Carbs', val: totalCarbs,   goal: macroGoals.carbs,   unit: 'g' },
-              { label: 'Grasa', val: totalFat,     goal: macroGoals.fat,     unit: 'g' },
-            ].map(({ label, val, goal, unit }) => (
-              <div key={label}>
-                <div className="flex justify-between items-baseline mb-1">
-                  <span className="t-micro">{label}</span>
-                  <span className="font-display font-semibold text-[13px] text-deep">
-                    {Math.round(val)}
-                    <span className="text-[10px] text-muted font-sans">/{goal}{unit}</span>
-                  </span>
+          {isDayLoading ? (
+            <div className="flex justify-center py-6"><Spinner size={28} /></div>
+          ) : (
+            <>
+              <div className="flex justify-between items-baseline mb-2">
+                <div>
+                  <p className="t-micro m-0 mb-0.5">Consumidas</p>
+                  <p className="font-display font-semibold text-data-lg text-deep m-0 leading-tight whitespace-nowrap">
+                    {totalsNum.kcal}{' '}
+                    <span className="text-[13px] font-medium text-muted font-sans">
+                      / {KCAL_GOAL_TOTAL} kcal
+                    </span>
+                  </p>
                 </div>
-                <Progress
-                  value={goal > 0 ? (val / goal) * 100 : 0}
-                  height={4}
-                  label={`${label}: ${Math.round(val)} de ${goal}${unit}`}
-                />
+                <div className="text-right">
+                  <p className="t-micro m-0 mb-0.5">Restantes</p>
+                  <p className="font-display font-semibold text-data-md text-violet m-0 leading-tight">
+                    {Math.max(0, KCAL_GOAL_TOTAL - totalsNum.kcal)}
+                  </p>
+                </div>
               </div>
-            ))}
-          </div>
+
+              <Progress
+                value={kcalPct}
+                variant={kcalVariant}
+                label={`${totalsNum.kcal} de ${KCAL_GOAL_TOTAL} kcal consumidas`}
+              />
+
+              <div className="mt-3.5 grid grid-cols-3 gap-[10px]" aria-label="Macros del día">
+                {[
+                  { label: 'Prot',  val: totalsNum.protein, goal: PROTEIN_GOAL, unit: 'g' },
+                  { label: 'Carbs', val: totalsNum.carbs,   goal: CARBS_GOAL,   unit: 'g' },
+                  { label: 'Grasa', val: totalsNum.fat,     goal: FAT_GOAL,     unit: 'g' },
+                ].map(({ label, val, goal, unit }) => (
+                  <div key={label}>
+                    <div className="flex justify-between items-baseline mb-1">
+                      <span className="t-micro">{label}</span>
+                      <span className="font-display font-semibold text-[13px] text-deep">
+                        {val}
+                        <span className="text-[10px] text-muted font-sans">/{goal}{unit}</span>
+                      </span>
+                    </div>
+                    <Progress value={(val / goal) * 100} height={4} label={`${label}: ${val} de ${goal}${unit}`} />
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
         </Card>
 
         {isLoading && !currentDay && (
@@ -251,86 +274,170 @@ export default function DiarioPage() {
 
         {/* Meal accordions */}
         <section aria-label="Comidas del día" className="flex flex-col gap-[10px]">
-          {MEAL_TYPES.map((type) => {
-            const entries = (currentDay?.entries ?? []).filter(
-              (e) => e.meal_type === type,
-            );
-            return (
-              <MealAccordion
-                key={type}
-                emoji={MEAL_TYPE_EMOJI[type]}
-                title={MEAL_TYPE_LABEL[type]}
-                kcalGoal={Math.round(dailyTarget * MEAL_KCAL_SHARE[type])}
-                items={entries}
-                onAdd={() => handleAdd(type)}
-                onRemove={(id) => void deleteEntry(id)}
-              />
-            );
-          })}
+          {MEALS.map(({ slot, emoji, label, kcalGoal }) => (
+            <MealAccordion
+              key={slot}
+              emoji={emoji}
+              title={label}
+              kcalGoal={kcalGoal}
+              items={entriesBySlot[slot]}
+              onAdd={() => handleAddManual(slot)}
+              onRemove={handleRemove}
+            />
+          ))}
         </section>
 
-        {/* Health log (diabetic users only) */}
-        {user?.is_diabetica && (
-          <HealthLogCard
-            healthLog={currentHealthLog}
-            loading={healthLoading}
-            onSave={saveHealthLog}
-          />
-        )}
+        {/* Health log */}
+        <Card aria-labelledby="health-title">
+          <div className="flex items-center gap-2 mb-3">
+            <Sparkles size={16} color="var(--color-violet)" strokeWidth={1.8} aria-hidden="true" />
+            <h2 id="health-title" className="font-display font-semibold text-display-sm text-deep m-0">
+              Cómo te sentiste hoy
+            </h2>
+          </div>
+
+          {healthErrMsg && (
+            <div role="alert" className="text-body-sm text-red-700 bg-red-50 border border-red-200 rounded-md px-3 py-2 mb-3">
+              {healthErrMsg}
+            </div>
+          )}
+
+          <fieldset className="border-none p-0 m-0 mb-3">
+            <legend className="t-micro mb-1.5">Energía (1–5)</legend>
+            <div role="radiogroup" className="flex gap-1.5" aria-label="Nivel de energía">
+              {[1, 2, 3, 4, 5].map((n) => {
+                const active = energy === n;
+                return (
+                  <button
+                    key={n}
+                    type="button"
+                    role="radio"
+                    aria-checked={active}
+                    onClick={() => setEnergy(n as EnergyLevel)}
+                    className={[
+                      'flex-1 py-2 rounded-full font-sans text-body-sm font-medium',
+                      'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet',
+                      active ? 'bg-violet text-white' : 'bg-white text-text border-hairline',
+                    ].join(' ')}
+                  >
+                    {n}
+                  </button>
+                );
+              })}
+            </div>
+          </fieldset>
+
+          <fieldset className="border-none p-0 m-0 mb-3">
+            <legend className="t-micro mb-1.5">Piel</legend>
+            <div role="radiogroup" className="flex flex-wrap gap-1.5" aria-label="Estado de la piel">
+              {(['clear', 'mild', 'moderate', 'severe'] as SkinStatus[]).map((s) => {
+                const active = skin === s;
+                const label = { clear: 'Limpia', mild: 'Leve', moderate: 'Moderada', severe: 'Severa' }[s];
+                return (
+                  <button
+                    key={s}
+                    type="button"
+                    role="radio"
+                    aria-checked={active}
+                    onClick={() => setSkin(s)}
+                    className={[
+                      'flex-1 basis-[calc(50%-3px)] py-2 px-2 rounded-full font-sans text-body-sm font-medium',
+                      'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet',
+                      active ? 'bg-violet text-white' : 'bg-white text-text border-hairline',
+                    ].join(' ')}
+                  >
+                    {label}
+                  </button>
+                );
+              })}
+            </div>
+          </fieldset>
+
+          <div className="grid grid-cols-2 gap-3 mb-3">
+            <div>
+              <Input
+                label="Glucosa"
+                type="number"
+                inputMode="numeric"
+                value={glucose}
+                onChange={(e) => setGlucose(e.target.value)}
+                suffix="mg/dl"
+                placeholder="95"
+                aria-describedby="glucose-help"
+              />
+            </div>
+            <Input
+              label="Notas"
+              type="text"
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+              placeholder="Opcional"
+            />
+          </div>
+
+          {healthLog && (
+            <p className="t-micro mb-2" id="glucose-help">
+              Último registro: energía {healthLog.energyLevel ?? '—'}, glucosa {healthLog.glucoseMgDl ?? '—'} mg/dl
+            </p>
+          )}
+
+          <Button onClick={handleSaveHealth} disabled={isSavingHealth} aria-busy={isSavingHealth}>
+            {isSavingHealth ? 'Guardando…' : healthSaved ? 'Guardado ✓' : 'Guardar registro'}
+          </Button>
+        </Card>
 
         {/* Week summary */}
-        <Card aria-label="Resumen semanal">
-          <button
-            type="button"
-            onClick={onToggleWeek}
-            className="w-full flex items-center justify-between bg-transparent border-none p-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet rounded"
-            aria-expanded={showWeek}
-          >
-            <span className="inline-flex items-center gap-2 font-display font-semibold text-display-sm text-deep">
-              <CalendarDays size={16} strokeWidth={1.8} aria-hidden="true" />
-              Resumen semanal
-            </span>
-            <span className="font-sans text-caption text-violet">
-              {showWeek ? 'Ocultar' : 'Ver semana'}
-            </span>
-          </button>
-
-          {showWeek && (
-            <div className="mt-3 flex flex-col gap-2">
-              {weekLoading && <Spinner size={24} />}
-              {!weekLoading && weekSummary && (
-                <>
-                  <div className="grid grid-cols-2 gap-2">
-                    <SummaryStat label="Kcal promedio" value={weekSummary.avg_calories} unit="kcal" />
-                    <SummaryStat label="Prot promedio" value={weekSummary.avg_protein}  unit="g" />
-                    <SummaryStat label="Carbs promedio" value={weekSummary.avg_carbs}    unit="g" />
-                    <SummaryStat label="Grasa promedio" value={weekSummary.avg_fat}      unit="g" />
-                  </div>
-                  {weekSummary.days?.length > 0 && (
-                    <ul className="flex flex-col gap-1 p-0 m-0 list-none mt-1">
-                      {weekSummary.days.map((d) => (
-                        <li
-                          key={d.date}
-                          className="flex justify-between items-baseline border-t-hairline pt-1"
-                        >
-                          <span className="font-sans text-caption text-muted">
-                            {formatHumanDate(d.date)}
-                          </span>
-                          <span className="font-sans text-caption font-medium text-text">
-                            {Math.round(d.total_calories ?? 0)} kcal
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </>
-              )}
-              {!weekLoading && !weekSummary && (
-                <p className="font-sans text-caption text-muted m-0">
-                  No pudimos cargar la semana.
-                </p>
-              )}
-            </div>
+        <Card aria-label="Actividad semanal">
+          <div className="flex items-center justify-between mb-[10px]">
+            <p className="t-micro m-0 flex items-center gap-1">
+              <Activity size={12} color="var(--color-muted)" strokeWidth={1.8} aria-hidden="true" />
+              Esta semana
+            </p>
+            {avgGlucose != null && (
+              <p className="t-micro flex items-center gap-1">
+                <Droplets size={12} color="var(--color-muted)" strokeWidth={1.8} aria-hidden="true" />
+                Glucosa promedio: <strong>{avgGlucose}</strong> mg/dl
+              </p>
+            )}
+          </div>
+          {weekQuery.isLoading ? (
+            <div className="flex justify-center py-3"><Spinner size={20} /></div>
+          ) : (
+            <ol className="flex justify-between p-0 m-0 list-none" aria-label="Días de la semana">
+              {(weekQuery.data?.days ?? []).slice(0, 7).map((day) => {
+                const date = new Date(`${day.date}T00:00:00`);
+                const dayLabel = WEEK_DAYS[(date.getDay() + 6) % 7];
+                const dayNum = date.getDate();
+                const isSelected = day.date === selectedDate;
+                const hasEntries = day.entriesCount > 0;
+                return (
+                  <li key={day.date} className="flex flex-col items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedDate(day.date)}
+                      className="w-[30px] h-[30px] rounded-full grid place-items-center font-display font-semibold text-[12px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet"
+                      style={{
+                        background: isSelected ? 'var(--color-violet)' : hasEntries ? 'var(--color-lavender)' : 'transparent',
+                        border: !isSelected && !hasEntries ? '0.5px solid var(--color-border)' : 'none',
+                        color: isSelected ? '#fff' : 'var(--color-text)',
+                      }}
+                      aria-label={`${dayLabel} ${dayNum}, ${day.entriesCount} comidas`}
+                      aria-current={isSelected ? 'date' : undefined}
+                    >
+                      {dayNum}
+                    </button>
+                    <span className="font-sans text-[10px] text-muted font-medium" aria-hidden="true">
+                      {dayLabel}
+                    </span>
+                  </li>
+                );
+              })}
+            </ol>
+          )}
+          {healthWeek.length > 0 && (
+            <p className="t-micro mt-2 text-muted">
+              {healthWeek.length} día{healthWeek.length === 1 ? '' : 's'} con registro de salud esta semana
+            </p>
           )}
         </Card>
       </div>
@@ -342,121 +449,12 @@ export default function DiarioPage() {
             setSheetOpen(open);
             if (!open) setSheetType(null);
           }}
-          mealType={sheetType}
-          mealLabel={MEAL_TYPE_LABEL[sheetType]}
+          mealSlot={sheetSlot}
+          mealLabel={MEALS.find((m) => m.slot === sheetSlot)?.label ?? sheetSlot}
+          date={selectedDate}
         />
       )}
     </MainLayout>
   );
 }
 
-/* ── Sub-components ───────────────────────────────────────── */
-
-interface SummaryStatProps {
-  label: string;
-  value?: number;
-  unit: string;
-}
-
-function SummaryStat({ label, value, unit }: SummaryStatProps) {
-  return (
-    <div className="bg-mist rounded-lg px-3 py-2">
-      <p className="t-micro m-0 mb-0.5">{label}</p>
-      <p className="font-display font-semibold text-display-sm text-deep m-0">
-        {value != null ? `${Math.round(value)} ${unit}` : '—'}
-      </p>
-    </div>
-  );
-}
-
-interface HealthLogCardProps {
-  healthLog: ReturnType<typeof useDiaryStore.getState>['currentHealthLog'];
-  loading:   boolean;
-  onSave:    ReturnType<typeof useDiaryStore.getState>['saveHealthLog'];
-}
-
-function HealthLogCard({ healthLog, loading, onSave }: HealthLogCardProps) {
-  const [glucose, setGlucose] = useState(
-    healthLog?.glucose_mg_dl != null ? String(healthLog.glucose_mg_dl) : '',
-  );
-  const [energy, setEnergy] = useState<number>(healthLog?.energy_level ?? 3);
-  const [skin, setSkin]     = useState(healthLog?.skin_status ?? '');
-  const [savedAt, setSavedAt] = useState<number | null>(null);
-
-  // Re-sync when the loaded healthLog changes (e.g. day change).
-  useEffect(() => {
-    setGlucose(healthLog?.glucose_mg_dl != null ? String(healthLog.glucose_mg_dl) : '');
-    setEnergy(healthLog?.energy_level ?? 3);
-    setSkin(healthLog?.skin_status ?? '');
-  }, [healthLog]);
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const glucoseNum = glucose.trim() === '' ? null : Number(glucose);
-    if (glucoseNum != null && !Number.isFinite(glucoseNum)) return;
-    await onSave({
-      glucose_mg_dl: glucoseNum,
-      energy_level:  energy as 1 | 2 | 3 | 4 | 5,
-      skin_status:   skin.trim() || null,
-    });
-    setSavedAt(Date.now());
-    setTimeout(() => setSavedAt(null), 2500);
-  };
-
-  return (
-    <Card className="bg-mist">
-      <form onSubmit={handleSubmit} className="flex flex-col gap-3" aria-label="Registro de salud diario">
-        <p className="t-micro m-0">Salud hoy</p>
-        <label className="flex flex-col gap-1">
-          <span className="font-sans text-body-sm font-medium text-text">
-            Glucosa (mg/dL)
-          </span>
-          <input
-            type="number"
-            inputMode="numeric"
-            min={40}
-            max={500}
-            value={glucose}
-            onChange={(e) => setGlucose(e.target.value)}
-            placeholder="100"
-            className="rounded-lg border-hairline bg-white px-3 py-2 font-sans text-body-sm text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet"
-          />
-        </label>
-
-        <label className="flex flex-col gap-1">
-          <span className="font-sans text-body-sm font-medium text-text">
-            Energía: {energy}/5
-          </span>
-          <input
-            type="range"
-            min={1}
-            max={5}
-            step={1}
-            value={energy}
-            onChange={(e) => setEnergy(Number(e.target.value))}
-            aria-valuemin={1}
-            aria-valuemax={5}
-            aria-valuenow={energy}
-          />
-        </label>
-
-        <label className="flex flex-col gap-1">
-          <span className="font-sans text-body-sm font-medium text-text">
-            Piel
-          </span>
-          <input
-            type="text"
-            value={skin}
-            onChange={(e) => setSkin(e.target.value)}
-            placeholder="Ej: bien, con brote, seca…"
-            className="rounded-lg border-hairline bg-white px-3 py-2 font-sans text-body-sm text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet"
-          />
-        </label>
-
-        <Button type="submit" disabled={loading} aria-busy={loading}>
-          {loading ? 'Guardando…' : savedAt ? 'Guardado ✓' : 'Guardar'}
-        </Button>
-      </form>
-    </Card>
-  );
-}

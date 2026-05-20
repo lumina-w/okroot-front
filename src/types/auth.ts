@@ -1,7 +1,3 @@
-import type { User } from './index';
-
-export type { User };
-
 /* ── Backend user profile (canonical shape from /auth/me/) ───── */
 
 export type FitGoal = 'none' | 'gain' | 'lose' | 'maintain';
@@ -26,6 +22,28 @@ export interface UserProfile {
   date_joined: string;
 }
 
+/* ── Frontend user (camelCase mapping of UserProfile) ────────── */
+
+export interface User {
+  id: number;
+  email: string;
+  name: string;
+  isCeliaca: boolean;
+  isDiabetica: boolean;
+  isLactosa: boolean;
+  fitGoal: FitGoal;
+  weightKg: number | null;
+  heightCm: number | null;
+  age: number | null;
+  activityLevel: string;
+  tdeeKcal: number | null;
+  dailyCalorieTarget: number | null;
+  isPro: boolean;
+  preferLocalIngredients: boolean;
+  onboardingComplete: boolean;
+  dateJoined: Date;
+}
+
 /* ── Tokens / auth responses ─────────────────────────────────── */
 
 export interface AuthTokens {
@@ -35,6 +53,10 @@ export interface AuthTokens {
 
 export interface AuthResponse extends AuthTokens {
   user: User;
+}
+
+export interface AuthBackendResponse extends AuthTokens {
+  user: UserProfile;
 }
 
 export interface LoginPayload {
@@ -49,7 +71,7 @@ export interface RegisterPayload {
 }
 
 export interface RegisterResponse extends AuthTokens {
-  user: UserProfile;
+  user: User;
 }
 
 export interface RefreshPayload {
@@ -84,9 +106,7 @@ export interface ApiError {
   status: number;
   code: ApiErrorCode | string;
   message: string;
-  /** Field-level validation errors, e.g. { email: ['Already in use'] } */
   fields?: Record<string, string[]>;
-  /** Single offending field name from normalized backend envelope. */
   field?: string;
 }
 
@@ -94,4 +114,30 @@ export interface PersistedAuth {
   access: string;
   refresh: string;
   user: User;
+}
+
+/* ── User triggers (custom ingredients to avoid) ─────────────── */
+
+export type TriggerCondition = 'celiac' | 'lactose' | 'diabetes' | 'custom' | string;
+
+export interface UserTrigger {
+  id: number;
+  ingredientName: string;
+  condition: TriggerCondition;
+  confirmed?: boolean;
+  notes?: string | null;
+}
+
+export interface UserTriggerBackend {
+  id: number;
+  ingredient_name: string;
+  condition: TriggerCondition;
+  confirmed?: boolean;
+  notes?: string | null;
+}
+
+export interface AddTriggerPayload {
+  ingredientName: string;
+  condition: TriggerCondition;
+  notes?: string;
 }

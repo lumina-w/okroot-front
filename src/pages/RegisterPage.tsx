@@ -6,13 +6,8 @@ import { useNavigate } from 'react-router-dom';
 import { ChevronLeft, ArrowRight } from 'lucide-react';
 import axios from 'axios';
 
-<<<<<<< HEAD
-import { Alert, Button, Input } from '@/components/ui';
-import { useAuthStore } from '@/stores/auth';
-=======
 import { Button, Input } from '@/components/ui';
 import { useAuth } from '@/hooks/useAuth';
->>>>>>> 8cbd90c ([UPDATING] --login-integration)
 import { usePageTitle } from '@/lib/usePageTitle';
 import { isApiError } from '@/lib/api';
 
@@ -57,37 +52,17 @@ export default function RegisterPage() {
   usePageTitle('Crear cuenta');
 <<<<<<< HEAD
   const navigate = useNavigate();
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-=======
-  const navigate     = useNavigate();
   const { register: registerUser, registerMutation } = useAuth();
   const { isPending, error } = registerMutation;
->>>>>>> 8cbd90c ([UPDATING] --login-integration)
 
   const {
     register,
     handleSubmit,
-<<<<<<< HEAD
-    formState: { errors },
-  } = useForm<FormData>({ resolver: zodResolver(schema) });
-
-  const onSubmit = async ({ email, name, password }: FormData) => {
-    setLoading(true);
-    setError(null);
-    try {
-      await useAuthStore.getState().register(email, name, password);
-      navigate('/onboarding', { replace: true });
-    } catch (err) {
-      setError(parseRegisterError(err));
-    } finally {
-      setLoading(false);
-=======
     setError,
     formState: { errors },
   } = useForm<FormData>({ resolver: zodResolver(schema) });
 
-  const onSubmit = async ({ email, password, name }: FormData) => {
+  const onSubmit = async ({ email, name, password }: FormData) => {
     try {
       await registerUser({ email, name, password });
       navigate('/onboarding', { replace: true });
@@ -106,13 +81,11 @@ export default function RegisterPage() {
           setError(err.field, { type: 'server', message: err.message });
         }
       }
->>>>>>> 8cbd90c ([UPDATING] --login-integration)
     }
   };
 
   return (
     <div className="screen min-h-dvh flex flex-col px-6 pt-[60px] pb-8 gap-[22px]">
-      {/* Back */}
       <button
         type="button"
         onClick={() => navigate(-1)}
@@ -123,13 +96,11 @@ export default function RegisterPage() {
         Volver
       </button>
 
-      {/* Heading */}
       <div className="flex flex-col gap-1.5">
         <h1 className="t-display-xl">Crear cuenta</h1>
         <p className="t-body-md text-muted m-0">Gratis. Sin tarjeta. Sin excusas.</p>
       </div>
 
-      {/* Form */}
       <form
         onSubmit={handleSubmit(onSubmit)}
         noValidate
@@ -169,7 +140,7 @@ export default function RegisterPage() {
           {...register('confirmPassword')}
         />
 
-        {error && (
+        {error && !error.fields && !error.field && (
           <div
             role="alert"
             className="text-body-sm text-red-700 bg-red-50 border border-red-200 rounded-md px-3 py-2"
@@ -184,23 +155,14 @@ export default function RegisterPage() {
 
         <Button
           type="submit"
-<<<<<<< HEAD
-          disabled={loading}
-          aria-busy={loading}
-          icon={<ArrowRight size={16} color="var(--color-cream)" strokeWidth={1.8} />}
-        >
-          {loading ? 'Creando cuenta…' : 'Crear cuenta y continuar'}
-=======
           disabled={isPending}
           aria-busy={isPending}
           icon={<ArrowRight size={16} color="var(--color-cream)" strokeWidth={1.8} />}
         >
           {isPending ? 'Creando cuenta…' : 'Crear cuenta y continuar'}
->>>>>>> 8cbd90c ([UPDATING] --login-integration)
         </Button>
       </form>
 
-      {/* Legal */}
       <div className="flex-1" aria-hidden="true" />
       <p className="font-sans text-caption text-muted text-center m-0">
         Al crear cuenta aceptás los{' '}

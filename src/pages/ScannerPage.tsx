@@ -1,172 +1,165 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { Camera, Trash2 } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Camera, CheckCircle, AlertTriangle, XCircle, HelpCircle } from 'lucide-react';
 
 import { MainLayout } from '@/components/layout/MainLayout';
-import { Alert, Header, Spinner, VerdictCard } from '@/components/ui';
-import { useAuthStore }    from '@/stores/auth';
-import { useScannerStore } from '@/stores/scanner';
+import { Header, Pill, Spinner, Button } from '@/components/ui';
+import { useAuthStore } from '@/stores/auth';
+import { useScanner } from '@/hooks/useScanner';
+import { isApiError } from '@/lib/api';
 import { usePageTitle } from '@/lib/usePageTitle';
-import { getConditionsFromUser } from '@/lib/utils';
-import type { ScanResult, Verdict } from '@/types';
+import type { ScanRiskLevel, ScanVerdict } from '@/types/scanner';
 
-const MAX_BYTES = 5 * 1024 * 1024; // 5 MB
-const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
-
-const VERDICT_DOT: Record<Verdict, string> = {
-  ok:      '#059669',
-  caution: 'var(--color-honey)',
-  no:      '#dc2626',
-  unknown: '#9ca3af',
+const VERDICT_CONFIG: Record<ScanVerdict, {
+  bar: string;
+  topBg: string;
+  textColor: string;
+  label: string;
+  Icon: typeof CheckCircle;
+}> = {
+  ok: {
+    bar:       '#10b981',
+    topBg:     '#ecfdf5',
+    textColor: '#047857',
+    label:     'Podés comerlo',
+    Icon:      CheckCircle,
+  },
+  caution: {
+    bar:       'var(--color-honey)',
+    topBg:     'var(--color-stone)',
+    textColor: 'var(--color-honey)',
+    label:     'Tener cuidado',
+    Icon:      AlertTriangle,
+  },
+  no: {
+    bar:       '#dc2626',
+    topBg:     '#fef2f2',
+    textColor: '#b91c1c',
+    label:     'No recomendado',
+    Icon:      XCircle,
+  },
+  unknown: {
+    bar:       'var(--color-border)',
+    topBg:     'var(--color-stone)',
+    textColor: 'var(--color-deep)',
+    label:     'Sin información suficiente',
+    Icon:      HelpCircle,
+  },
 };
 
-function validateImage(file: File): string | null {
-  if (!ALLOWED_TYPES.includes(file.type)) return 'Solo JPEG, PNG o WebP.';
-  if (file.size > MAX_BYTES)              return 'La imagen debe pesar menos de 5 MB.';
-  return null;
-}
+const RISK_LABEL: Record<ScanRiskLevel, string> = {
+  safe:       'Seguro',
+  trace_risk: 'Trazas posibles',
+  contains:   'Contiene',
+  unknown:    'Desconocido',
+};
 
-function readAsBase64(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onerror = () => reject(reader.error ?? new Error('No se pudo leer el archivo'));
-    reader.onload = () => {
-      const result = reader.result;
-      if (typeof result !== 'string') {
-        reject(new Error('Lectura de archivo inválida'));
-        return;
-      }
-      // Strip "data:image/png;base64," prefix
-      const comma = result.indexOf(',');
-      resolve(comma === -1 ? result : result.slice(comma + 1));
-    };
-    reader.readAsDataURL(file);
-  });
-}
-
-function entryTitle(entry: ScanResult): string {
-  if (entry.name) return entry.name;
-  const firstLine = entry.analysis_text?.split('\n')[0]?.trim();
-  return firstLine && firstLine.length > 0 ? firstLine : 'Producto escaneado';
-}
-
-function formatDate(iso: string | undefined): string {
-  if (!iso) return '';
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return '';
-  return d.toLocaleDateString('es-AR', { day: '2-digit', month: 'short' });
+function errorMessage(err: unknown): string {
+  if (isApiError(err)) {
+    if (err.status === 429) return 'Llegaste al límite de 10 escaneos diarios. Volvé mañana.';
+    if (err.status === 400) return `Imagen inválida: ${err.message}`;
+    if (err.status === 401) return 'Tu sesión expiró. Iniciá sesión nuevamente.';
+    if (err.status === 503) return 'Servicio no disponible. Intentá en un rato.';
+    return err.message;
+  }
+  return 'Error inesperado al analizar la imagen.';
 }
 
 export default function ScannerPage() {
   usePageTitle('Scanner');
   const user = useAuthStore((s) => s.user);
+  const { analyze, result, isPending, error, scansRemaining, reset } = useScanner();
 
-  const currentResult  = useScannerStore((s) => s.currentResult);
-  const isLoading      = useScannerStore((s) => s.isLoading);
-  const error          = useScannerStore((s) => s.error);
-  const history        = useScannerStore((s) => s.history);
-  const historyPage    = useScannerStore((s) => s.historyPage);
-  const historyHasMore = useScannerStore((s) => s.historyHasMore);
-  const historyLoading = useScannerStore((s) => s.historyLoading);
-  const analyzeScan    = useScannerStore((s) => s.analyzeScan);
-  const fetchHistory   = useScannerStore((s) => s.fetchHistory);
-  const deleteEntry    = useScannerStore((s) => s.deleteEntry);
-  const clearError     = useScannerStore((s) => s.clearError);
-  const clearResult    = useScannerStore((s) => s.clearResult);
-
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  const [validationError, setValidationError] = useState<string | null>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [clientError, setClientError] = useState<string | null>(null);
 
   useEffect(() => {
-    void fetchHistory(1);
-  }, [fetchHistory]);
+    return () => {
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+    };
+  }, [previewUrl]);
 
-  const displayedError = validationError ?? error;
-
-  const handleDismissError = () => {
-    if (validationError) setValidationError(null);
-    if (error) clearError();
+  const onPick = () => {
+    setClientError(null);
+    inputRef.current?.click();
   };
 
-  const handleFile = async (file: File) => {
-    setValidationError(null);
-    const message = validateImage(file);
-    if (message) {
-      setValidationError(message);
-      return;
-    }
-    try {
-      const base64 = await readAsBase64(file);
-      await analyzeScan(base64, file.type);
-    } catch {
-      setValidationError('No pudimos leer la imagen.');
-    }
-  };
-
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const onFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) void handleFile(file);
-    // Reset input so picking the same file again re-triggers onChange.
     e.target.value = '';
+    if (!file) return;
+    setClientError(null);
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    setPreviewUrl(URL.createObjectURL(file));
+    try {
+      await analyze(file);
+    } catch {
+      // surfaced via `error`
+    }
   };
 
-  const openPicker = () => {
-    fileInputRef.current?.click();
+  const onRescan = () => {
+    reset();
+    if (previewUrl) {
+      URL.revokeObjectURL(previewUrl);
+      setPreviewUrl(null);
+    }
+    setClientError(null);
   };
 
-  const handleNewScan = () => {
-    clearResult();
-    setValidationError(null);
-    clearError();
-  };
-
-  const historyView = useMemo(() => history.map((entry) => ({
-    raw: entry,
-    title: entryTitle(entry),
-    date: formatDate(entry.created_at ?? entry.scannedAt),
-    dotColor: VERDICT_DOT[entry.verdict] ?? VERDICT_DOT.unknown,
-  })), [history]);
+  const displayError = clientError ?? (error ? errorMessage(error) : null);
+  const verdictCfg = result ? VERDICT_CONFIG[result.verdict] : null;
+  const scansUsed = Math.max(0, 10 - scansRemaining);
 
   return (
     <MainLayout>
       <Header
         eyebrow={`Hola, ${user?.name ?? 'Ana'}`}
         title="Escanear etiqueta"
-        avatar={(user?.name ?? 'A').slice(0, 1).toUpperCase()}
-        avatarTo="/perfil"
-        badges={getConditionsFromUser(user)}
-        noBadgesLabel="Sin restricciones"
       />
 
       <div className="px-6 pt-5 flex flex-col gap-5">
+        <div
+          className="flex justify-between items-center bg-white rounded-xl border-hairline px-4 py-2"
+          aria-label="Escaneos restantes hoy"
+        >
+          <span className="t-micro">Plan gratuito</span>
+          <span className="font-display font-semibold text-body-sm text-deep">
+            {scansUsed}/10 escaneos usados hoy
+          </span>
+        </div>
+
         <input
-          ref={fileInputRef}
+          ref={inputRef}
           type="file"
-          accept={ALLOWED_TYPES.join(',')}
-          capture="environment"
-          className="hidden"
-          aria-hidden="true"
-          tabIndex={-1}
-          onChange={handleInputChange}
+          accept="image/jpeg,image/png,image/webp"
+          className="sr-only"
+          onChange={onFile}
+          aria-label="Seleccionar imagen de etiqueta"
         />
 
-        {displayedError && (
+        {!result && !isPending && (
           <button
             type="button"
-            onClick={handleDismissError}
-            className="text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet rounded-lg"
-            aria-label="Cerrar error"
+            onClick={onPick}
+            disabled={scansRemaining === 0}
+            className="bg-white rounded-xl px-5 pt-9 pb-8 flex flex-col items-center gap-3 cursor-pointer w-full transition-[background] duration-200 hover:bg-mist focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet disabled:opacity-50 disabled:cursor-not-allowed"
+            style={{ border: '1.5px dashed rgba(123, 79, 216, 0.40)' }}
+            aria-label="Fotografiar o subir etiqueta de producto"
           >
-            <Alert variant="destructive">{displayedError}</Alert>
+            <div className="w-14 h-14 rounded-[14px] bg-lavender grid place-items-center" aria-hidden="true">
+              <Camera size={26} color="var(--color-violet)" strokeWidth={1.8} />
+            </div>
+            <p className="font-display font-semibold text-display-sm text-text m-0">
+              Fotografiar etiqueta
+            </p>
+            <p className="font-sans text-caption text-muted m-0">
+              .jpg, .png o .webp · máx. 5MB
+            </p>
           </button>
         )}
 
-        {/* Result */}
-        {currentResult && !isLoading && (
-          <VerdictCard data={currentResult} onRescan={handleNewScan} />
-        )}
-
-        {/* Loading */}
-        {isLoading && (
+        {isPending && (
           <div
             className="bg-white rounded-xl border-hairline px-6 py-9 flex flex-col items-center gap-4"
             role="status"
@@ -176,7 +169,7 @@ export default function ScannerPage() {
             <Spinner size={36} />
             <div className="text-center">
               <p className="font-display font-semibold text-display-sm text-text m-0">
-                Analizando con IA…
+                Analizando…
               </p>
               <p className="font-sans text-caption text-muted mt-1 m-0">
                 Revisando ingredientes para tu perfil
@@ -185,91 +178,79 @@ export default function ScannerPage() {
           </div>
         )}
 
-        {/* Dropzone */}
-        {!isLoading && !currentResult && (
-          <button
-            type="button"
-            onClick={openPicker}
-            className="bg-white rounded-xl px-5 pt-9 pb-8 flex flex-col items-center gap-3 cursor-pointer w-full transition-[background] duration-200 hover:bg-mist focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet"
-            style={{ border: '1.5px dashed rgba(123, 79, 216, 0.40)' }}
-            aria-label="Fotografiar o subir etiqueta de producto"
-          >
-            <div
-              className="w-14 h-14 rounded-[14px] bg-lavender grid place-items-center"
-              aria-hidden="true"
-            >
-              <Camera size={26} color="var(--color-violet)" strokeWidth={1.8} />
-            </div>
-            <p className="font-display font-semibold text-display-sm text-text m-0">
-              Fotografiar etiqueta
-            </p>
-            <p className="font-sans text-caption text-muted m-0">
-              o tocá para elegir una foto (JPEG / PNG / WebP, máx 5 MB)
-            </p>
-          </button>
+        {previewUrl && !isPending && (
+          <img
+            src={previewUrl}
+            alt="Vista previa de la etiqueta"
+            className="rounded-xl border-hairline max-h-60 object-contain bg-white"
+          />
         )}
 
-        {/* History */}
-        <section aria-labelledby="history-title">
-          <div className="flex items-center justify-between mb-[10px]">
-            <h2 id="history-title" className="t-micro m-0">
-              Historial de escaneos
-            </h2>
-            {historyLoading && <Spinner size={16} />}
+        {displayError && (
+          <div
+            role="alert"
+            className="text-body-sm text-red-700 bg-red-50 border border-red-200 rounded-md px-3 py-2"
+          >
+            {displayError}
           </div>
+        )}
 
-          {historyView.length === 0 && !historyLoading ? (
-            <p className="font-sans text-caption text-muted m-0">
-              Todavía no escaneaste ningún producto.
-            </p>
-          ) : (
-            <>
-              <ul className="flex flex-col gap-2 p-0 m-0 list-none">
-                {historyView.map(({ raw, title, date, dotColor }) => (
-                  <li
-                    key={raw.id}
-                    className="bg-white rounded-xl border-hairline px-[14px] py-3 flex items-center gap-3"
-                  >
-                    <div
-                      className="w-2 h-2 rounded-full shrink-0"
-                      style={{ background: dotColor }}
-                      aria-hidden="true"
-                    />
-                    <div className="flex-1 min-w-0">
-                      <p className="font-sans font-semibold text-body-sm text-text m-0 truncate">
-                        {title}
-                      </p>
-                      {date && (
-                        <p className="font-sans text-caption text-muted m-0">
-                          {date}
-                        </p>
-                      )}
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => deleteEntry(raw.id)}
-                      className="shrink-0 p-1 rounded-md text-muted hover:text-no transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-no"
-                      aria-label={`Eliminar escaneo: ${title}`}
-                    >
-                      <Trash2 size={16} strokeWidth={1.8} aria-hidden="true" />
-                    </button>
-                  </li>
-                ))}
-              </ul>
+        {result && verdictCfg && (
+          <article
+            className="bg-white rounded-xl border-hairline overflow-hidden shadow-floating animate-slide-up"
+            aria-label={`Resultado del análisis: ${result.product_name ?? 'producto'}`}
+          >
+            <div style={{ height: 4, background: verdictCfg.bar }} role="presentation" />
 
-              {historyHasMore && (
-                <button
-                  type="button"
-                  onClick={() => void fetchHistory(historyPage + 1)}
-                  disabled={historyLoading}
-                  className="mt-3 w-full py-[10px] rounded-lg border-hairline bg-white font-sans text-body-sm font-medium text-deep transition-colors hover:bg-mist focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet disabled:opacity-60"
-                >
-                  {historyLoading ? 'Cargando…' : 'Cargar más'}
-                </button>
+            <div
+              className="flex items-center gap-2 px-4 py-3"
+              style={{ background: verdictCfg.topBg }}
+              role="status"
+              aria-live="assertive"
+            >
+              <verdictCfg.Icon size={16} color={verdictCfg.textColor} strokeWidth={1.8} aria-hidden />
+              <p
+                className="font-sans font-semibold text-body-sm tracking-[0.02em] m-0"
+                style={{ color: verdictCfg.textColor }}
+              >
+                {verdictCfg.label}
+              </p>
+              <span className="ml-auto font-sans text-caption text-muted">
+                {RISK_LABEL[result.risk_level]}
+              </span>
+            </div>
+
+            <div className="p-4 flex flex-col gap-3">
+              <div>
+                <h2 className="font-display font-semibold text-display-md text-text m-0 mb-1.5 leading-[1.2]">
+                  {result.product_name ?? 'Producto sin nombre'}
+                </h2>
+                {result.brand && (
+                  <p className="font-sans text-caption text-muted m-0 mb-1.5">{result.brand}</p>
+                )}
+                <p className="font-sans text-body-sm text-muted leading-[1.5] m-0 whitespace-pre-line">
+                  {result.analysis_text}
+                </p>
+              </div>
+
+              {result.triggered_conditions.length > 0 && (
+                <ul className="flex flex-wrap gap-[5px] p-0 m-0 list-none" aria-label="Condiciones afectadas">
+                  {result.triggered_conditions.map((tag) => (
+                    <li key={tag}>
+                      <Pill variant="no">{tag}</Pill>
+                    </li>
+                  ))}
+                </ul>
               )}
-            </>
-          )}
-        </section>
+
+              <div className="flex gap-2 mt-1">
+                <Button variant="primary" onClick={onRescan} className="flex-1">
+                  Nuevo escaneo
+                </Button>
+              </div>
+            </div>
+          </article>
+        )}
       </div>
     </MainLayout>
   );

@@ -21,7 +21,6 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:cov": "vitest run --coverage"
->>>>>>> 8cbd90c ([UPDATING] --login-integration)
   },
   "dependencies": {
     "@hookform/resolvers": "^3.9.1",
