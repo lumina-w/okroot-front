@@ -112,9 +112,9 @@ export const apiRoutes = {
     water: '/insights/water/',
   },
   triggers: {
-    list: '/triggers/',
-    add:  '/triggers/',
-    detail: (id: number) => `/triggers/${id}/`,
+    list: '/auth/triggers/',
+    add:  '/auth/triggers/',
+    detail: (id: number) => `/auth/triggers/${id}/`,
   },
   sync: {
     batch: '/sync/batch/',
