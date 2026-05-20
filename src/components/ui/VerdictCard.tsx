@@ -1,4 +1,4 @@
-import { CheckCircle, AlertTriangle, XCircle, type LucideIcon } from 'lucide-react';
+import { CheckCircle, AlertTriangle, XCircle, HelpCircle, type LucideIcon } from 'lucide-react';
 import { Pill } from './Pill';
 import { Button } from './Button';
 import type { ScanResult, Verdict } from '@/types';

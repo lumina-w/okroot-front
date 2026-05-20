@@ -1,7 +1,7 @@
-import { apiClient } from '@/lib/api';
+import { request } from '@/lib/api';
 import { connectivityManager } from '@/lib/connectivity';
-import { db, markSynced } from '@/lib/db';
-import type { PendingOp, StoredEntityType } from '@/types';
+import { db, updatePendingOp } from '@/lib/db';
+import type { PendingOp } from '@/types/sync';
 
 const BATCH_SIZE = 50;
 const SYNC_INTERVAL_MS = 30_000;
@@ -9,7 +9,6 @@ const MAX_RETRIES = 3;
 
 interface SyncedResult {
   idempotency_key: string;
-  type?: StoredEntityType;
   backend_id?: number;
 }
 
@@ -19,10 +18,8 @@ interface ErrorResult {
 }
 
 interface BatchResponse {
-  data: {
-    synced?: SyncedResult[];
-    errors?: ErrorResult[];
-  };
+  synced?: SyncedResult[];
+  errors?: ErrorResult[];
 }
 
 export class SyncService {
@@ -62,7 +59,7 @@ export class SyncService {
     try {
       const all = await db.pending_ops.toArray();
       const pending = all.filter(
-        (op) => op.synced === false && (op.retry_count ?? 0) < MAX_RETRIES,
+        (op) => op.status === 'pending' && (op.retryCount ?? 0) < MAX_RETRIES,
       );
       if (pending.length === 0) return;
 
@@ -85,49 +82,54 @@ export class SyncService {
     const payload = {
       operations: ops.map((op) => ({
         type: op.type,
-        action: op.action,
-        data: op.data,
-        idempotency_key: op.idempotency_key,
+        endpoint: op.endpoint,
+        payload: op.payload,
+        idempotency_key: op.idempotencyKey,
       })),
     };
 
-    let response;
+    let response: BatchResponse;
     try {
-      response = await apiClient.post<BatchResponse>('/api/sync/batch/', payload);
+      response = await request<BatchResponse>('/sync/batch/', {
+        method: 'POST',
+        body: payload,
+      });
     } catch (err) {
-      // Whole batch failed (network/server). Bump retry_count once per op.
       const message = err instanceof Error ? err.message : 'batch request failed';
       await db.transaction('rw', db.pending_ops, async () => {
         for (const op of ops) {
           if (op.id == null) continue;
-          await db.pending_ops.update(op.id, {
-            retry_count: (op.retry_count ?? 0) + 1,
-            last_error: message,
+          await updatePendingOp(op.id, {
+            retryCount: (op.retryCount ?? 0) + 1,
+            error: message,
           });
         }
       });
       return;
     }
 
-    const synced = response.data.data.synced ?? [];
-    const errors = response.data.data.errors ?? [];
+    const synced = response.synced ?? [];
+    const errors = response.errors ?? [];
 
-    await db.transaction('rw', db.pending_ops, db.scans, db.meals, db.favorites, async () => {
-      const now = new Date().toISOString();
+    await db.transaction('rw', db.pending_ops, async () => {
+      const now = new Date();
 
       for (const ok of synced) {
-        const op = ops.find((o) => o.idempotency_key === ok.idempotency_key);
+        const op = ops.find((o) => o.idempotencyKey === ok.idempotency_key);
         if (!op || op.id == null) continue;
-        await db.pending_ops.update(op.id, { synced: true, synced_at: now });
-        await markSynced(op.type, op.idempotency_key, ok.backend_id);
+        await updatePendingOp(op.id, {
+          status: 'synced',
+          syncedAt: now,
+          error: null,
+        });
       }
 
       for (const e of errors) {
-        const op = ops.find((o) => o.idempotency_key === e.idempotency_key);
+        const op = ops.find((o) => o.idempotencyKey === e.idempotency_key);
         if (!op || op.id == null) continue;
-        await db.pending_ops.update(op.id, {
-          retry_count: (op.retry_count ?? 0) + 1,
-          last_error: e.error ?? 'unknown error',
+        await updatePendingOp(op.id, {
+          retryCount: (op.retryCount ?? 0) + 1,
+          error: e.error ?? 'unknown error',
         });
       }
     });

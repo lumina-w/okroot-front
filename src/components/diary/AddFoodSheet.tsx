@@ -3,7 +3,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 
-import { Alert, Sheet, Button, Input } from '@/components/ui';
+import { Sheet, Button, Input } from '@/components/ui';
 import { useScannerStore } from '@/stores/scanner';
 import { useDiary } from '@/hooks/useDiary';
 import { mealTypeFromSlot } from '@/lib/diaryMapper';
@@ -14,7 +14,7 @@ import { cn } from '@/lib/utils';
 interface AddFoodSheetProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  mealType: MealType;
+  mealSlot: MealSlot;
   mealLabel: string;
   date?: string;
 }
@@ -44,22 +44,10 @@ export function AddFoodSheet({ open, onOpenChange, mealSlot, mealLabel, date }: 
     formState: { errors },
   } = useForm<ManualFormData>({
     resolver: zodResolver(manualSchema),
-    defaultValues: {
-      estimated_calories: 0,
-      protein_g: 0,
-      carbs_g: 0,
-      fat_g: 0,
-      fiber_g: 0,
-    },
+    defaultValues: { name: '', kcal: 0, protein: 0, carbs: 0, fat: 0 },
   });
 
-  const submit = async (payload: {
-    name: string;
-    kcal: number;
-    protein: number;
-    carbs: number;
-    fat: number;
-  }) => {
+  const submit = async (payload: ManualFormData) => {
     setSubmitError(null);
     try {
       await addMeal({
@@ -79,6 +67,7 @@ export function AddFoodSheet({ open, onOpenChange, mealSlot, mealLabel, date }: 
   };
 
   const handleAddFromHistory = (scan: typeof history[0]) => {
+    if (!scan.name || !scan.macros) return;
     void submit({
       name: scan.name,
       kcal: scan.macros.kcal,
@@ -88,7 +77,7 @@ export function AddFoodSheet({ open, onOpenChange, mealSlot, mealLabel, date }: 
     });
   };
 
-  const onManualSubmit = (data: ManualFormData) => submit(data);
+  const onManualSubmit = (data: ManualFormData) => void submit(data);
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange} title={`Agregar a ${mealLabel}`}>
@@ -127,7 +116,7 @@ export function AddFoodSheet({ open, onOpenChange, mealSlot, mealLabel, date }: 
           </p>
         ) : (
           <ul className="flex flex-col gap-2 p-0 m-0 list-none">
-            {history.map((item) => (
+            {history.filter((s) => s.name && s.macros).map((item) => (
               <li key={item.id}>
                 <button
                   type="button"
@@ -138,7 +127,7 @@ export function AddFoodSheet({ open, onOpenChange, mealSlot, mealLabel, date }: 
                   <div className="flex-1 min-w-0">
                     <p className="font-sans font-medium text-body-sm text-text m-0 truncate">{item.name}</p>
                     <p className="font-sans text-caption text-muted m-0">
-                      {item.macros.kcal} kcal · P {item.macros.protein} g
+                      {item.macros?.kcal} kcal · P {item.macros?.protein} g
                     </p>
                   </div>
                   <span className="font-sans text-caption text-violet font-semibold shrink-0" aria-hidden="true">
@@ -163,8 +152,8 @@ export function AddFoodSheet({ open, onOpenChange, mealSlot, mealLabel, date }: 
             label="Nombre del alimento"
             placeholder="Ej: Manzana verde mediana"
             autoComplete="off"
-            error={errors.food_name?.message}
-            {...register('food_name')}
+            error={errors.name?.message}
+            {...register('name')}
           />
           <div className="grid grid-cols-2 gap-3">
             <Input label="Kcal"     type="number" inputMode="numeric" placeholder="0" suffix="kcal" error={errors.kcal?.message}    {...register('kcal')} />

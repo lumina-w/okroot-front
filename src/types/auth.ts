@@ -109,4 +109,5 @@ export interface UserTrigger {
 export interface AddTriggerPayload {
   ingredientName: string;
   condition: TriggerCondition;
+  notes?: string;
 }

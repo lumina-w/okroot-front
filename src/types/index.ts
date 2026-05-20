@@ -44,7 +44,7 @@ export interface User {
   isPro?: boolean;
   preferLocalIngredients?: boolean;
   onboardingComplete?: boolean;
-  dateJoined?: Date | string;
+  dateJoined?: Date;
 }
 
 /* ── Scanner ────────────────────────────────────────────── */
