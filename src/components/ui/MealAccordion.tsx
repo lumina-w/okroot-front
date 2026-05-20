@@ -1,22 +1,24 @@
 import { useState } from 'react';
 import { ChevronDown, Trash2, Plus } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import type { MealEntry } from '@/types';
+import type { DiaryEntry } from '@/types';
+
+type MealItem = DiaryEntry & { backendId: number };
 
 interface MealAccordionProps {
   emoji: string;
   title: string;
   kcalGoal: number;
-  items: MealEntry[];
+  items: MealItem[];
   onAdd: () => void;
-  onRemove: (id: number) => void;
+  onRemove: (id: string) => void;
 }
 
-function entryMacroLine(item: MealEntry): string {
+function entryMacroLine(item: MealItem): string {
   const parts: string[] = [];
-  if (item.estimated_calories != null) parts.push(`${Math.round(item.estimated_calories)} kcal`);
-  if (item.protein_g != null)          parts.push(`P ${item.protein_g}g`);
-  if (item.carbs_g != null)            parts.push(`C ${item.carbs_g}g`);
+  if (item.macros.kcal)    parts.push(`${Math.round(item.macros.kcal)} kcal`);
+  if (item.macros.protein) parts.push(`P ${item.macros.protein}g`);
+  if (item.macros.carbs)   parts.push(`C ${item.macros.carbs}g`);
   return parts.join(' · ');
 }
 
@@ -29,11 +31,8 @@ export function MealAccordion({
   onRemove,
 }: MealAccordionProps) {
   const [open, setOpen] = useState(items.length > 0);
-  const totalKcal = items.reduce(
-    (sum, x) => sum + (x.estimated_calories ?? 0),
-    0,
-  );
-  const panelId = `meal-${title.toLowerCase()}-panel`;
+  const totalKcal = items.reduce((sum, x) => sum + x.macros.kcal, 0);
+  const panelId  = `meal-${title.toLowerCase()}-panel`;
   const buttonId = `meal-${title.toLowerCase()}-btn`;
 
   return (
@@ -93,7 +92,7 @@ export function MealAccordion({
                     />
                     <div className="flex-1 min-w-0">
                       <p className="font-sans font-medium text-body-sm text-text m-0 truncate">
-                        {item.food_name}
+                        {item.name}
                       </p>
                       {macroLine && (
                         <p className="font-sans text-caption text-muted m-0">
@@ -105,7 +104,7 @@ export function MealAccordion({
                       type="button"
                       onClick={() => onRemove(item.id)}
                       className="p-1 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet"
-                      aria-label={`Eliminar ${item.food_name}`}
+                      aria-label={`Eliminar ${item.name}`}
                     >
                       <Trash2 size={16} color="var(--color-muted)" strokeWidth={1.8} aria-hidden="true" />
                     </button>

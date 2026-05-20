@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-import { countPending } from '@/lib/db';
+import { countPendingOps } from '@/lib/db';
 import { connectivityManager, type ConnectivityState } from '@/lib/connectivity';
 
 const POLL_INTERVAL_MS = 5_000;
@@ -20,7 +20,7 @@ export const usePendingCount = (): PendingStatus => {
     let cancelled = false;
     const refresh = async () => {
       try {
-        const n = await countPending();
+        const n = await countPendingOps('pending');
         if (!cancelled) setCount(n);
       } catch {
         /* ignore — IndexedDB may be unavailable during teardown */

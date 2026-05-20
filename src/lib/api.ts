@@ -1,5 +1,22 @@
 import { normalizeError } from './errorNormalizer';
+import {
+  mapDayLog,
+  mapHealthLog,
+  mapHealthWeek,
+  mapMealEntry,
+  mapWeekSummary,
+  mealEntryToBackend,
+  healthLogPayloadToBackend,
+} from './diaryMapper';
+import { mapRecipe, mapShoppingList } from './recipeMapper';
+import {
+  mapGlycemicSummary,
+  mapStreak,
+  mapWaterLog,
+  mapWeeklySummary,
+} from './insightsMapper';
 import type {
+  AddTriggerPayload,
   ApiError,
   ApiErrorCode,
   AuthResponse,
@@ -9,7 +26,45 @@ import type {
   RefreshResponse,
   RegisterPayload,
   User,
+  UserTrigger,
 } from '@/types/auth';
+import type {
+  CreateMealEntryPayload,
+  DailyHealthLog,
+  DailyHealthLogBackend,
+  DayLog,
+  DayLogBackend,
+  HealthWeek,
+  HealthWeekBackend,
+  MealEntry,
+  MealEntryBackend,
+  SaveHealthLogPayload,
+  UpdateMealEntryPayload,
+  WeekSummary,
+  WeekSummaryBackend,
+} from '@/types/diary';
+import type {
+  GlycemicSummary,
+  GlycemicSummaryBackend,
+  Streak,
+  StreakBackend,
+  WaterLog,
+  WaterLogBackend,
+  WeeklySummary,
+  WeeklySummaryBackend,
+} from '@/types/insights';
+import type {
+  Recipe,
+  RecipeBackend,
+  RecipeFavorite,
+  RecipeFavoriteBackend,
+  RecipeFilters,
+  RecipeListResponse,
+  ShoppingList,
+  ShoppingListBackend,
+} from '@/types/recipes';
+import type { AnalyzeRequest, AnalyzeResponse } from '@/types/scanner';
+import type { PendingOp } from '@/types/sync';
 
 export { decodeJWT, isTokenExpired, tokenExpiresAtMs, tokenUserId } from './jwtDecoder';
 export type { JWTPayload } from './jwtDecoder';
@@ -18,6 +73,8 @@ export type { NormalizedError } from './errorNormalizer';
 
 export const API_BASE_URL: string =
   import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8000/api';
+
+export const SYNC_BATCH_MAX = 100;
 
 export const apiRoutes = {
   auth: {
@@ -31,12 +88,36 @@ export const apiRoutes = {
     list: '/meals/',
     detail: (id: string) => `/meals/${id}/`,
   },
+  diary: {
+    day: '/diary/day/',
+    entries: '/diary/entries/',
+    entry: (id: number) => `/diary/entries/${id}/`,
+    week: '/diary/week/',
+    health: '/diary/health/',
+    healthWeek: '/diary/health/week/',
+  },
   recipes: {
     list: '/recipes/',
-    detail: (id: string) => `/recipes/${id}/`,
+    detail: (id: number) => `/recipes/${id}/`,
+    favorite: (id: number) => `/recipes/${id}/favorite/`,
+    shoppingList: '/recipes/shopping-list/',
   },
   scanner: {
     analyze: '/scanner/analyze/',
+  },
+  insights: {
+    weekly: '/insights/weekly/',
+    streak: '/insights/streak/',
+    glycemic: '/insights/glycemic/',
+    water: '/insights/water/',
+  },
+  triggers: {
+    list: '/triggers/',
+    add:  '/triggers/',
+    detail: (id: number) => `/triggers/${id}/`,
+  },
+  sync: {
+    batch: '/sync/batch/',
   },
 } as const;
 
@@ -275,6 +356,220 @@ export const authApi = {
 
   me(): Promise<User> {
     return request<User>(apiRoutes.auth.me, { method: 'GET' });
+  },
+};
+
+interface UserTriggerBackend {
+  id: number;
+  ingredient_name: string;
+  condition: string;
+  confirmed?: boolean;
+  notes?: string | null;
+}
+
+function mapTrigger(b: UserTriggerBackend): UserTrigger {
+  return { id: b.id, ingredientName: b.ingredient_name, condition: b.condition as UserTrigger['condition'] };
+}
+
+export const triggersApi = {
+  list(): Promise<UserTrigger[]> {
+    return request<UserTriggerBackend[]>(apiRoutes.triggers.list, { method: 'GET' }).then((bs) => bs.map(mapTrigger));
+  },
+  add(payload: AddTriggerPayload): Promise<UserTrigger> {
+    return request<{ data: UserTriggerBackend }>(apiRoutes.triggers.add, {
+      method: 'POST',
+      body: { ingredient_name: payload.ingredientName, condition: payload.condition, notes: payload.notes },
+    }).then((r) => mapTrigger(r.data));
+  },
+  remove(id: number): Promise<void> {
+    return request<void>(apiRoutes.triggers.detail(id), { method: 'DELETE' });
+  },
+};
+
+/* ── Diary API ────────────────────────────────────────────── */
+
+export const diaryApi = {
+  getDayLog(date: string): Promise<DayLog> {
+    return request<DayLogBackend>(`${apiRoutes.diary.day}?date=${date}`).then(mapDayLog);
+  },
+
+  createMealEntry(payload: CreateMealEntryPayload, idempotencyKey?: string): Promise<MealEntry> {
+    const body = {
+      ...mealEntryToBackend(payload),
+      ...(idempotencyKey ? { idempotency_key: idempotencyKey } : {}),
+    };
+    return request<{ data: MealEntryBackend }>(apiRoutes.diary.entries, {
+      method: 'POST',
+      body,
+    }).then((r) => mapMealEntry(r.data));
+  },
+
+  updateMealEntry(id: number, payload: UpdateMealEntryPayload): Promise<MealEntry> {
+    return request<{ data: MealEntryBackend }>(apiRoutes.diary.entry(id), {
+      method: 'PATCH',
+      body: mealEntryToBackend(payload),
+    }).then((r) => mapMealEntry(r.data));
+  },
+
+  deleteMealEntry(id: number): Promise<void> {
+    return request<void>(apiRoutes.diary.entry(id), { method: 'DELETE' });
+  },
+
+  getWeekSummary(): Promise<WeekSummary> {
+    return request<WeekSummaryBackend>(apiRoutes.diary.week).then(mapWeekSummary);
+  },
+
+  async getHealthLog(date: string): Promise<DailyHealthLog | null> {
+    try {
+      const b = await request<DailyHealthLogBackend>(`${apiRoutes.diary.health}?date=${date}`);
+      return mapHealthLog(b);
+    } catch (err) {
+      if (isApiError(err) && err.status === 404) return null;
+      throw err;
+    }
+  },
+
+  getHealthWeek(): Promise<HealthWeek> {
+    return request<HealthWeekBackend>(apiRoutes.diary.healthWeek).then(mapHealthWeek);
+  },
+
+  saveHealthLog(payload: SaveHealthLogPayload): Promise<DailyHealthLog> {
+    return request<{ data: DailyHealthLogBackend }>(apiRoutes.diary.health, {
+      method: 'POST',
+      body: healthLogPayloadToBackend(payload),
+    }).then((r) => mapHealthLog(r.data));
+  },
+};
+
+/* ── Scanner API ──────────────────────────────────────────── */
+
+export const scannerApi = {
+  analyze(req: AnalyzeRequest): Promise<AnalyzeResponse> {
+    return request<AnalyzeResponse>(apiRoutes.scanner.analyze, {
+      method: 'POST',
+      body: req,
+    });
+  },
+};
+
+/* ── Recipes API ──────────────────────────────────────────── */
+
+export const recipesApi = {
+  list(filters?: RecipeFilters): Promise<RecipeListResponse> {
+    const params = new URLSearchParams();
+    if (filters?.page) params.set('page', String(filters.page));
+    if (filters?.mealType) params.set('meal_type', filters.mealType);
+    if (filters?.minProtein != null) params.set('min_protein', String(filters.minProtein));
+    if (filters?.maxPrep != null) params.set('max_prep', String(filters.maxPrep));
+    if (filters?.difficulty) params.set('difficulty', filters.difficulty);
+    if (filters?.bajoIg) params.set('bajo_ig', 'true');
+    if (filters?.favoritesOnly) params.set('favorites', 'true');
+    if (filters?.localOnly) params.set('local_only', 'true');
+    const qs = params.toString();
+    return request<{
+      count: number;
+      next: string | null;
+      previous: string | null;
+      results: RecipeBackend[];
+      glycemic_note?: string | null;
+    }>(`${apiRoutes.recipes.list}${qs ? `?${qs}` : ''}`).then((r) => ({
+      count: r.count,
+      next: r.next,
+      previous: r.previous,
+      results: r.results.map(mapRecipe),
+      glycemicNote: r.glycemic_note ?? null,
+    }));
+  },
+
+  getDetail(id: number): Promise<Recipe> {
+    return request<RecipeBackend>(apiRoutes.recipes.detail(id)).then(mapRecipe);
+  },
+
+  addFavorite(recipeId: number, idempotencyKey: string): Promise<RecipeFavorite> {
+    return request<{ data: RecipeFavoriteBackend }>(apiRoutes.recipes.favorite(recipeId), {
+      method: 'POST',
+      body: { idempotency_key: idempotencyKey },
+    }).then((r) => ({
+      id: r.data.id,
+      recipe: r.data.recipe,
+      idempotencyKey: r.data.idempotency_key ?? null,
+      syncedAt: r.data.synced_at ?? null,
+    }));
+  },
+
+  removeFavorite(recipeId: number): Promise<void> {
+    return request<void>(apiRoutes.recipes.favorite(recipeId), { method: 'DELETE' });
+  },
+
+  getShoppingList(): Promise<ShoppingList> {
+    return request<ShoppingListBackend>(apiRoutes.recipes.shoppingList).then(mapShoppingList);
+  },
+};
+
+/* ── Insights API ─────────────────────────────────────────── */
+
+export const insightsApi = {
+  getWeekly(weekAnchor?: string): Promise<WeeklySummary> {
+    const qs = weekAnchor ? `?week=${weekAnchor}` : '';
+    return request<WeeklySummaryBackend>(`${apiRoutes.insights.weekly}${qs}`).then(mapWeeklySummary);
+  },
+
+  getStreak(): Promise<Streak> {
+    return request<StreakBackend>(apiRoutes.insights.streak).then(mapStreak);
+  },
+
+  getGlycemic(weekAnchor?: string): Promise<GlycemicSummary> {
+    const qs = weekAnchor ? `?week=${weekAnchor}` : '';
+    return request<GlycemicSummaryBackend>(`${apiRoutes.insights.glycemic}${qs}`).then(mapGlycemicSummary);
+  },
+
+  getWaterLog(): Promise<WaterLog> {
+    return request<WaterLogBackend>(apiRoutes.insights.water).then(mapWaterLog);
+  },
+
+  updateWaterLog(glasses: number): Promise<WaterLog> {
+    const clamped = Math.max(0, Math.min(8, glasses));
+    return request<WaterLogBackend>(apiRoutes.insights.water, {
+      method: 'PATCH',
+      body: { glasses: clamped },
+    }).then(mapWaterLog);
+  },
+};
+
+/* ── Sync API ─────────────────────────────────────────────── */
+
+interface BatchSyncItem {
+  index: number;
+  idempotency_key?: string;
+  result?: { id?: number | string | null; [key: string]: unknown } | null;
+}
+
+interface BatchSyncError {
+  index: number;
+  error?: string;
+}
+
+interface BatchSyncResponse {
+  synced: BatchSyncItem[];
+  failed: BatchSyncError[];
+}
+
+export const syncApi = {
+  batchSync(ops: (PendingOp & { id: number })[]): Promise<BatchSyncResponse> {
+    if (ops.length > SYNC_BATCH_MAX) {
+      throw new Error(`Batch exceeds max ${SYNC_BATCH_MAX} operations`);
+    }
+    return request<BatchSyncResponse>(apiRoutes.sync.batch, {
+      method: 'POST',
+      body: {
+        operations: ops.map((op) => ({
+          idempotency_key: op.idempotencyKey,
+          type: op.type,
+          endpoint: op.endpoint,
+          payload: op.payload,
+        })),
+      },
+    });
   },
 };
 

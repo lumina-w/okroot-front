@@ -10,8 +10,8 @@ export function cn(...inputs: ClassValue[]): string {
 export function getConditionsFromUser(user: User | null | undefined): string[] {
   if (!user) return [];
   const conditions: string[] = [];
-  if (user.is_celiaca)   conditions.push('Sin TACC');
-  if (user.is_diabetica) conditions.push('Diabético');
-  if (user.is_lactosa)   conditions.push('Sin Lactosa');
+  if (user.isCeliaca)   conditions.push('Sin TACC');
+  if (user.isDiabetica) conditions.push('Diabético');
+  if (user.isLactosa)   conditions.push('Sin Lactosa');
   return conditions;
 }

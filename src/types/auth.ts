@@ -95,3 +95,19 @@ export interface PersistedAuth {
   refresh: string;
   user: User;
 }
+
+/* ── Triggers ────────────────────────────────────────────────── */
+
+export type TriggerCondition = 'celiac' | 'lactose' | 'diabetes' | 'custom';
+
+export interface UserTrigger {
+  id: number;
+  ingredientName: string;
+  condition: TriggerCondition;
+}
+
+export interface AddTriggerPayload {
+  ingredientName: string;
+  condition: TriggerCondition;
+  notes?: string;
+}

@@ -12,22 +12,19 @@ import { usePageTitle } from '@/lib/usePageTitle';
 import type { MealEntry, SkinStatus, EnergyLevel } from '@/types/diary';
 import type { DiaryEntry, MealSlot } from '@/types';
 
-/* Per-meal kcal share is a UX convenience; the backend doesn't currently
- * return per-meal goals. We split daily_calorie_target (or 1800 fallback)
- * heuristically. */
-const MEAL_KCAL_SHARE: Record<MealType, number> = {
-  breakfast: 0.28,
-  lunch:     0.36,
-  dinner:    0.28,
-  snack:     0.11,
-};
-
 const WEEK_DAYS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
 
 const KCAL_GOAL_TOTAL = 1800;
 const PROTEIN_GOAL = 95;
 const CARBS_GOAL = 220;
 const FAT_GOAL = 60;
+
+const MEALS: { slot: MealSlot; emoji: string; label: string; kcalGoal: number }[] = [
+  { slot: 'desayuno', emoji: '☀️', label: 'Desayuno', kcalGoal: Math.round(KCAL_GOAL_TOTAL * 0.28) },
+  { slot: 'almuerzo', emoji: '🌤️', label: 'Almuerzo', kcalGoal: Math.round(KCAL_GOAL_TOTAL * 0.36) },
+  { slot: 'cena',     emoji: '🌙', label: 'Cena',     kcalGoal: Math.round(KCAL_GOAL_TOTAL * 0.28) },
+  { slot: 'snack',    emoji: '🍎', label: 'Snack',    kcalGoal: Math.round(KCAL_GOAL_TOTAL * 0.11) },
+];
 
 function toDiaryEntry(m: MealEntry): DiaryEntry & { backendId: number } {
   return {
@@ -47,9 +44,6 @@ function toDiaryEntry(m: MealEntry): DiaryEntry & { backendId: number } {
 
 export default function DiarioPage() {
   usePageTitle('Mi diario');
-  const user          = useAuthStore((s) => s.user);
-  const { goals, entriesForSlot, totals, removeEntry } = useDiaryStore();
-  const totalsToday   = totals();
 
   const [selectedDate, setSelectedDate] = useState<string>(todayIsoDate());
 
@@ -80,25 +74,15 @@ export default function DiarioPage() {
   const [notes, setNotes] = useState('');
   const [healthSaved, setHealthSaved] = useState(false);
 
-  const dateLabel = useMemo(
-    () =>
-      new Intl.DateTimeFormat('es-AR', {
-        weekday: 'long', day: 'numeric', month: 'long',
-      }).format(new Date(`${selectedDate}T00:00:00`)),
-    [selectedDate],
-  );
-
-  const totalsNum = useMemo(() => {
-    return {
-      kcal:    totals.calories,
-      protein: Math.round(parseFloat(totals.protein || '0')),
-      carbs:   Math.round(parseFloat(totals.carbs || '0')),
-      fat:     Math.round(parseFloat(totals.fat || '0')),
-    };
-  }, [totals]);
+  const totalsNum = useMemo(() => ({
+    kcal:    totals.calories,
+    protein: Math.round(parseFloat(totals.protein || '0')),
+    carbs:   Math.round(parseFloat(totals.carbs || '0')),
+    fat:     Math.round(parseFloat(totals.fat || '0')),
+  }), [totals]);
 
   const kcalPct = Math.min((totalsNum.kcal / KCAL_GOAL_TOTAL) * 100, 100);
-  const kcalVariant =
+  const kcalVariant: 'normal' | 'caution' | 'exceeded' =
     totalsNum.kcal > KCAL_GOAL_TOTAL
       ? 'exceeded'
       : totalsNum.kcal > KCAL_GOAL_TOTAL * 0.9
@@ -116,53 +100,8 @@ export default function DiarioPage() {
     return map;
   }, [entries]);
 
-  const currentHealthLog = useDiaryStore((s) => s.currentHealthLog);
-  const healthLoading    = useDiaryStore((s) => s.healthLoading);
-  const getHealthLog     = useDiaryStore((s) => s.getHealthLog);
-  const saveHealthLog    = useDiaryStore((s) => s.saveHealthLog);
-
-  const weekSummary    = useDiaryStore((s) => s.weekSummary);
-  const weekLoading    = useDiaryStore((s) => s.weekLoading);
-  const getWeekSummary = useDiaryStore((s) => s.getWeekSummary);
-
-  const [sheetType, setSheetType] = useState<MealType | null>(null);
-  const [sheetOpen, setSheetOpen] = useState(false);
-  const [showWeek,  setShowWeek]  = useState(false);
-
-  // Reload day whenever the active date changes.
-  useEffect(() => {
-    void getDayLog(currentDate);
-  }, [currentDate, getDayLog]);
-
-  // Health log only matters for diabetic users.
-  useEffect(() => {
-    if (user?.is_diabetica) void getHealthLog(currentDate);
-  }, [currentDate, user?.is_diabetica, getHealthLog]);
-
-  const dailyTarget = user?.daily_calorie_target ?? 1800;
-  const totalKcal    = currentDay?.total_calories ?? 0;
-  const totalProtein = currentDay?.total_protein  ?? 0;
-  const totalCarbs   = currentDay?.total_carbs    ?? 0;
-  const totalFat     = currentDay?.total_fat      ?? 0;
-
-  const kcalPct     = Math.min((totalKcal / dailyTarget) * 100, 100);
-  const kcalVariant: 'normal' | 'caution' | 'exceeded' =
-    totalKcal > dailyTarget
-      ? 'exceeded'
-      : totalKcal > dailyTarget * 0.9
-        ? 'caution'
-        : 'normal';
-
-  // Heuristic macro goals — a reasonable 30/40/30 split until the backend
-  // surfaces protein/carb/fat targets.
-  const macroGoals = {
-    protein: Math.round((dailyTarget * 0.30) / 4),
-    carbs:   Math.round((dailyTarget * 0.40) / 4),
-    fat:     Math.round((dailyTarget * 0.30) / 9),
-  };
-
-  const handleAdd = (type: MealType) => {
-    setSheetType(type);
+  const handleAdd = (slot: MealSlot) => {
+    setSheetSlot(slot);
     setSheetOpen(true);
   };
 
@@ -192,7 +131,7 @@ export default function DiarioPage() {
   return (
     <MainLayout>
       <Header
-        eyebrow={formatHumanDate(currentDate)}
+        eyebrow={new Intl.DateTimeFormat('es-AR', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(`${selectedDate}T00:00:00`))}
         title="Mi diario"
       />
 
@@ -269,12 +208,6 @@ export default function DiarioPage() {
           )}
         </Card>
 
-        {isLoading && !currentDay && (
-          <div className="flex justify-center py-6">
-            <Spinner size={28} />
-          </div>
-        )}
-
         {/* Meal accordions */}
         <section aria-label="Comidas del día" className="flex flex-col gap-[10px]">
           {MEALS.map(({ slot, emoji, label, kcalGoal }) => (
@@ -284,7 +217,7 @@ export default function DiarioPage() {
               title={label}
               kcalGoal={kcalGoal}
               items={entriesBySlot[slot]}
-              onAdd={() => handleAddManual(slot)}
+              onAdd={() => handleAdd(slot)}
               onRemove={handleRemove}
             />
           ))}
@@ -335,7 +268,7 @@ export default function DiarioPage() {
             <div role="radiogroup" className="flex flex-wrap gap-1.5" aria-label="Estado de la piel">
               {(['clear', 'mild', 'moderate', 'severe'] as SkinStatus[]).map((s) => {
                 const active = skin === s;
-                const label = { clear: 'Limpia', mild: 'Leve', moderate: 'Moderada', severe: 'Severa' }[s];
+                const skinLabel = { clear: 'Limpia', mild: 'Leve', moderate: 'Moderada', severe: 'Severa' }[s];
                 return (
                   <button
                     key={s}
@@ -349,7 +282,7 @@ export default function DiarioPage() {
                       active ? 'bg-violet text-white' : 'bg-white text-text border-hairline',
                     ].join(' ')}
                   >
-                    {label}
+                    {skinLabel}
                   </button>
                 );
               })}
@@ -445,12 +378,12 @@ export default function DiarioPage() {
         </Card>
       </div>
 
-      {sheetType && (
+      {sheetSlot && (
         <AddFoodSheet
           open={sheetOpen}
           onOpenChange={(open) => {
             setSheetOpen(open);
-            if (!open) setSheetType(null);
+            if (!open) setSheetSlot(null);
           }}
           mealSlot={sheetSlot}
           mealLabel={MEALS.find((m) => m.slot === sheetSlot)?.label ?? sheetSlot}
@@ -460,4 +393,3 @@ export default function DiarioPage() {
     </MainLayout>
   );
 }
-

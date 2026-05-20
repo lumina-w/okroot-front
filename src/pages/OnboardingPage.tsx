@@ -1,17 +1,13 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ChevronLeft, ArrowRight, Wheat, Droplet, Milk } from 'lucide-react';
-import axios from 'axios';
 
 import { Alert, Button, Input, Progress, SelectableCard } from '@/components/ui';
 import { useAuthStore } from '@/stores/auth';
 import { useTriggers } from '@/hooks/useTriggers';
 import { usePageTitle } from '@/lib/usePageTitle';
-import type {
-  ActivityLevelBackend,
-  Condition,
-  FitGoalBackend,
-} from '@/types';
+import { FIT_GOAL_MAP, ACTIVITY_LEVEL_MAP } from '@/lib/constants';
+import type { Condition } from '@/types';
 
 const TOTAL_STEPS = 4;
 
@@ -21,14 +17,14 @@ const CONDITIONS: { id: Condition; title: string; subtitle: string; icon: React.
   { id: 'lactosa',   title: 'Intolerante a la lactosa', subtitle: 'Sin leche ni derivados',          icon: <Milk    size={20} color="var(--color-violet)" strokeWidth={1.8} aria-hidden="true" /> },
 ];
 
-const FIT_GOAL_OPTIONS: { code: FitGoalBackend; subtitle: string }[] = [
+const FIT_GOAL_OPTIONS: { code: string; subtitle: string }[] = [
   { code: 'reduce_fat',   subtitle: 'Déficit calórico moderado' },
   { code: 'build_muscle', subtitle: 'Superávit + alto en proteína' },
   { code: 'maintain',     subtitle: 'Macros balanceados' },
   { code: 'none',         subtitle: 'Sin objetivo numérico — calidad sobre cantidad' },
 ];
 
-const ACTIVITY_LEVEL_OPTIONS: ActivityLevelBackend[] = [
+const ACTIVITY_LEVEL_OPTIONS: string[] = [
   'sedentary',
   'lightly_active',
   'moderately_active',
@@ -36,30 +32,27 @@ const ACTIVITY_LEVEL_OPTIONS: ActivityLevelBackend[] = [
   'extra_active',
 ];
 
-function parseOnboardingError(err: unknown): string {
-  if (!axios.isAxiosError(err)) {
-    return 'Error inesperado. Intentá de nuevo.';
-  }
-  if (!err.response) {
-    return 'Error de conexión. Verificá tu internet.';
-  }
-  const detail = (err.response.data as { detail?: string } | undefined)?.detail;
-  return detail ?? 'No pudimos guardar tu configuración. Intentá de nuevo.';
-}
+const CONDITION_LABELS: Record<Condition, string> = {
+  celiaca:   'Celíaca',
+  diabetica: 'Diabética T2',
+  lactosa:   'Sin lactosa',
+};
 
 export default function OnboardingPage() {
   usePageTitle('Configuración inicial');
   const navigate = useNavigate();
-  const onboardingComplete = useAuthStore((s) => s.user?.onboarding_complete);
+  const updateUser = useAuthStore((s) => s.updateUser);
 
-  const [step, setStep]             = useState(0);
-  const [conditions, setConditions] = useState<Condition[]>(['celiaca']);
-  const [fitGoal, setFitGoal]       = useState<FitGoalBackend>('none');
-  const [age, setAge]               = useState('');
-  const [weight, setWeight]         = useState('');
-  const [height, setHeight]         = useState('');
-  const [activity, setActivity]     = useState<ActivityLevel>('leve');
+  const [step, setStep]                 = useState(0);
+  const [conditions, setConditions]     = useState<Condition[]>(['celiaca']);
+  const [fitGoal, setFitGoal]           = useState<string>('none');
+  const [age, setAge]                   = useState('');
+  const [weight, setWeight]             = useState('');
+  const [height, setHeight]             = useState('');
+  const [activityLevel, setActivityLevel] = useState<string>('sedentary');
   const [triggerInput, setTriggerInput] = useState('');
+  const [submitError, setSubmitError]   = useState<string | null>(null);
+  const [submitting, setSubmitting]     = useState(false);
   const { triggers, add: addTrigger, remove: removeTrigger, isAdding } = useTriggers();
 
   const toggleCondition = (id: Condition) => {
@@ -70,22 +63,31 @@ export default function OnboardingPage() {
 
   const canProceed = (): boolean => {
     if (step === 0) return conditions.length > 0;
-    if (step === 1) return !!goal;
-    if (step === 2) return !!(age && weight && height && activity);
+    if (step === 1) return !!fitGoal;
+    if (step === 2) return !!(age && weight && height && activityLevel);
     return true;
   };
 
   const handleNext = () => {
     if (step === 2) {
-      const data: OnboardingData = {
-        conditions,
-        goal,
-        age:           Number(age),
-        weight:        Number(weight),
-        height:        Number(height),
-        activityLevel: activity,
-      };
-      setUserFromOnboarding(data);
+      setSubmitting(true);
+      setSubmitError(null);
+      try {
+        updateUser({
+          conditions:           conditions.map((c) => CONDITION_LABELS[c]),
+          dietary_restrictions: conditions,
+          age:                  Number(age),
+          weight:               Number(weight),
+          height:               Number(height),
+          activityLevel,
+          fitGoal,
+        });
+      } catch {
+        setSubmitError('No se pudo guardar tu configuración. Intentá de nuevo.');
+        setSubmitting(false);
+        return;
+      }
+      setSubmitting(false);
       setStep(3);
       return;
     }

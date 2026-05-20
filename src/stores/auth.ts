@@ -1,10 +1,12 @@
 import { create } from 'zustand';
-import type { User, OnboardingData, Condition } from '@/types';
-import type { AuthResponse, PersistedAuth } from '@/types/auth';
-
-import { activityFromUi, fitGoalFromUi } from '@/lib/userMapper';
-import type { OnboardingData } from '@/types';
+import type { Condition, OnboardingData } from '@/types';
 import type { AuthResponse, PersistedAuth, User } from '@/types/auth';
+
+const CONDITION_LABELS: Record<Condition, string> = {
+  celiaca:   'Celíaca',
+  diabetica: 'Diabética T2',
+  lactosa:   'Sin lactosa',
+};
 
 const STORAGE_KEY: string = import.meta.env.VITE_AUTH_STORAGE_KEY ?? 'root.auth';
 

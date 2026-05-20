@@ -1,10 +1,9 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 
 import { Spinner } from '@/components/ui';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
 import { syncService } from '@/lib/sync';
-import { useAuthStore } from '@/stores/auth';
 
 const LoginPage         = lazy(() => import('./pages/LoginPage'));
 const RegisterPage      = lazy(() => import('./pages/RegisterPage'));
@@ -32,23 +31,12 @@ function FullPageSpinner() {
   );
 }
 
-function AppInitializer({ children }: { children: React.ReactNode }) {
-  const initialize = useAuthStore((s) => s.initialize);
-  const [ready, setReady] = useState(false);
-
-  useEffect(() => {
-    initialize().finally(() => {
-      syncService.start();
-      setReady(true);
-    });
-    return () => { syncService.stop(); };
-  }, [initialize]);
-
-  if (!ready) return <FullPageSpinner />;
-  return <>{children}</>;
-}
-
 export default function App() {
+  useEffect(() => {
+    syncService.start();
+    return () => { syncService.stop(); };
+  }, []);
+
   return (
     <div className="w-full max-w-md mx-auto min-h-dvh relative bg-lavender shadow-[0_0_60px_rgba(42,22,80,0.35)] rounded-[28px] overflow-hidden">
       <Suspense fallback={<FullPageSpinner />}>
@@ -133,7 +121,6 @@ export default function App() {
           <Route path="*"   element={<Navigate to="/login"   replace />} />
         </Routes>
       </Suspense>
-      </AppInitializer>
     </div>
   );
 }

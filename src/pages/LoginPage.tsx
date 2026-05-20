@@ -3,8 +3,6 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Link, useNavigate } from 'react-router-dom';
-import axios from 'axios';
-
 import { BrandMark, Button, Input } from '@/components/ui';
 import { useAuth } from '@/hooks/useAuth';
 import { usePageTitle } from '@/lib/usePageTitle';
@@ -16,20 +14,6 @@ const schema = z.object({
 });
 
 type FormData = z.infer<typeof schema>;
-
-function parseLoginError(err: unknown): string {
-  if (!axios.isAxiosError(err)) {
-    return 'Error inesperado. Intentá de nuevo.';
-  }
-  if (!err.response) {
-    return 'Error de conexión. Verificá tu internet.';
-  }
-  if (err.response.status === 429) {
-    return 'Demasiados intentos. Esperá 10 minutos.';
-  }
-  const detail = (err.response.data as { detail?: string } | undefined)?.detail;
-  return detail ?? 'Email o contraseña incorrectos.';
-}
 
 export default function LoginPage() {
   usePageTitle('Iniciar sesión');

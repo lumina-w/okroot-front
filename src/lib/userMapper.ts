@@ -74,7 +74,7 @@ function toDate(value: Date | string): Date {
   return Number.isNaN(d.getTime()) ? new Date(0) : d;
 }
 
-export function mapUserProfileToUser(profile: UserProfile): User {
+export function mapUserProfileToUser(profile: UserProfile): User & { dateJoined: Date } {
   return {
     id:                     profile.id,
     email:                  profile.email,

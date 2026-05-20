@@ -1,32 +1,32 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Heart, Clock, ChefHat, Check } from 'lucide-react';
 
 import { BackButton, Button, Sheet, Pill, Spinner } from '@/components/ui';
+import { MEAL_TYPE_LABEL } from '@/lib/constants';
 import { useRecipeDetail } from '@/hooks/useRecipeDetail';
 import { useDiary } from '@/hooks/useDiary';
 import { mealSlotFromType, todayIsoDate } from '@/lib/diaryMapper';
 import { isApiError } from '@/lib/api';
 import { usePageTitle } from '@/lib/usePageTitle';
 import type { MealSlot } from '@/types';
-import type { MealType } from '@/types/diary';
 import { cn } from '@/lib/utils';
 
-const MEAL_OPTIONS: { type: MealType; emoji: string; label: string }[] = [
-  { type: 'breakfast', emoji: '☀️', label: MEAL_TYPE_LABEL.breakfast },
-  { type: 'lunch',     emoji: '🌤️', label: MEAL_TYPE_LABEL.lunch     },
-  { type: 'dinner',    emoji: '🌙', label: MEAL_TYPE_LABEL.dinner    },
-  { type: 'snack',     emoji: '🍎', label: MEAL_TYPE_LABEL.snack     },
+const MEAL_SLOTS: { slot: MealSlot; emoji: string; label: string }[] = [
+  { slot: 'desayuno', emoji: '☀️', label: MEAL_TYPE_LABEL.breakfast },
+  { slot: 'almuerzo', emoji: '🌤️', label: MEAL_TYPE_LABEL.lunch     },
+  { slot: 'cena',     emoji: '🌙', label: MEAL_TYPE_LABEL.dinner    },
+  { slot: 'snack',    emoji: '🍎', label: MEAL_TYPE_LABEL.snack     },
 ];
 
 const DIFFICULTY_LABEL = { easy: 'Fácil', medium: 'Media' } as const;
 
-const SLOT_TO_TYPE: Record<MealSlot, MealType> = {
+const SLOT_TO_TYPE = {
   desayuno: 'breakfast',
   almuerzo: 'lunch',
-  cena: 'dinner',
-  snack: 'snack',
-};
+  cena:     'dinner',
+  snack:    'snack',
+} as const;
 
 export default function RecetaDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -149,7 +149,7 @@ export default function RecetaDetailPage() {
                   </li>
                 )}
               </ul>
-            )}
+            </div>
           </div>
 
           <div className="grid grid-cols-3 gap-2" role="list" aria-label="Información rápida">
@@ -233,7 +233,7 @@ export default function RecetaDetailPage() {
         className="fixed bottom-0 inset-x-0 z-20 max-w-md mx-auto px-6 pt-4 bg-cream border-t-hairline"
         style={{ paddingBottom: 'max(16px, env(safe-area-inset-bottom, 16px))' }}
       >
-        {addedType ? (
+        {addedSlot ? (
           <div className="flex items-center justify-center gap-2 py-[14px] rounded-lg bg-ok-bg">
             <Check size={18} color="var(--color-ok)" strokeWidth={2} aria-hidden="true" />
             <span className="font-sans font-semibold text-body-sm text-ok-text">
