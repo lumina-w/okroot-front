@@ -9,6 +9,7 @@ import {
   healthLogPayloadToBackend,
 } from './diaryMapper';
 import { mapRecipe, mapShoppingList } from './recipeMapper';
+import { mapUserProfileToUser } from './userMapper';
 import {
   mapGlycemicSummary,
   mapStreak,
@@ -22,10 +23,13 @@ import type {
   AuthResponse,
   LoginPayload,
   LogoutPayload,
+  OnboardingPayload,
+  ProfileUpdatePayload,
   RefreshPayload,
   RefreshResponse,
   RegisterPayload,
   User,
+  UserProfile,
   UserTrigger,
 } from '@/types/auth';
 import type {
@@ -64,6 +68,7 @@ import type {
   ShoppingListBackend,
 } from '@/types/recipes';
 import type { AnalyzeRequest, AnalyzeResponse } from '@/types/scanner';
+import type { ShoppingItem } from '@/types/shopping';
 import type { PendingOp } from '@/types/sync';
 
 export { decodeJWT, isTokenExpired, tokenExpiresAtMs, tokenUserId } from './jwtDecoder';
@@ -83,6 +88,8 @@ export const apiRoutes = {
     refresh: '/auth/refresh/',
     logout: '/auth/logout/',
     me: '/auth/me/',
+    profile: '/auth/profile/',
+    onboarding: '/auth/onboarding/',
   },
   meals: {
     list: '/meals/',
@@ -101,6 +108,7 @@ export const apiRoutes = {
     detail: (id: number) => `/recipes/${id}/`,
     favorite: (id: number) => `/recipes/${id}/favorite/`,
     shoppingList: '/recipes/shopping-list/',
+    shoppingItems: '/recipes/shopping-list/items/',
   },
   scanner: {
     analyze: '/scanner/analyze/',
@@ -321,21 +329,39 @@ export async function request<T>(path: string, opts: RequestOptions = {}): Promi
 
 /* ── Auth API ─────────────────────────────────────────────────── */
 
+/** Unwrap the backend's `{ data, message }` envelope (raw value if absent). */
+function unwrapData<T>(res: unknown): T {
+  if (res && typeof res === 'object' && 'data' in res) {
+    return (res as { data: T }).data;
+  }
+  return res as T;
+}
+
+interface AuthEnvelope {
+  access: string;
+  refresh: string;
+  user: UserProfile;
+}
+
+function mapAuthEnvelope(r: AuthEnvelope): AuthResponse {
+  return { access: r.access, refresh: r.refresh, user: mapUserProfileToUser(r.user) };
+}
+
 export const authApi = {
   register(payload: RegisterPayload): Promise<AuthResponse> {
-    return request<AuthResponse>(apiRoutes.auth.register, {
+    return request<AuthEnvelope>(apiRoutes.auth.register, {
       method: 'POST',
       body: payload,
       skipAuth: true,
-    });
+    }).then(mapAuthEnvelope);
   },
 
   login(payload: LoginPayload): Promise<AuthResponse> {
-    return request<AuthResponse>(apiRoutes.auth.login, {
+    return request<AuthEnvelope>(apiRoutes.auth.login, {
       method: 'POST',
       body: payload,
       skipAuth: true,
-    });
+    }).then(mapAuthEnvelope);
   },
 
   refresh(payload: RefreshPayload): Promise<RefreshResponse> {
@@ -354,8 +380,27 @@ export const authApi = {
     });
   },
 
+  /** GET /auth/me/ → canonical profile, mapped to the camelCase User shape. */
   me(): Promise<User> {
-    return request<User>(apiRoutes.auth.me, { method: 'GET' });
+    return request<unknown>(apiRoutes.auth.me, { method: 'GET' }).then((r) =>
+      mapUserProfileToUser(unwrapData<UserProfile>(r)),
+    );
+  },
+
+  /** PATCH /auth/profile/ — persist edits; backend recomputes TDEE. Re-fetch /me. */
+  updateProfile(payload: ProfileUpdatePayload): Promise<User> {
+    return request<unknown>(apiRoutes.auth.profile, {
+      method: 'PATCH',
+      body: payload,
+    }).then(() => authApi.me());
+  },
+
+  /** POST /auth/onboarding/ — persist initial setup; backend computes TDEE. */
+  onboarding(payload: OnboardingPayload): Promise<User> {
+    return request<unknown>(apiRoutes.auth.onboarding, {
+      method: 'POST',
+      body: payload,
+    }).then(() => authApi.me());
   },
 };
 
@@ -503,6 +548,53 @@ export const recipesApi = {
 
   getShoppingList(): Promise<ShoppingList> {
     return request<ShoppingListBackend>(apiRoutes.recipes.shoppingList).then(mapShoppingList);
+  },
+};
+
+/* ── Shopping list items (CSV/rotative feature) ───────────────── */
+
+interface ShoppingItemBackend {
+  id: number;
+  name: string;
+  quantity: number | string;
+  unit: string;
+  category: string;
+  is_rotative: boolean;
+  rotation_index: number;
+  bought: boolean;
+  idempotency_key: string;
+  created_at?: string;
+}
+
+function mapShoppingItem(b: ShoppingItemBackend): ShoppingItem {
+  return {
+    backendId: b.id,
+    name: b.name,
+    quantity: Number(b.quantity),
+    unit: b.unit,
+    category: b.category as ShoppingItem['category'],
+    bought: b.bought,
+    isRotative: b.is_rotative,
+    rotationIndex: b.rotation_index,
+    rotationGroup: b.category,
+    idempotencyKey: b.idempotency_key,
+    synced: true,
+    createdAt: b.created_at ?? new Date().toISOString(),
+  };
+}
+
+export const shoppingApi = {
+  /** GET /recipes/shopping-list/items/ → server items (envelope-tolerant). */
+  async listItems(): Promise<ShoppingItem[]> {
+    const res = await request<unknown>(apiRoutes.recipes.shoppingItems, { method: 'GET' });
+    // Accept { data: { items } }, { items }, or a raw array.
+    const container =
+      res && typeof res === 'object' && 'data' in res ? (res as { data: unknown }).data : res;
+    const items =
+      container && typeof container === 'object' && 'items' in container
+        ? (container as { items: ShoppingItemBackend[] }).items
+        : (container as ShoppingItemBackend[]);
+    return Array.isArray(items) ? items.map(mapShoppingItem) : [];
   },
 };
 

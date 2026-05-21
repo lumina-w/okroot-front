@@ -8,6 +8,8 @@ import {
   savePendingOp,
   updateShoppingItem,
 } from '@/lib/db';
+import { shoppingApi } from '@/lib/api';
+import { connectivityManager } from '@/lib/connectivity';
 import { currentWeekNumber, rowsToItems, visibleItems } from '@/lib/shoppingRotation';
 import type { ShoppingCsvRow, ShoppingItem } from '@/types/shopping';
 
@@ -18,14 +20,13 @@ import type { ShoppingCsvRow, ShoppingItem } from '@/types/shopping';
 const ITEMS_ENDPOINT = '/recipes/shopping-list/items/';
 
 /**
- * Backend shopping support does NOT exist yet (no model, no sync handler,
- * no endpoints — confirmed by backend). Until it ships, the list is purely
- * local (Dexie). Enqueuing `shopping` ops now would only create ops that
- * fail forever (`Unsupported operation type`) and get marked `failed`, so
- * they'd never drain even after the backend lands. Flip this to `true`
- * once `/sync/batch/` handles `type:"shopping"` with create/update/delete.
+ * Server sync for the shopping list. ON: edits enqueue `shopping` ops for
+ * /sync/batch/ and load() reconciles with GET /recipes/shopping-list/items/
+ * (populating backendId). The list stays offline-first (Dexie source of
+ * truth) — reconcile + ops are best-effort and no-op while offline or until
+ * the backend ships its `shopping` handler/endpoints.
  */
-const SHOPPING_SYNC_ENABLED: boolean = false;
+const SHOPPING_SYNC_ENABLED: boolean = true;
 
 interface ShoppingState {
   items: ShoppingItem[];
@@ -67,13 +68,40 @@ export const useShoppingStore = create<ShoppingState & ShoppingActions>((set, ge
   load: async () => {
     set({ loading: true, error: null });
     try {
-      const items = await listShoppingItems();
+      const local = await listShoppingItems();
       set({
-        items,
+        items: local,
         weekNumber: currentWeekNumber(),
         lastUpdated: new Date().toISOString(),
         loading: false,
       });
+
+      // Best-effort reconcile with the server (populates backendId). No-op
+      // while offline or until the backend ships the items endpoint.
+      if (SHOPPING_SYNC_ENABLED && connectivityManager.isOnline()) {
+        try {
+          const server = await shoppingApi.listItems();
+          if (server.length > 0) {
+            const byKey = new Map(local.map((i) => [i.idempotencyKey, i]));
+            for (const s of server) {
+              const existing = byKey.get(s.idempotencyKey);
+              if (existing?.id != null) {
+                await updateShoppingItem(existing.id, {
+                  backendId: s.backendId,
+                  bought: s.bought,
+                  quantity: s.quantity,
+                  synced: true,
+                });
+              } else {
+                await bulkAddShoppingItems([s]);
+              }
+            }
+            set({ items: await listShoppingItems(), lastUpdated: new Date().toISOString() });
+          }
+        } catch {
+          /* backend not ready / offline — keep local */
+        }
+      }
     } catch {
       set({ loading: false, error: 'No se pudo cargar la lista.' });
     }

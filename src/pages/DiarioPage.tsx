@@ -145,7 +145,7 @@ export default function DiarioPage() {
             value={selectedDate}
             max={todayIsoDate()}
             onChange={(e) => setSelectedDate(e.target.value || todayIsoDate())}
-            className="flex-1 px-3 py-2 rounded-lg border-hairline bg-white font-sans text-body-sm"
+            className="flex-1 cursor-pointer rounded-lg border-hairline bg-white px-3 py-2 font-sans text-body-sm text-deep accent-violet outline-none transition-colors duration-200 focus-visible:border-violet focus-visible:ring-2 focus-visible:ring-violet [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-70 [&::-webkit-calendar-picker-indicator]:hover:opacity-100"
             aria-label="Seleccionar fecha del diario"
           />
         </div>

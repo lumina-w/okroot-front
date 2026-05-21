@@ -13,7 +13,7 @@ export interface UserProfile {
   is_celiaca: boolean;
   is_diabetica: boolean;
   is_lactosa: boolean;
-  fit_goal: FitGoal;
+  fit_goal: string;
   weight_kg: number | null;
   height_cm: number | null;
   age: number | null;
@@ -46,6 +46,30 @@ export interface RegisterPayload {
   email: string;
   name: string;
   password: string;
+}
+
+/** Body for POST /auth/onboarding/ — backend persists + computes TDEE. */
+export interface OnboardingPayload {
+  is_celiaca: boolean;
+  is_diabetica: boolean;
+  is_lactosa: boolean;
+  fit_goal: string;
+  age: number;
+  weight_kg: number;
+  height_cm: number;
+  activity_level: string;
+}
+
+/** Body for PATCH /auth/profile/ — all fields optional (partial update). */
+export interface ProfileUpdatePayload {
+  is_celiaca?: boolean;
+  is_diabetica?: boolean;
+  is_lactosa?: boolean;
+  fit_goal?: string;
+  age?: number | null;
+  weight_kg?: number | null;
+  height_cm?: number | null;
+  activity_level?: string;
 }
 
 export interface RegisterResponse extends AuthTokens {

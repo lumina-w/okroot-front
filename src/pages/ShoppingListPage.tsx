@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronLeft, ChevronDown, Copy } from 'lucide-react';
+import { ChevronLeft, ChevronDown, Download, Plus } from 'lucide-react';
 
 import { Spinner, Button } from '@/components/ui';
+import { AddItemForm } from '@/components/shopping/AddItemForm';
 import { useRecipes } from '@/hooks/useRecipes';
 import { isApiError } from '@/lib/api';
 import { usePageTitle } from '@/lib/usePageTitle';
@@ -28,23 +29,31 @@ export default function ShoppingListPage() {
   const { shoppingList, shoppingListError, shoppingListQuery } = useRecipes();
   const [checks, setChecks] = useState<Record<string, boolean>>(loadChecks);
   const [recipesOpen, setRecipesOpen] = useState(false);
-  const [copied, setCopied] = useState(false);
+  const [downloaded, setDownloaded] = useState(false);
+  const [addOpen, setAddOpen] = useState(false);
 
   useEffect(() => saveChecks(checks), [checks]);
 
   const toggle = (ing: string) =>
     setChecks((c) => ({ ...c, [ing]: !c[ing] }));
 
-  const handleCopy = async () => {
-    if (!shoppingList) return;
-    const text = shoppingList.ingredients.join('\n');
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      /* ignore */
-    }
+  const handleDownload = () => {
+    if (!shoppingList || typeof document === 'undefined') return;
+    const csv =
+      'ingrediente\n' +
+      shoppingList.ingredients.map((i) => `"${i.replace(/"/g, '""')}"`).join('\n') +
+      '\n';
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'lista-de-compras.csv';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    setDownloaded(true);
+    setTimeout(() => setDownloaded(false), 2000);
   };
 
   const totalChecked = useMemo(
@@ -55,8 +64,8 @@ export default function ShoppingListPage() {
   const errMsg = shoppingListError && isApiError(shoppingListError) ? shoppingListError.message : null;
 
   return (
-    <div className="screen min-h-dvh bg-cream pb-10">
-      <div className="sticky top-0 z-20 bg-cream/95 px-6 py-4 flex items-center justify-between border-b-hairline">
+    <div className="screen min-h-dvh bg-cream pb-10 banner-pt">
+      <div className="sticky banner-top z-20 bg-lavender/95 px-6 py-4 flex items-center justify-between border-b-hairline">
         <Link
           to="/recetas"
           className="inline-flex items-center gap-1 font-sans text-body-sm font-medium text-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet rounded"
@@ -70,6 +79,20 @@ export default function ShoppingListPage() {
       </div>
 
       <div className="px-6 pt-5 flex flex-col gap-4">
+        {/* Add a manual item to "Mi lista" */}
+        <div className="flex flex-col gap-2">
+          <button
+            type="button"
+            onClick={() => setAddOpen((o) => !o)}
+            aria-expanded={addOpen}
+            className="inline-flex items-center justify-center gap-2 rounded-lg bg-deep px-5 py-3 font-sans text-body-sm font-semibold text-cream transition-colors duration-200 hover:bg-deep-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet"
+          >
+            <Plus size={16} strokeWidth={1.8} aria-hidden="true" />
+            Agregar item a mi lista
+          </button>
+          {addOpen && <AddItemForm onAdded={() => setAddOpen(false)} />}
+        </div>
+
         {shoppingListQuery.isLoading && (
           <div className="flex justify-center py-10"><Spinner size={32} /></div>
         )}
@@ -119,9 +142,9 @@ export default function ShoppingListPage() {
               </ul>
             )}
 
-            <Button onClick={handleCopy} aria-label="Copiar lista al portapapeles">
-              <Copy size={16} strokeWidth={1.8} aria-hidden="true" className="mr-2 inline-block" />
-              {copied ? 'Copiado ✓' : 'Copiar lista'}
+            <Button onClick={handleDownload} aria-label="Descargar lista en CSV">
+              <Download size={16} strokeWidth={1.8} aria-hidden="true" className="mr-2 inline-block" />
+              {downloaded ? 'Descargada ✓' : 'Descargar lista'}
             </Button>
 
             {shoppingList.recipesIncluded.length > 0 && (

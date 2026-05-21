@@ -7,6 +7,28 @@ import {
 
 const REQUIRED_COLUMNS = ['name', 'quantity', 'unit', 'category'] as const;
 
+/** Downloadable example showing how to fill the shopping-list CSV. */
+export const SHOPPING_CSV_TEMPLATE = `name, quantity, unit, category
+"arroz blanco", 2, kg, granos
+"huevo", 12, unidad, proteinas
+"manzana", 6, unidad, frutas
+"leche sin lactosa", 1, litro, lacteos
+`;
+
+/** Trigger a browser download of the CSV template. */
+export function downloadShoppingTemplate(): void {
+  if (typeof document === 'undefined') return;
+  const blob = new Blob([SHOPPING_CSV_TEMPLATE], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'plantilla-lista-root.csv';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
 const VALID_CATEGORIES = new Set<string>(SHOPPING_CATEGORIES);
 
 /** Lowercase + strip accents so "Proteínas" → "proteinas". */

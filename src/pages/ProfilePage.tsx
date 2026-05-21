@@ -7,9 +7,11 @@ import { useAuth } from '@/hooks/useAuth';
 import { useTriggers } from '@/hooks/useTriggers';
 import { useAuthStore } from '@/stores/auth';
 import { usePageTitle } from '@/lib/usePageTitle';
+import { authApi, isApiError } from '@/lib/api';
+import { conditionsFromUser } from '@/lib/userMapper';
+import { FIT_GOAL_MAP, ACTIVITY_LEVEL_MAP } from '@/lib/constants';
 import type { TriggerCondition } from '@/types/auth';
-import { activityToUi } from '@/lib/userMapper';
-import type { ActivityLevel, Condition, Goal } from '@/types';
+import type { Condition } from '@/types';
 
 const CONDITIONS: { id: Condition; title: string; subtitle: string; icon: React.ReactNode }[] = [
   { id: 'celiaca',   title: 'Celíaca',                  subtitle: 'Sin TACC en absolutamente todo',   icon: <Wheat   size={20} color="var(--color-violet)" strokeWidth={1.8} aria-hidden="true" /> },
@@ -17,25 +19,74 @@ const CONDITIONS: { id: Condition; title: string; subtitle: string; icon: React.
   { id: 'lactosa',   title: 'Intolerante a la lactosa',  subtitle: 'Sin leche ni derivados',           icon: <Milk    size={20} color="var(--color-violet)" strokeWidth={1.8} aria-hidden="true" /> },
 ];
 
-const GOALS: { id: Goal; title: string; subtitle: string }[] = [
-  { id: 'bajar',    title: 'Bajar grasa corporal', subtitle: 'Déficit calórico moderado' },
-  { id: 'musculo',  title: 'Ganar músculo',         subtitle: 'Superávit + alto en proteína' },
-  { id: 'mantener', title: 'Mantener peso',          subtitle: 'Macros balanceados' },
-  { id: 'mejor',    title: 'Comer mejor',            subtitle: 'Sin objetivo numérico' },
+// Backend codes (labels from constants — single source of truth).
+const FIT_GOAL_OPTIONS: { code: string; subtitle: string }[] = [
+  { code: 'reduce_fat',   subtitle: 'Déficit calórico moderado' },
+  { code: 'build_muscle', subtitle: 'Superávit + alto en proteína' },
+  { code: 'maintain',     subtitle: 'Macros balanceados' },
+  { code: 'none',         subtitle: 'Sin objetivo numérico' },
 ];
 
-const ACTIVITY_LEVELS: { id: ActivityLevel; label: string }[] = [
-  { id: 'sedentaria', label: 'Sedentaria' },
-  { id: 'leve',       label: 'Ligeramente activa' },
-  { id: 'moderada',   label: 'Moderadamente activa' },
-  { id: 'intensa',    label: 'Muy activa' },
-];
+const ACTIVITY_OPTIONS = ['sedentary', 'light', 'moderate', 'active', 'very_active'] as const;
+
+type WeightUnit = 'kg' | 'lb';
+type HeightUnit = 'cm' | 'm';
+const LB_PER_KG = 2.20462;
+const round1 = (n: number) => Math.round(n * 10) / 10;
+
+function convertWeight(v: string, from: WeightUnit, to: WeightUnit): string {
+  if (!v || from === to) return v;
+  const n = Number(v);
+  if (Number.isNaN(n)) return v;
+  const kg = from === 'lb' ? n / LB_PER_KG : n;
+  return String(round1(to === 'lb' ? kg * LB_PER_KG : kg));
+}
+
+function convertHeight(v: string, from: HeightUnit, to: HeightUnit): string {
+  if (!v || from === to) return v;
+  const n = Number(v);
+  if (Number.isNaN(n)) return v;
+  const cm = from === 'm' ? n * 100 : n;
+  return String(to === 'm' ? round1(cm / 100) : Math.round(cm));
+}
+
+function UnitToggle({
+  value,
+  options,
+  onChange,
+  label,
+}: {
+  value: string;
+  options: readonly string[];
+  onChange: (v: string) => void;
+  label: string;
+}) {
+  return (
+    <div role="group" aria-label={label} className="flex shrink-0 overflow-hidden rounded-lg border-hairline">
+      {options.map((o) => (
+        <button
+          key={o}
+          type="button"
+          aria-pressed={value === o}
+          onClick={() => onChange(o)}
+          className={[
+            'px-3 py-2 font-sans text-caption font-semibold transition-colors duration-150',
+            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-violet',
+            value === o ? 'bg-violet text-white' : 'bg-white text-muted',
+          ].join(' ')}
+        >
+          {o}
+        </button>
+      ))}
+    </div>
+  );
+}
 
 export default function ProfilePage() {
   usePageTitle('Mi perfil');
-  const navigate   = useNavigate();
-  const user       = useAuthStore((s) => s.user);
-  const updateUser = useAuthStore((s) => s.updateUser);
+  const navigate = useNavigate();
+  const user     = useAuthStore((s) => s.user);
+  const setUser  = useAuthStore((s) => s.setUser);
   const { logout } = useAuth();
   const {
     triggers,
@@ -68,36 +119,61 @@ export default function ProfilePage() {
     return 'Personalizado';
   };
 
-  const initialConditions: Condition[] = (user?.dietary_restrictions ?? [])
-    .filter((c): c is Condition => c === 'celiaca' || c === 'diabetica' || c === 'lactosa');
-
-  const [conditions, setConditions] = useState<Condition[]>(initialConditions);
-  const [goal, setGoal]             = useState<Goal>(user?.goal ?? 'mejor');
+  // Read the canonical (camelCase) profile that /auth/me/ populates.
+  const [conditions, setConditions] = useState<Condition[]>(user ? conditionsFromUser(user) : []);
+  const [fitGoal, setFitGoal]       = useState<string>(user?.fitGoal ?? 'none');
   const [age, setAge]               = useState(String(user?.age ?? ''));
-  const [weight, setWeight]         = useState(String(user?.weight ?? ''));
-  const [height, setHeight]         = useState(String(user?.height ?? ''));
-  const [activity, setActivity]     = useState<ActivityLevel>(
-    activityToUi(user?.activityLevel as string | null),
-  );
-  const [saved, setSaved] = useState(false);
+  const [weightUnit, setWeightUnitState] = useState<WeightUnit>('kg');
+  const [heightUnit, setHeightUnitState] = useState<HeightUnit>('cm');
+  const [weight, setWeight]         = useState(String(user?.weightKg ?? ''));
+  const [height, setHeight]         = useState(String(user?.heightCm ?? ''));
+  const [activity, setActivity]     = useState<string>(user?.activityLevel ?? 'sedentary');
+  const [saved, setSaved]           = useState(false);
+  const [saving, setSaving]         = useState(false);
+  const [saveError, setSaveError]   = useState<string | null>(null);
+
+  const setWeightUnit = (u: string) => {
+    if (u === weightUnit) return;
+    setWeight((w) => convertWeight(w, weightUnit, u as WeightUnit));
+    setWeightUnitState(u as WeightUnit);
+    setSaved(false);
+  };
+  const setHeightUnit = (u: string) => {
+    if (u === heightUnit) return;
+    setHeight((h) => convertHeight(h, heightUnit, u as HeightUnit));
+    setHeightUnitState(u as HeightUnit);
+    setSaved(false);
+  };
 
   const toggleCondition = (id: Condition) => {
     setConditions((c) => (c.includes(id) ? c.filter((x) => x !== id) : [...c, id]));
     setSaved(false);
   };
 
-  const handleSave = () => {
-    updateUser({
-      dietary_restrictions: conditions,
-      conditions:           conditions.map((c) => CONDITIONS.find((cond) => cond.id === c)?.title ?? c),
-      goal,
-      age:          Number(age)    || undefined,
-      weight:       Number(weight) || undefined,
-      height:       Number(height) || undefined,
-      activityLevel: activity,
-    });
-    setSaved(true);
-    setTimeout(() => setSaved(false), 2500);
+  const handleSave = async () => {
+    setSaving(true);
+    setSaveError(null);
+    const w = Number(weight);
+    const h = Number(height);
+    try {
+      const updated = await authApi.updateProfile({
+        is_celiaca:     conditions.includes('celiaca'),
+        is_diabetica:   conditions.includes('diabetica'),
+        is_lactosa:     conditions.includes('lactosa'),
+        fit_goal:       fitGoal,
+        age:            Number(age) || null,
+        weight_kg:      weight ? round1(weightUnit === 'lb' ? w / LB_PER_KG : w) : null,
+        height_cm:      height ? Math.round(heightUnit === 'm' ? h * 100 : h) : null,
+        activity_level: activity,
+      });
+      setUser(updated);
+      setSaved(true);
+      setTimeout(() => setSaved(false), 2500);
+    } catch (err) {
+      setSaveError(isApiError(err) ? err.message : 'No se pudieron guardar los cambios.');
+    } finally {
+      setSaving(false);
+    }
   };
 
   const handleSignOut = async () => {
@@ -108,8 +184,8 @@ export default function ProfilePage() {
   const avatarInitial = (user?.name ?? 'A').slice(0, 1).toUpperCase();
 
   return (
-    <div className="screen min-h-dvh bg-cream pb-32">
-      <div className="sticky top-0 z-20 bg-cream/95 px-6 py-4 flex items-center justify-between border-b-hairline">
+    <div className="screen min-h-dvh bg-cream pb-10 banner-pt">
+      <div className="sticky banner-top z-20 bg-lavender/95 px-6 py-4 flex items-center justify-between border-b-hairline">
         <BackButton label="Volver" />
         <h1 className="font-display font-semibold text-display-sm text-deep m-0">Mi perfil</h1>
         <div className="w-[60px]" aria-hidden="true" />
@@ -153,12 +229,12 @@ export default function ProfilePage() {
             Objetivo
           </h2>
           <div role="radiogroup" aria-label="Objetivo nutricional" className="flex flex-col gap-[10px]">
-            {GOALS.map(({ id, title, subtitle }) => (
+            {FIT_GOAL_OPTIONS.map(({ code, subtitle }) => (
               <SelectableCard
-                key={id}
-                selected={goal === id}
-                onClick={() => { setGoal(id); setSaved(false); }}
-                title={title}
+                key={code}
+                selected={fitGoal === code}
+                onClick={() => { setFitGoal(code); setSaved(false); }}
+                title={FIT_GOAL_MAP[code] ?? code}
                 subtitle={subtitle}
                 role="radio"
               />
@@ -261,55 +337,67 @@ export default function ProfilePage() {
             Datos físicos
           </h2>
           <div className="flex flex-col gap-3">
-            <div className="grid grid-cols-2 gap-[10px]">
-              <Input
-                label="Edad"
-                type="number"
-                inputMode="numeric"
-                min={10}
-                max={120}
-                value={age}
-                onChange={(e) => { setAge(e.target.value); setSaved(false); }}
-                suffix="años"
-                placeholder="28"
-              />
-              <Input
-                label="Peso"
-                type="number"
-                inputMode="decimal"
-                min={30}
-                max={300}
-                value={weight}
-                onChange={(e) => { setWeight(e.target.value); setSaved(false); }}
-                suffix="kg"
-                placeholder="62"
-              />
-            </div>
             <Input
-              label="Altura"
+              label="Edad"
               type="number"
               inputMode="numeric"
-              min={100}
-              max={250}
-              value={height}
-              onChange={(e) => { setHeight(e.target.value); setSaved(false); }}
-              suffix="cm"
-              placeholder="165"
+              min={10}
+              max={120}
+              value={age}
+              onChange={(e) => { setAge(e.target.value); setSaved(false); }}
+              suffix="años"
+              placeholder="28"
             />
+
+            <div>
+              <label className="t-micro mb-1.5 block" htmlFor="profile-weight">Peso</label>
+              <div className="flex items-end gap-2">
+                <div className="flex-1">
+                  <Input
+                    id="profile-weight"
+                    type="number"
+                    inputMode="decimal"
+                    min={0}
+                    value={weight}
+                    onChange={(e) => { setWeight(e.target.value); setSaved(false); }}
+                    placeholder={weightUnit === 'kg' ? '62' : '137'}
+                  />
+                </div>
+                <UnitToggle value={weightUnit} options={['kg', 'lb']} onChange={setWeightUnit} label="Unidad de peso" />
+              </div>
+            </div>
+
+            <div>
+              <label className="t-micro mb-1.5 block" htmlFor="profile-height">Altura</label>
+              <div className="flex items-end gap-2">
+                <div className="flex-1">
+                  <Input
+                    id="profile-height"
+                    type="number"
+                    inputMode="decimal"
+                    min={0}
+                    value={height}
+                    onChange={(e) => { setHeight(e.target.value); setSaved(false); }}
+                    placeholder={heightUnit === 'cm' ? '165' : '1.65'}
+                  />
+                </div>
+                <UnitToggle value={heightUnit} options={['cm', 'm']} onChange={setHeightUnit} label="Unidad de altura" />
+              </div>
+            </div>
           </div>
 
           <fieldset className="border-none p-0 m-0 mt-3">
             <legend className="t-micro mb-1.5">Nivel de actividad</legend>
             <div role="radiogroup" aria-label="Nivel de actividad física" className="flex flex-wrap gap-1.5">
-              {ACTIVITY_LEVELS.map(({ id, label }) => {
-                const active = activity === id;
+              {ACTIVITY_OPTIONS.map((code) => {
+                const active = activity === code;
                 return (
                   <button
-                    key={id}
+                    key={code}
                     type="button"
                     role="radio"
                     aria-checked={active}
-                    onClick={() => { setActivity(id); setSaved(false); }}
+                    onClick={() => { setActivity(code); setSaved(false); }}
                     className={[
                       'flex-1 basis-[calc(50%-3px)] py-[10px] px-2 rounded-full',
                       'font-sans text-body-sm font-medium cursor-pointer',
@@ -320,7 +408,7 @@ export default function ProfilePage() {
                         : 'bg-white text-text border-hairline',
                     ].join(' ')}
                   >
-                    {label}
+                    {ACTIVITY_LEVEL_MAP[code] ?? code}
                   </button>
                 );
               })}
@@ -329,16 +417,11 @@ export default function ProfilePage() {
         </section>
       </div>
 
-      <div
-        className="fixed bottom-0 inset-x-0 z-20 max-w-md mx-auto px-6 pt-4 bg-cream border-t-hairline flex flex-col gap-2"
-        style={{ paddingBottom: 'max(16px, env(safe-area-inset-bottom, 16px))' }}
-      >
+      <div className="mt-6 px-6 pt-6 pb-2 border-t-hairline flex flex-col gap-2">
         {saved && <Alert variant="success">Cambios guardados</Alert>}
-        <Button
-          onClick={handleSave}
-          aria-label="Guardar cambios del perfil"
-        >
-          Guardar cambios
+        {saveError && <Alert variant="destructive">{saveError}</Alert>}
+        <Button onClick={handleSave} disabled={saving} aria-busy={saving} aria-label="Guardar cambios del perfil">
+          {saving ? 'Guardando…' : 'Guardar cambios'}
         </Button>
         <button
           type="button"

@@ -6,6 +6,7 @@ import { Alert, Button, Input, Progress, SelectableCard } from '@/components/ui'
 import { useAuthStore } from '@/stores/auth';
 import { useTriggers } from '@/hooks/useTriggers';
 import { usePageTitle } from '@/lib/usePageTitle';
+import { authApi, isApiError } from '@/lib/api';
 import { FIT_GOAL_MAP, ACTIVITY_LEVEL_MAP } from '@/lib/constants';
 import type { Condition } from '@/types';
 
@@ -26,22 +27,16 @@ const FIT_GOAL_OPTIONS: { code: string; subtitle: string }[] = [
 
 const ACTIVITY_LEVEL_OPTIONS: string[] = [
   'sedentary',
-  'lightly_active',
-  'moderately_active',
+  'light',
+  'moderate',
+  'active',
   'very_active',
-  'extra_active',
 ];
-
-const CONDITION_LABELS: Record<Condition, string> = {
-  celiaca:   'Celíaca',
-  diabetica: 'Diabética T2',
-  lactosa:   'Sin lactosa',
-};
 
 export default function OnboardingPage() {
   usePageTitle('Configuración inicial');
   const navigate = useNavigate();
-  const updateUser = useAuthStore((s) => s.updateUser);
+  const setUser = useAuthStore((s) => s.setUser);
 
   const [step, setStep]                 = useState(0);
   const [conditions, setConditions]     = useState<Condition[]>(['celiaca']);
@@ -68,22 +63,26 @@ export default function OnboardingPage() {
     return true;
   };
 
-  const handleNext = () => {
+  const handleNext = async () => {
     if (step === 2) {
       setSubmitting(true);
       setSubmitError(null);
       try {
-        updateUser({
-          conditions:           conditions.map((c) => CONDITION_LABELS[c]),
-          dietary_restrictions: conditions,
-          age:                  Number(age),
-          weight:               Number(weight),
-          height:               Number(height),
-          activityLevel,
-          fitGoal,
+        const updated = await authApi.onboarding({
+          is_celiaca:     conditions.includes('celiaca'),
+          is_diabetica:   conditions.includes('diabetica'),
+          is_lactosa:     conditions.includes('lactosa'),
+          fit_goal:       fitGoal,
+          age:            Number(age),
+          weight_kg:      Number(weight),
+          height_cm:      Number(height),
+          activity_level: activityLevel,
         });
-      } catch {
-        setSubmitError('No se pudo guardar tu configuración. Intentá de nuevo.');
+        setUser(updated);
+      } catch (err) {
+        setSubmitError(
+          isApiError(err) ? err.message : 'No se pudo guardar tu configuración. Intentá de nuevo.',
+        );
         setSubmitting(false);
         return;
       }

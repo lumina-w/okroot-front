@@ -26,6 +26,11 @@ vi.mock('@/lib/db', () => ({
   savePendingOp: vi.fn(async () => 1),
 }));
 
+// Force offline so load() skips the server reconcile (pure local Dexie).
+vi.mock('@/lib/connectivity', () => ({
+  connectivityManager: { isOnline: () => false },
+}));
+
 import { useShoppingStore } from './shoppingStore';
 import * as db from '@/lib/db';
 import type { ShoppingCsvRow } from '@/types/shopping';
@@ -40,11 +45,7 @@ beforeEach(() => {
 });
 
 describe('shoppingStore (offline-first)', () => {
-  // NOTE: backend shopping sync doesn't exist yet, so SHOPPING_SYNC_ENABLED
-  // is false → no pending ops are enqueued (purely local Dexie). When the
-  // backend ships, flip the flag and update these to assert savePendingOp.
-
-  it('importRows writes items to Dexie (local-only, no sync ops yet)', async () => {
+  it('importRows writes to Dexie and enqueues one create op per item', async () => {
     const rows: ShoppingCsvRow[] = [
       { name: 'pollo', quantity: 1, unit: 'kg', category: 'proteinas' },
       { name: 'huevo', quantity: 12, unit: 'unidad', category: 'proteinas' },
@@ -53,20 +54,26 @@ describe('shoppingStore (offline-first)', () => {
 
     expect(n).toBe(2);
     expect(useShoppingStore.getState().items).toHaveLength(2);
-    expect(savePendingOp).not.toHaveBeenCalled();
+    expect(savePendingOp).toHaveBeenCalledTimes(2);
+    expect(savePendingOp.mock.calls[0][0]).toMatchObject({
+      type: 'shopping',
+      payload: { op: 'create' },
+    });
   });
 
-  it('toggleBought updates Dexie + store', async () => {
+  it('toggleBought updates Dexie + store and enqueues an update op', async () => {
     await useShoppingStore.getState().importRows([
       { name: 'arroz', quantity: 1, unit: 'kg', category: 'granos' },
     ]);
+    savePendingOp.mockClear();
 
     const id = useShoppingStore.getState().items[0].id as number;
     await useShoppingStore.getState().toggleBought(id);
 
     expect(useShoppingStore.getState().items[0].bought).toBe(true);
     expect(db.updateShoppingItem).toHaveBeenCalledWith(id, { bought: true });
-    expect(savePendingOp).not.toHaveBeenCalled();
+    expect(savePendingOp).toHaveBeenCalledTimes(1);
+    expect(savePendingOp.mock.calls[0][0].payload).toMatchObject({ op: 'update', bought: true });
   });
 
   it('updateQuantity ignores non-positive values', async () => {
@@ -78,17 +85,18 @@ describe('shoppingStore (offline-first)', () => {
     expect(useShoppingStore.getState().items[0].quantity).toBe(1);
   });
 
-  it('removeItem deletes from Dexie + store', async () => {
+  it('removeItem deletes from Dexie + store and enqueues a delete op', async () => {
     await useShoppingStore.getState().importRows([
       { name: 'arroz', quantity: 1, unit: 'kg', category: 'granos' },
     ]);
+    savePendingOp.mockClear();
 
     const id = useShoppingStore.getState().items[0].id as number;
     await useShoppingStore.getState().removeItem(id);
 
     expect(useShoppingStore.getState().items).toHaveLength(0);
     expect(db.deleteShoppingItem).toHaveBeenCalledWith(id);
-    expect(savePendingOp).not.toHaveBeenCalled();
+    expect(savePendingOp.mock.calls[0][0].payload).toMatchObject({ op: 'delete' });
   });
 
   it('load hydrates items from Dexie', async () => {
