@@ -342,14 +342,6 @@ export async function request<T>(path: string, opts: RequestOptions = {}): Promi
 
 /* ── Auth API ─────────────────────────────────────────────────── */
 
-/** Unwrap the backend's `{ data, message }` envelope (raw value if absent). */
-function unwrapData<T>(res: unknown): T {
-  if (res && typeof res === 'object' && 'data' in res) {
-    return (res as { data: T }).data;
-  }
-  return res as T;
-}
-
 interface AuthEnvelope {
   access: string;
   refresh: string;
