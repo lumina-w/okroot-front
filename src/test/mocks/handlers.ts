@@ -412,4 +412,34 @@ export const handlers = [
       percentage: 50,
     }),
   ),
+
+  /* ── Payments / subscription ──────────────────────────────── */
+
+  http.get(`${API_BASE_URL}/users/subscription/`, () =>
+    HttpResponse.json({ plan: 'free', status: 'none', current_period_end: null }),
+  ),
+
+  http.get(`${API_BASE_URL}/payments/plans/`, () =>
+    HttpResponse.json({
+      plans: [
+        { id: 'free', name: 'Free', price_amount: 0, price_currency: 'USD', interval: null, features: [] },
+        {
+          id: 'pro',
+          name: 'Pro',
+          price_amount: 4.99,
+          price_currency: 'USD',
+          interval: 'month',
+          features: ['Escaneos ilimitados'],
+        },
+      ],
+    }),
+  ),
+
+  http.post(`${API_BASE_URL}/payments/checkout/mercadopago/`, () =>
+    HttpResponse.json({ checkout_url: 'https://mp.example/checkout/abc' }),
+  ),
+
+  http.post(`${API_BASE_URL}/payments/checkout/stripe/`, () =>
+    HttpResponse.json({ checkout_url: 'https://stripe.example/cs_test_123' }),
+  ),
 ];

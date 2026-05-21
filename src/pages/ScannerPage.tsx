@@ -3,8 +3,10 @@ import { Camera, ImagePlus, CheckCircle, AlertTriangle, XCircle, HelpCircle } fr
 
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Header, Pill, Spinner, Button } from '@/components/ui';
+import { UpgradePrompt } from '@/components/UpgradePrompt';
 import { useAuthStore } from '@/stores/auth';
 import { useScanner } from '@/hooks/useScanner';
+import { useSubscription } from '@/hooks/useSubscription';
 import { isApiError } from '@/lib/api';
 import { usePageTitle } from '@/lib/usePageTitle';
 import type { ScanRiskLevel, ScanVerdict } from '@/types/scanner';
@@ -68,17 +70,26 @@ export default function ScannerPage() {
   usePageTitle('Escáner');
   const user = useAuthStore((s) => s.user);
   const { analyze, result, isPending, error, scansRemaining, reset } = useScanner();
+  const { isPro } = useSubscription();
 
   const cameraRef = useRef<HTMLInputElement>(null);
   const uploadRef = useRef<HTMLInputElement>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [clientError, setClientError] = useState<string | null>(null);
+  const [showUpgrade, setShowUpgrade] = useState(false);
 
   useEffect(() => {
     return () => {
       if (previewUrl) URL.revokeObjectURL(previewUrl);
     };
   }, [previewUrl]);
+
+  // Free plan hit the daily cap → nudge to Pro.
+  useEffect(() => {
+    if (!isPro && isApiError(error) && error.status === 429) setShowUpgrade(true);
+  }, [error, isPro]);
+
+  const atFreeLimit = !isPro && scansRemaining === 0;
 
   const openCamera = () => {
     setClientError(null);
@@ -129,9 +140,9 @@ export default function ScannerPage() {
           className="flex justify-between items-center bg-white rounded-xl border-hairline px-4 py-2"
           aria-label="Escaneos restantes hoy"
         >
-          <span className="t-micro">Plan gratuito</span>
+          <span className="t-micro">{isPro ? 'Plan Pro' : 'Plan gratuito'}</span>
           <span className="font-display font-semibold text-body-sm text-deep">
-            {scansUsed}/10 escaneos usados hoy
+            {isPro ? 'Escaneos ilimitados' : `${scansUsed}/10 escaneos usados hoy`}
           </span>
         </div>
 
@@ -172,7 +183,7 @@ export default function ScannerPage() {
               <Button
                 variant="primary"
                 onClick={openCamera}
-                disabled={scansRemaining === 0}
+                disabled={atFreeLimit}
                 icon={<Camera size={18} strokeWidth={1.8} aria-hidden="true" />}
               >
                 Tomar foto
@@ -180,11 +191,16 @@ export default function ScannerPage() {
               <Button
                 variant="ghost"
                 onClick={openUpload}
-                disabled={scansRemaining === 0}
+                disabled={atFreeLimit}
                 icon={<ImagePlus size={18} strokeWidth={1.8} aria-hidden="true" />}
               >
                 Subir imagen
               </Button>
+              {atFreeLimit && (
+                <Button variant="accent" onClick={() => setShowUpgrade(true)}>
+                  Mejorar a Pro para escaneos ilimitados
+                </Button>
+              )}
             </div>
           </div>
         )}
@@ -282,6 +298,8 @@ export default function ScannerPage() {
           </article>
         )}
       </div>
+
+      <UpgradePrompt open={showUpgrade} onClose={() => setShowUpgrade(false)} />
     </MainLayout>
   );
 }
