@@ -15,6 +15,8 @@ const DiarioPage        = lazy(() => import('./pages/DiarioPage'));
 const RecetasPage       = lazy(() => import('./pages/RecetasPage'));
 const RecetaDetailPage  = lazy(() => import('./pages/RecetaDetailPage'));
 const ShoppingListPage  = lazy(() => import('./pages/ShoppingListPage'));
+const ShoppingList      = lazy(() => import('./pages/ShoppingList'));
+const ShoppingListUpload = lazy(() => import('./pages/ShoppingListUpload'));
 const InsightsPage      = lazy(() => import('./pages/InsightsPage'));
 const ProfilePage       = lazy(() => import('./pages/ProfilePage'));
 const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage'));
@@ -102,6 +104,24 @@ export default function App() {
             element={
               <ProtectedRoute>
                 <RecetaDetailPage />
+              </ProtectedRoute>
+            }
+          />
+
+          {/* Shopping list — CSV upload + weekly rotation (offline-first) */}
+          <Route
+            path="/lista"
+            element={
+              <ProtectedRoute>
+                <ShoppingList />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/lista/subir"
+            element={
+              <ProtectedRoute>
+                <ShoppingListUpload />
               </ProtectedRoute>
             }
           />

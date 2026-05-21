@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Search, Heart, ShoppingCart, Info, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Search, Heart, ShoppingCart, ListChecks, Info, ChevronLeft, ChevronRight } from 'lucide-react';
 
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Header, Pill, Skeleton } from '@/components/ui';
@@ -273,13 +273,22 @@ export default function RecetasPage() {
           </div>
         )}
 
-        <Link
-          to="/recetas/shopping-list"
-          className="inline-flex items-center gap-2 self-start px-3 py-2 rounded-md bg-violet text-white font-sans font-semibold text-body-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet"
-        >
-          <ShoppingCart size={14} strokeWidth={1.8} aria-hidden="true" />
-          Lista de compras
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Link
+            to="/recetas/shopping-list"
+            className="inline-flex items-center gap-2 px-3 py-2 rounded-md bg-violet text-white font-sans font-semibold text-body-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet"
+          >
+            <ShoppingCart size={14} strokeWidth={1.8} aria-hidden="true" />
+            Lista de compras
+          </Link>
+          <Link
+            to="/lista"
+            className="inline-flex items-center gap-2 px-3 py-2 rounded-md bg-white border-hairline text-deep font-sans font-semibold text-body-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet"
+          >
+            <ListChecks size={14} strokeWidth={1.8} aria-hidden="true" />
+            Mi lista (CSV)
+          </Link>
+        </div>
       </div>
 
       <p className="font-sans text-caption text-muted px-6 py-[10px] m-0" aria-live="polite">

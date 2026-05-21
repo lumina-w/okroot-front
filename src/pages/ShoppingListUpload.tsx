@@ -1,0 +1,67 @@
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+
+import { BackButton, Toast, type ToastMessage } from '@/components/ui';
+import { UploadForm } from '@/components/shopping/UploadForm';
+import { useShoppingStore } from '@/stores/shoppingStore';
+import { connectivityManager } from '@/lib/connectivity';
+import { usePageTitle } from '@/lib/usePageTitle';
+import type { ShoppingCsvRow } from '@/types/shopping';
+
+export default function ShoppingListUpload() {
+  usePageTitle('Subir lista');
+  const navigate = useNavigate();
+  const importRows = useShoppingStore((s) => s.importRows);
+  const [submitting, setSubmitting] = useState(false);
+  const [toast, setToast] = useState<ToastMessage | null>(null);
+
+  const handleSubmit = async (rows: ShoppingCsvRow[]) => {
+    if (rows.length === 0) return;
+    setSubmitting(true);
+    try {
+      const n = await importRows(rows);
+      const offline = !connectivityManager.isOnline();
+      setToast({
+        message: offline
+          ? `${n} items guardados. Se subirán al reconectar.`
+          : `${n} items agregados a la lista.`,
+        variant: 'success',
+      });
+      setTimeout(() => navigate('/lista', { replace: true }), 900);
+    } catch {
+      setToast({ message: 'No se pudieron agregar los items. Probá de nuevo.', variant: 'error' });
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <div className="screen min-h-dvh bg-cream pb-10">
+      <div className="sticky top-0 z-20 flex items-center justify-between border-b-hairline bg-cream/95 px-6 py-4">
+        <BackButton label="Volver" />
+        <h1 className="m-0 font-display text-display-sm font-semibold text-deep">Subir lista</h1>
+        <div className="w-[60px]" aria-hidden="true" />
+      </div>
+
+      <div className="flex flex-col gap-5 px-6 pt-6">
+        <p className="m-0 font-sans text-body-md text-muted">
+          Subí un CSV con tus items. Validamos formato, cantidades y categorías antes de agregarlos.
+        </p>
+
+        <UploadForm onSubmit={handleSubmit} submitting={submitting} />
+
+        <div className="rounded-xl border-hairline bg-white px-4 py-3">
+          <p className="m-0 mb-1 t-micro">Formato de ejemplo</p>
+          <pre className="m-0 overflow-x-auto font-mono text-caption text-muted">
+{`name, quantity, unit, category
+"arroz blanco", 2, kg, granos
+"huevo", 12, unidad, proteinas`}
+          </pre>
+        </div>
+      </div>
+
+      {toast && (
+        <Toast {...toast} onDismiss={() => setToast(null)} />
+      )}
+    </div>
+  );
+}
