@@ -6,6 +6,7 @@ import { ProtectedRoute } from '@/components/ProtectedRoute';
 import { PhoneFrame } from '@/components/layout/PhoneFrame';
 import { syncService } from '@/lib/sync';
 import { useSyncReconciliation } from '@/hooks/useSyncReconciliation';
+import { useSubscription } from '@/hooks/useSubscription';
 
 const LandingPage       = lazy(() => import('./pages/LandingPage'));
 const LoginPage         = lazy(() => import('./pages/LoginPage'));
@@ -20,7 +21,9 @@ const ShoppingList      = lazy(() => import('./pages/ShoppingList'));
 const ShoppingListUpload = lazy(() => import('./pages/ShoppingListUpload'));
 const InsightsPage      = lazy(() => import('./pages/InsightsPage'));
 const ProfilePage       = lazy(() => import('./pages/ProfilePage'));
-const ProPage           = lazy(() => import('./pages/ProPage'));
+const Upgrade           = lazy(() => import('./pages/Upgrade'));
+const PaymentSuccess    = lazy(() => import('./pages/PaymentSuccess'));
+const PaymentError      = lazy(() => import('./pages/PaymentError'));
 const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage'));
 const TermsPage         = lazy(() => import('./pages/TermsPage'));
 const PrivacyPage       = lazy(() => import('./pages/PrivacyPage'));
@@ -39,6 +42,7 @@ function FullPageSpinner() {
 
 export default function App() {
   useSyncReconciliation();
+  useSubscription(); // initial GET /users/subscription/ on app mount
 
   useEffect(() => {
     syncService.start();
@@ -145,14 +149,33 @@ export default function App() {
               </ProtectedRoute>
             }
           />
+          {/* Payments / subscription */}
           <Route
-            path="/pro"
+            path="/upgrade"
             element={
               <ProtectedRoute>
-                <ProPage />
+                <Upgrade />
               </ProtectedRoute>
             }
           />
+          <Route
+            path="/payments/success"
+            element={
+              <ProtectedRoute>
+                <PaymentSuccess />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/payments/error"
+            element={
+              <ProtectedRoute>
+                <PaymentError />
+              </ProtectedRoute>
+            }
+          />
+          {/* Back-compat: old /pro route now points at the upgrade flow */}
+          <Route path="/pro" element={<Navigate to="/upgrade" replace />} />
 
           {/* Fallback */}
           <Route path="*" element={<Navigate to="/login" replace />} />

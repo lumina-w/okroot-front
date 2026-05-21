@@ -11,6 +11,7 @@ import { clearUserData } from '@/lib/db';
 import { useTokenRefresh } from '@/hooks/useTokenRefresh';
 import { useAuthStore } from '@/stores/auth';
 import { syncStatusActions } from '@/stores/sync';
+import { subscriptionActions } from '@/stores/subscription';
 import type {
   ApiError,
   AuthResponse,
@@ -106,7 +107,9 @@ export function useAuth(): UseAuthResult {
       clearAuth();
       void clearUserData().catch(() => {});
       syncStatusActions.reset();
+      subscriptionActions.reset();
       queryClient.removeQueries({ queryKey: ME_QUERY_KEY });
+      queryClient.removeQueries({ queryKey: ['subscription'] });
     },
   });
 

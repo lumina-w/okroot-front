@@ -10,7 +10,7 @@ const BASE_TABS = [
   { to: '/insights', label: 'Insights', Icon: BarChart3 },
 ] as const;
 
-const PRO_TAB = { to: '/pro', label: 'Pro', Icon: Crown } as const;
+const PRO_TAB = { to: '/upgrade', label: 'Pro', Icon: Crown } as const;
 
 export function BottomNav() {
   const isPro = useAuthStore((s) => s.user?.isPro ?? false);

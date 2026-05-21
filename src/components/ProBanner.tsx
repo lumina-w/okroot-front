@@ -24,7 +24,8 @@ export function ProBanner() {
   const { pathname } = useLocation();
   const [dismissed, setDismissed] = useState(readDismissed);
 
-  const visible = Boolean(user) && !isPro && !dismissed && pathname !== '/pro';
+  const onUpgradeFlow = pathname === '/upgrade' || pathname.startsWith('/payments');
+  const visible = Boolean(user) && !isPro && !dismissed && !onUpgradeFlow;
 
   useEffect(() => {
     const root = document.documentElement;
@@ -47,11 +48,11 @@ export function ProBanner() {
 
   return (
     <div className="fixed inset-x-0 top-[57px] z-[40] mx-auto flex h-10 max-w-md items-center gap-2 bg-deep px-5">
-      <Link to="/pro" className="flex-1 truncate font-sans text-caption text-cream">
-        Pasate a <span className="font-semibold">Root Pro</span> · $19.900 COP/mes
+      <Link to="/upgrade" className="flex-1 truncate font-sans text-caption text-cream">
+        Pasate a <span className="font-semibold">Root Pro</span> · escaneos ilimitados
       </Link>
       <Link
-        to="/pro"
+        to="/upgrade"
         className="rounded-md px-2 py-0.5 font-sans text-caption font-semibold text-honey focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey"
       >
         Ver
