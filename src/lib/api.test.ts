@@ -110,6 +110,45 @@ describe('api fetch wrapper', () => {
     expect(res.user.email).toBe('ana@test.com');
   });
 
+  it('login maps the snake_case profile envelope to a camelCase user', async () => {
+    const res = await authApi.login({ email: 'ana@test.com', password: 'good-pass' });
+    // These would be `undefined` if the raw envelope were returned unmapped.
+    expect(res.user.onboardingComplete).toBe(true);
+    expect(res.user.isCeliaca).toBe(false);
+    expect(res.user.isDiabetica).toBe(false);
+  });
+
+  it('onboarding posts the payload then returns the canonical /me profile', async () => {
+    let posted: unknown = null;
+    server.use(
+      http.post(`${API_BASE_URL}/auth/onboarding/`, async ({ request: req }) => {
+        posted = await req.json();
+        return HttpResponse.json({ data: { ok: true } });
+      }),
+    );
+    configureApiAuth({
+      getAccessToken: () => 'TOK',
+      refreshAccessToken: async () => null,
+      onUnauthorized: () => {},
+    });
+
+    const user = await authApi.onboarding({
+      is_celiaca: true,
+      is_diabetica: false,
+      is_lactosa: false,
+      fit_goal: 'reduce_fat',
+      age: 30,
+      weight_kg: 60,
+      height_cm: 165,
+      activity_level: 'sedentary',
+    });
+
+    expect(posted).toMatchObject({ is_celiaca: true, fit_goal: 'reduce_fat' });
+    // Mapped result comes from the follow-up GET /auth/me/.
+    expect(user.email).toBe('ana@test.com');
+    expect(user.onboardingComplete).toBe(true);
+  });
+
   it('retries once after 401 when refresh provides a new access token', async () => {
     let attempt = 0;
     server.use(

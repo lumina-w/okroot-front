@@ -1,12 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-  activityFromUi,
-  activityToUi,
   conditionLabels,
   conditionsFromUser,
-  fitGoalFromUi,
-  fitGoalToUi,
   mapUserProfileToUser,
 } from './userMapper';
 import type { UserProfile } from '@/types/auth';
@@ -73,38 +69,6 @@ describe('mapUserProfileToUser', () => {
   it('handles bad date string', () => {
     const u = mapUserProfileToUser({ ...sample, date_joined: 'not-a-date' });
     expect(u.dateJoined.getTime()).toBe(0);
-  });
-});
-
-describe('fit goal mappers', () => {
-  it('UI ↔ backend roundtrip', () => {
-    expect(fitGoalFromUi('bajar')).toBe('lose');
-    expect(fitGoalFromUi('musculo')).toBe('gain');
-    expect(fitGoalFromUi('mantener')).toBe('maintain');
-    expect(fitGoalFromUi('mejor')).toBe('none');
-    expect(fitGoalToUi('lose')).toBe('bajar');
-    expect(fitGoalToUi('gain')).toBe('musculo');
-    expect(fitGoalToUi('maintain')).toBe('mantener');
-    expect(fitGoalToUi('none')).toBe('mejor');
-  });
-});
-
-describe('activity mappers', () => {
-  it('UI → backend', () => {
-    expect(activityFromUi('sedentaria')).toBe('sedentary');
-    expect(activityFromUi('leve')).toBe('light');
-    expect(activityFromUi('moderada')).toBe('moderate');
-    expect(activityFromUi('intensa')).toBe('intense');
-  });
-
-  it('backend → UI', () => {
-    expect(activityToUi('sedentary')).toBe('sedentaria');
-    expect(activityToUi('light')).toBe('leve');
-    expect(activityToUi('moderate')).toBe('moderada');
-    expect(activityToUi('intense')).toBe('intensa');
-    expect(activityToUi(null)).toBe('leve');
-    expect(activityToUi(undefined)).toBe('leve');
-    expect(activityToUi('weird')).toBe('leve');
   });
 });
 

@@ -18,12 +18,16 @@ type FormData = z.infer<typeof schema>;
 export default function LoginPage() {
   usePageTitle('Iniciar sesión');
   const navigate = useNavigate();
-  const { login, loginMutation, isLogged } = useAuth();
+  const { login, loginMutation, isLogged, user } = useAuth();
   const { isPending, error } = loginMutation;
 
+  // Incomplete onboarding → finish it first; otherwise into the app.
+  const destFor = (onboardingComplete?: boolean) =>
+    onboardingComplete === false ? '/onboarding' : '/scanner';
+
   useEffect(() => {
-    if (isLogged) navigate('/scanner', { replace: true });
-  }, [isLogged, navigate]);
+    if (isLogged) navigate(destFor(user?.onboardingComplete), { replace: true });
+  }, [isLogged, user, navigate]);
 
   const {
     register,
@@ -34,8 +38,8 @@ export default function LoginPage() {
 
   const onSubmit = async (values: FormData) => {
     try {
-      await login(values);
-      navigate('/scanner', { replace: true });
+      const res = await login(values);
+      navigate(destFor(res.user.onboardingComplete), { replace: true });
     } catch (err) {
       if (isApiError(err) && err.fields) {
         for (const [field, msgs] of Object.entries(err.fields)) {

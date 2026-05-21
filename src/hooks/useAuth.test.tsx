@@ -192,4 +192,34 @@ describe('useAuth', () => {
     });
     expect(result.current.user?.email).toBe('new@test.com');
   });
+
+  it('register → logout → login restores the backend profile (mapped)', async () => {
+    const { result } = renderHook(() => useAuth(), { wrapper: wrapper() });
+
+    await act(async () => {
+      await result.current.register({
+        email: 'ana@test.com',
+        name: 'Ana',
+        password: 'super-secret',
+      });
+    });
+    await waitFor(() => expect(result.current.isLogged).toBe(true));
+
+    await act(async () => {
+      await result.current.logout();
+    });
+    expect(result.current.isLogged).toBe(false);
+    expect(result.current.user).toBeNull();
+
+    await act(async () => {
+      await result.current.login({ email: 'ana@test.com', password: 'good-pass' });
+    });
+    await waitFor(() => expect(result.current.isLogged).toBe(true));
+
+    // Profile restored from GET /auth/me/, mapped to camelCase — before the
+    // fix these fields were `undefined` (raw snake_case envelope).
+    expect(result.current.user?.email).toBe('ana@test.com');
+    expect(result.current.user?.onboardingComplete).toBe(true);
+    expect(result.current.user?.isCeliaca).toBe(false);
+  });
 });
