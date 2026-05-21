@@ -7,7 +7,7 @@
   PNPM_VERSION = "9.12.0"
   # Production API. Override per-context (deploy preview, branch deploy)
   # via the Netlify UI if you need to point to a staging backend.
-  VITE_API_BASE_URL = "https://root-api.wavival.dev"
+  VITE_API_BASE_URL = "https://root-api.wavival.dev/api"
   VITE_APP_ENV = "production"
 
 # SPA fallback — let React Router handle client-side routes.

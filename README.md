@@ -50,7 +50,7 @@ Copiar `.env.example` → `.env.local`:
 | `VITE_GA_ID` | no | Reservado para analytics futuros |
 
 ```
-VITE_API_BASE_URL=https://root-api.wavival.dev
+VITE_API_BASE_URL=https://root-api.wavival.dev/api
 VITE_APP_ENV=development
 ```
 
