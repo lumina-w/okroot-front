@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import { CloudOff, RefreshCw, AlertCircle } from 'lucide-react';
+import { CloudOff, RefreshCw, AlertCircle, Check, Loader2 } from 'lucide-react';
 
 import { countPendingOps } from '@/lib/db';
-import { connectivityManager } from '@/lib/ConnectivityManager';
+import { connectivityManager } from '@/lib/connectivity';
 import { syncManager } from '@/services/SyncManager';
+import { useSyncStatus } from '@/stores/sync';
 
 interface Counts {
   pending: number;
@@ -11,10 +12,13 @@ interface Counts {
 }
 
 const POLL_MS = 2000;
+/** Show the green "synced" tick for this long after the last successful sync. */
+const SYNCED_FLASH_MS = 4000;
 
 export function SyncStatusBadge() {
   const [{ pending, failed }, setCounts] = useState<Counts>({ pending: 0, failed: 0 });
   const [online, setOnline] = useState<boolean>(() => connectivityManager.isOnline());
+  const { syncing, last_synced } = useSyncStatus();
 
   useEffect(() => {
     let cancelled = false;
@@ -41,7 +45,17 @@ export function SyncStatusBadge() {
     };
   }, []);
 
-  if (online && pending === 0 && failed === 0) return null;
+  const recentlySynced =
+    online &&
+    pending === 0 &&
+    failed === 0 &&
+    last_synced != null &&
+    Date.now() - last_synced.getTime() < SYNCED_FLASH_MS;
+
+  // Nothing worth showing: online, idle, queue empty, no recent sync flash.
+  if (online && !syncing && pending === 0 && failed === 0 && !recentlySynced) {
+    return null;
+  }
 
   return (
     <div
@@ -56,6 +70,15 @@ export function SyncStatusBadge() {
         >
           <CloudOff size={12} strokeWidth={1.8} aria-hidden="true" />
           Offline
+        </span>
+      )}
+      {online && syncing && (
+        <span
+          className="inline-flex items-center gap-1 font-sans text-caption font-medium text-cream"
+          aria-label="Sincronizando"
+        >
+          <Loader2 size={12} strokeWidth={1.8} aria-hidden="true" className="animate-spin" />
+          Sincronizando…
         </span>
       )}
       {pending > 0 && (
@@ -77,6 +100,15 @@ export function SyncStatusBadge() {
           <AlertCircle size={12} strokeWidth={1.8} aria-hidden="true" />
           {failed}
         </button>
+      )}
+      {recentlySynced && !syncing && (
+        <span
+          className="inline-flex items-center gap-1 font-sans text-caption font-medium text-cream"
+          aria-label="Sincronizado"
+        >
+          <Check size={12} strokeWidth={2} aria-hidden="true" />
+          Sincronizado
+        </span>
       )}
     </div>
   );

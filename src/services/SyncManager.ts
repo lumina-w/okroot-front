@@ -1,9 +1,15 @@
 import { SYNC_BATCH_MAX, syncApi } from '@/lib/api';
 import {
+  clearOldSyncedOps,
+  countPendingOps,
   getPendingOps,
   updatePendingOp,
 } from '@/lib/db';
+import { syncStatusActions } from '@/stores/sync';
 import type { PendingOp } from '@/types/sync';
+
+/** Drop synced ops older than this once a drain completes. */
+const SYNCED_TTL_MINUTES = 5;
 
 const RETRY_DELAYS_MS = [1000, 5000, 30000] as const;
 const MAX_RETRIES = RETRY_DELAYS_MS.length;
@@ -36,6 +42,7 @@ export class SyncManager {
       return { syncedCount: 0, failedCount: 0, retryScheduledCount: 0 };
     }
     this.isRunning = true;
+    syncStatusActions.setSyncing(true);
     const summary: SyncSummary = { syncedCount: 0, failedCount: 0, retryScheduledCount: 0 };
     try {
       const pending = (await getPendingOps('pending'))
@@ -49,11 +56,36 @@ export class SyncManager {
         summary.failedCount += result.failedCount;
         summary.retryScheduledCount += result.retryScheduledCount;
       }
+
+      if (summary.syncedCount > 0) syncStatusActions.markSynced();
+      syncStatusActions.setError(
+        summary.failedCount > 0 ? `${summary.failedCount} operación(es) fallaron` : null,
+      );
+      try {
+        await clearOldSyncedOps(SYNCED_TTL_MINUTES);
+      } catch {
+        /* cleanup is best-effort — never fail the sync over it */
+      }
     } finally {
       this.isRunning = false;
+      syncStatusActions.setSyncing(false);
+      await this.refreshStatusCounts();
       this.notify(summary);
     }
     return summary;
+  }
+
+  /** Push current pending/failed counts into the reactive sync store. */
+  private async refreshStatusCounts(): Promise<void> {
+    try {
+      const [pending, failed] = await Promise.all([
+        countPendingOps('pending'),
+        countPendingOps('failed'),
+      ]);
+      syncStatusActions.setCounts(pending, failed);
+    } catch {
+      /* IndexedDB may be unavailable (SSR / teardown) — leave counts as-is */
+    }
   }
 
   /** Cancel pending retry timers (test teardown / app shutdown). */

@@ -5,6 +5,7 @@ import { Spinner } from '@/components/ui';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
 import { PhoneFrame } from '@/components/layout/PhoneFrame';
 import { syncService } from '@/lib/sync';
+import { useSyncReconciliation } from '@/hooks/useSyncReconciliation';
 
 const LandingPage       = lazy(() => import('./pages/LandingPage'));
 const LoginPage         = lazy(() => import('./pages/LoginPage'));
@@ -37,6 +38,8 @@ function FullPageSpinner() {
 }
 
 export default function App() {
+  useSyncReconciliation();
+
   useEffect(() => {
     syncService.start();
     return () => { syncService.stop(); };

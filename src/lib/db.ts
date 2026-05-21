@@ -199,6 +199,44 @@ export async function clearPendingOps(): Promise<void> {
   await db.pending_ops.clear();
 }
 
+/**
+ * Drop ops that synced more than `olderThanMinutes` ago. Keeps the queue from
+ * growing unbounded while leaving recently-synced rows around long enough for
+ * the UI to reflect them. Returns the number of rows removed.
+ */
+export async function clearOldSyncedOps(olderThanMinutes = 5): Promise<number> {
+  const cutoff = Date.now() - olderThanMinutes * 60_000;
+  const stale = await db.pending_ops.where('status').equals('synced').toArray();
+  const ids = stale
+    .filter((op) => {
+      const at = op.syncedAt instanceof Date ? op.syncedAt.getTime() : 0;
+      return at > 0 && at < cutoff;
+    })
+    .map((op) => op.id)
+    .filter((id): id is number => typeof id === 'number');
+  if (ids.length > 0) await db.pending_ops.bulkDelete(ids);
+  return ids.length;
+}
+
+/* ── Logout cleanup ─────────────────────────────────────────── */
+
+/**
+ * Wipe all user-specific cached data on logout. Clears the table rows but keeps
+ * the database (and its schema) intact, so the next login starts from a clean
+ * cache without an IndexedDB upgrade cycle.
+ */
+export async function clearUserData(): Promise<void> {
+  await Promise.all([
+    db.scans.clear(),
+    db.meals.clear(),
+    db.healthLogs.clear(),
+    db.recipes.clear(),
+    db.favorites.clear(),
+    db.shopping_items.clear(),
+    db.pending_ops.clear(),
+  ]);
+}
+
 export type { Table };
 
 /* ── Helpers ──────────────────────────────────────────────── */
