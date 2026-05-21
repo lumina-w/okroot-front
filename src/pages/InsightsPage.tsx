@@ -2,13 +2,14 @@ import { useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 import { MainLayout } from '@/components/layout/MainLayout';
-import { Header, Card, Spinner } from '@/components/ui';
+import { Header, Card, Skeleton, SkeletonCard } from '@/components/ui';
 import { AlertBanner } from '@/components/insights/AlertBanner';
 import { WeeklyChart } from '@/components/insights/WeeklyChart';
 import { StreakWidget } from '@/components/insights/StreakWidget';
 import { WaterLogWidget } from '@/components/insights/WaterLogWidget';
 import { GlycemicWidget } from '@/components/insights/GlycemicWidget';
 import { useInsights } from '@/hooks/useInsights';
+import { useStaggerReveal } from '@/hooks/useStaggerReveal';
 import { useAuthStore } from '@/stores/auth';
 import { isApiError } from '@/lib/api';
 import { addDaysIso, isCurrentWeek, mondayOfIso } from '@/lib/diaryMapper';
@@ -77,6 +78,9 @@ export default function InsightsPage() {
 
   const errMsg = error && isApiError(error) ? error.message : null;
 
+  // Subtle staggered entrance for the metric cards; re-runs per week change.
+  const metricsRef = useStaggerReveal<HTMLDivElement>([weekAnchor, Boolean(weekly)]);
+
   return (
     <MainLayout>
       <Header
@@ -134,7 +138,14 @@ export default function InsightsPage() {
         </div>
 
         {isLoading && (
-          <div className="flex justify-center py-10"><Spinner size={32} /></div>
+          <div className="flex flex-col gap-4" role="status" aria-label="Cargando insights">
+            <div className="grid grid-cols-2 gap-3">
+              {Array.from({ length: 6 }).map((_, i) => (
+                <SkeletonCard key={i} />
+              ))}
+            </div>
+            <Skeleton className="h-52 w-full rounded-xl" />
+          </div>
         )}
 
         {errMsg && (
@@ -147,7 +158,7 @@ export default function InsightsPage() {
           <>
             <AlertBanner alerts={weekly.alerts} skinAlert={weekly.skinAlert} />
 
-            <div className="grid grid-cols-2 gap-3">
+            <div ref={metricsRef} className="grid grid-cols-2 gap-3">
               <Card>
                 <p className="t-micro m-0 mb-1">Promedio calorías</p>
                 <p className="font-display font-semibold text-data-md text-deep m-0 leading-tight">

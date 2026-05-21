@@ -16,7 +16,7 @@ export function AppHeader() {
 
   return (
     <header
-      className="sticky top-0 z-30 bg-lavender border-b-hairline"
+      className="fixed top-0 left-0 right-0 z-30 bg-lavender border-b-hairline max-w-md mx-auto"
       aria-label="Barra superior"
     >
       <div className="flex justify-between items-center px-4 py-2 max-w-md mx-auto">

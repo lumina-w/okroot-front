@@ -1,5 +1,6 @@
 export { BrandMark }     from './BrandMark';
 export { Spinner }       from './Spinner';
+export { Skeleton, SkeletonText, SkeletonCard } from './Skeleton';
 export { Progress }      from './Progress';
 export { Pill }          from './Pill';
 export { Card }          from './Card';

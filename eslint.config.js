@@ -40,6 +40,7 @@ export default [
         Headers: 'readonly',
         HTMLInputElement: 'readonly',
         HTMLElement: 'readonly',
+        HTMLDivElement: 'readonly',
         HTMLButtonElement: 'readonly',
         HTMLAnchorElement: 'readonly',
         HTMLFormElement: 'readonly',

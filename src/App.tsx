@@ -3,8 +3,10 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 
 import { Spinner } from '@/components/ui';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
+import { PhoneFrame } from '@/components/layout/PhoneFrame';
 import { syncService } from '@/lib/sync';
 
+const LandingPage       = lazy(() => import('./pages/LandingPage'));
 const LoginPage         = lazy(() => import('./pages/LoginPage'));
 const RegisterPage      = lazy(() => import('./pages/RegisterPage'));
 const OnboardingPage    = lazy(() => import('./pages/OnboardingPage'));
@@ -38,9 +40,13 @@ export default function App() {
   }, []);
 
   return (
-    <div className="w-full max-w-md mx-auto min-h-dvh relative bg-lavender shadow-[0_0_60px_rgba(42,22,80,0.35)] rounded-[28px] overflow-hidden">
-      <Suspense fallback={<FullPageSpinner />}>
-        <Routes>
+    <Suspense fallback={<FullPageSpinner />}>
+      <Routes>
+        {/* Marketing landing — full-bleed, lives at base /root */}
+        <Route path="/" element={<LandingPage />} />
+
+        {/* Everything else runs inside the 448px device frame */}
+        <Route element={<PhoneFrame />}>
           {/* Public */}
           <Route path="/login"          element={<LoginPage />} />
           <Route path="/register"       element={<RegisterPage />} />
@@ -116,11 +122,10 @@ export default function App() {
             }
           />
 
-          {/* Fallbacks */}
-          <Route path="/"   element={<Navigate to="/scanner" replace />} />
-          <Route path="*"   element={<Navigate to="/login"   replace />} />
-        </Routes>
-      </Suspense>
-    </div>
+          {/* Fallback */}
+          <Route path="*" element={<Navigate to="/login" replace />} />
+        </Route>
+      </Routes>
+    </Suspense>
   );
 }

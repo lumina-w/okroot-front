@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Search, Heart, ShoppingCart, Info, ChevronLeft, ChevronRight } from 'lucide-react';
 
 import { MainLayout } from '@/components/layout/MainLayout';
-import { Header, Pill, Spinner } from '@/components/ui';
+import { Header, Pill, Skeleton } from '@/components/ui';
 import { useRecipes } from '@/hooks/useRecipes';
 import { isApiError } from '@/lib/api';
 import { usePageTitle } from '@/lib/usePageTitle';
@@ -293,7 +293,23 @@ export default function RecetasPage() {
       )}
 
       {isLoading ? (
-        <div className="flex justify-center py-10"><Spinner size={32} /></div>
+        <ul className="flex flex-col gap-3 px-6 pb-4 p-0 m-0 list-none" role="status" aria-label="Cargando recetas">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <li key={i} className="bg-white rounded-xl border-hairline overflow-hidden">
+              <div className="flex items-center gap-3 px-4 py-[14px] border-b-hairline" style={{ background: 'rgba(237,232,248,0.55)' }}>
+                <Skeleton className="w-12 h-12 rounded-xl shrink-0" />
+                <div className="flex-1 min-w-0">
+                  <Skeleton className="h-4 w-2/3 mb-2" />
+                  <Skeleton className="h-3 w-1/2" />
+                </div>
+              </div>
+              <div className="px-4 py-3 flex flex-col gap-[10px]">
+                <Skeleton className="h-3 w-1/2" />
+                <Skeleton className="h-9 w-full rounded-lg" />
+              </div>
+            </li>
+          ))}
+        </ul>
       ) : (
         <ul className="flex flex-col gap-3 px-6 pb-4 p-0 m-0 list-none">
           {filtered.map((recipe) => {
