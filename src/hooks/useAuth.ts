@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useMemo } from 'react';
 import {
   useMutation,
   useQuery,
@@ -7,8 +7,10 @@ import {
 } from '@tanstack/react-query';
 
 import { authApi, isApiError } from '@/lib/api';
-import { tokenExpiresAtMs } from '@/lib/jwtDecoder';
+import { clearUserData } from '@/lib/db';
+import { useTokenRefresh } from '@/hooks/useTokenRefresh';
 import { useAuthStore } from '@/stores/auth';
+import { syncStatusActions } from '@/stores/sync';
 import type {
   ApiError,
   AuthResponse,
@@ -16,10 +18,6 @@ import type {
   RegisterPayload,
   User,
 } from '@/types/auth';
-
-const REFRESH_BUFFER_SEC = Number(
-  import.meta.env.VITE_TOKEN_REFRESH_BUFFER_SEC ?? 300,
-);
 
 const ME_QUERY_KEY = ['auth', 'me'] as const;
 
@@ -42,7 +40,6 @@ export function useAuth(): UseAuthResult {
 
   const user      = useAuthStore((s) => s.user);
   const access    = useAuthStore((s) => s.access);
-  const refresh   = useAuthStore((s) => s.refresh);
   const setSession = useAuthStore((s) => s.setSession);
   const setUser    = useAuthStore((s) => s.setUser);
   const clearAuth  = useAuthStore((s) => s.clearAuth);
@@ -74,43 +71,8 @@ export function useAuth(): UseAuthResult {
     }
   }, [meQuery.error, clearAuth]);
 
-  /* ── Proactive refresh ────────────────────────────────────── */
-  const refreshTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  useEffect(() => {
-    if (refreshTimerRef.current) {
-      clearTimeout(refreshTimerRef.current);
-      refreshTimerRef.current = null;
-    }
-    if (!access || !refresh) return;
-
-    const expiresAt = tokenExpiresAtMs(access);
-    if (!expiresAt) return;
-
-    const fireAt = expiresAt - REFRESH_BUFFER_SEC * 1000;
-    const delay = Math.max(0, fireAt - Date.now());
-
-    refreshTimerRef.current = setTimeout(() => {
-      authApi
-        .refresh({ refresh })
-        .then((res) => {
-          const store = useAuthStore.getState();
-          if (res.refresh) {
-            store.setTokens(res.access, res.refresh);
-          } else {
-            store.setAccessToken(res.access);
-          }
-        })
-        .catch(() => clearAuth());
-    }, delay);
-
-    return () => {
-      if (refreshTimerRef.current) {
-        clearTimeout(refreshTimerRef.current);
-        refreshTimerRef.current = null;
-      }
-    };
-  }, [access, refresh, clearAuth]);
+  /* ── Proactive refresh (scheduled, before expiry) ─────────── */
+  useTokenRefresh();
 
   /* ── Mutations ────────────────────────────────────────────── */
   const loginMutation = useMutation<AuthResponse, ApiError, LoginPayload>({
@@ -142,6 +104,8 @@ export function useAuth(): UseAuthResult {
     },
     onSettled: () => {
       clearAuth();
+      void clearUserData().catch(() => {});
+      syncStatusActions.reset();
       queryClient.removeQueries({ queryKey: ME_QUERY_KEY });
     },
   });
