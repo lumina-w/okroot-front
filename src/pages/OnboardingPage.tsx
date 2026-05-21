@@ -97,11 +97,22 @@ export default function OnboardingPage() {
     navigate('/scanner', { replace: true });
   };
 
+  // Backend trigger conditions are celiac | diabetes | lactose (no "custom").
+  // Tie a generic avoided ingredient to the user's first selected condition.
+  const CONDITION_TO_TRIGGER: Record<Condition, 'celiac' | 'diabetes' | 'lactose'> = {
+    celiaca:   'celiac',
+    diabetica: 'diabetes',
+    lactosa:   'lactose',
+  };
+
   const handleAddTriggerInput = async () => {
     const name = triggerInput.trim();
     if (!name) return;
     try {
-      await addTrigger({ ingredientName: name, condition: 'custom' });
+      await addTrigger({
+        ingredientName: name,
+        condition: CONDITION_TO_TRIGGER[conditions[0]] ?? 'celiac',
+      });
       setTriggerInput('');
     } catch {
       /* ignored — surfaced via hook error */

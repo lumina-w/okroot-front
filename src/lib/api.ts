@@ -423,13 +423,18 @@ function mapTrigger(b: UserTriggerBackend): UserTrigger {
 
 export const triggersApi = {
   list(): Promise<UserTrigger[]> {
-    return request<UserTriggerBackend[]>(apiRoutes.triggers.list, { method: 'GET' }).then((bs) => bs.map(mapTrigger));
+    // Envelope-tolerant: accepts `[...]` or `{ data: [...] }`.
+    return request<unknown>(apiRoutes.triggers.list, { method: 'GET' }).then((r) => {
+      const arr = unwrapData<UserTriggerBackend[]>(r);
+      return Array.isArray(arr) ? arr.map(mapTrigger) : [];
+    });
   },
   add(payload: AddTriggerPayload): Promise<UserTrigger> {
-    return request<{ data: UserTriggerBackend }>(apiRoutes.triggers.add, {
+    // Envelope-tolerant: accepts the trigger raw or wrapped in `{ data }`.
+    return request<unknown>(apiRoutes.triggers.add, {
       method: 'POST',
-      body: { ingredient_name: payload.ingredientName, condition: payload.condition, notes: payload.notes },
-    }).then((r) => mapTrigger(r.data));
+      body: { ingredient_name: payload.ingredientName, condition: payload.condition, notes: payload.notes ?? '' },
+    }).then((r) => mapTrigger(unwrapData<UserTriggerBackend>(r)));
   },
   remove(id: number): Promise<void> {
     return request<void>(apiRoutes.triggers.detail(id), { method: 'DELETE' });

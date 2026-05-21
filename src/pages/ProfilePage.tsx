@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { LogOut, Wheat, Droplet, Milk } from 'lucide-react';
 
@@ -94,18 +94,19 @@ export default function ProfilePage() {
     remove:    removeTrigger,
     isAdding:  isAddingTrigger,
     isRemoving: isRemovingTrigger,
+    error:     triggerError,
   } = useTriggers();
 
   const [triggerFormOpen, setTriggerFormOpen]   = useState(false);
   const [triggerName, setTriggerName]           = useState('');
-  const [triggerCondition, setTriggerCondition] = useState<TriggerCondition>('custom');
+  const [triggerCondition, setTriggerCondition] = useState<TriggerCondition>('celiac');
 
   const handleAddTrigger = async () => {
     if (!triggerName.trim()) return;
     try {
       await addTrigger({ ingredientName: triggerName.trim(), condition: triggerCondition });
       setTriggerName('');
-      setTriggerCondition('custom');
+      setTriggerCondition('celiac');
       setTriggerFormOpen(false);
     } catch {
       /* surfaced via hook error */
@@ -131,6 +132,21 @@ export default function ProfilePage() {
   const [saved, setSaved]           = useState(false);
   const [saving, setSaving]         = useState(false);
   const [saveError, setSaveError]   = useState<string | null>(null);
+
+  // /auth/me/ can resolve AFTER mount (boot refetch). Fill the form once the
+  // canonical profile arrives — otherwise fields stay empty and a save would
+  // overwrite the backend with nulls.
+  const hydratedRef = useRef(false);
+  useEffect(() => {
+    if (!user || hydratedRef.current) return;
+    hydratedRef.current = true;
+    setConditions(conditionsFromUser(user));
+    setFitGoal(user.fitGoal ?? 'none');
+    setAge(String(user.age ?? ''));
+    setWeight(String(user.weightKg ?? ''));
+    setHeight(String(user.heightCm ?? ''));
+    setActivity(user.activityLevel ?? 'sedentary');
+  }, [user]);
 
   const setWeightUnit = (u: string) => {
     if (u === weightUnit) return;
@@ -247,6 +263,18 @@ export default function ProfilePage() {
             Ingredientes a evitar
           </h2>
 
+          {triggerError && (
+            <div className="mb-3">
+              <Alert variant="destructive">
+                {triggerError.fields
+                  ? Object.entries(triggerError.fields)
+                      .map(([field, msgs]) => `${field}: ${msgs.join(', ')}`)
+                      .join(' · ')
+                  : triggerError.message}
+              </Alert>
+            </div>
+          )}
+
           {triggers.length > 0 ? (
             <ul className="flex flex-col gap-2 p-0 m-0 list-none">
               {triggers.map((t) => (
@@ -296,7 +324,6 @@ export default function ProfilePage() {
                   onChange={(e) => setTriggerCondition(e.target.value as TriggerCondition)}
                   className="px-2 py-2 rounded-md border-hairline bg-white font-sans text-body-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet"
                 >
-                  <option value="custom">Personalizado</option>
                   <option value="celiac">Celiaquía</option>
                   <option value="lactose">Intolerancia a la lactosa</option>
                   <option value="diabetes">Diabetes</option>
@@ -388,7 +415,7 @@ export default function ProfilePage() {
 
           <fieldset className="border-none p-0 m-0 mt-3">
             <legend className="t-micro mb-1.5">Nivel de actividad</legend>
-            <div role="radiogroup" aria-label="Nivel de actividad física" className="flex flex-wrap gap-1.5">
+            <div role="radiogroup" aria-label="Nivel de actividad física" className="flex flex-col gap-2">
               {ACTIVITY_OPTIONS.map((code) => {
                 const active = activity === code;
                 return (
@@ -399,7 +426,7 @@ export default function ProfilePage() {
                     aria-checked={active}
                     onClick={() => { setActivity(code); setSaved(false); }}
                     className={[
-                      'flex-1 basis-[calc(50%-3px)] py-[10px] px-2 rounded-full',
+                      'w-full text-left py-3 px-4 rounded-lg',
                       'font-sans text-body-sm font-medium cursor-pointer',
                       'transition-[background,color,border] duration-200',
                       'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet',
