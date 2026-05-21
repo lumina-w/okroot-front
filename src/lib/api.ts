@@ -280,7 +280,7 @@ async function rawRequest<T>(
       headers,
       body,
     });
-  } catch (err) {
+  } catch {
     const error: ApiError = {
       status: 0,
       code: 'network_error',

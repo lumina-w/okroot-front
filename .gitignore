@@ -41,6 +41,13 @@ coverage/
 # TypeScript
 *.tsbuildinfo
 
+# Compiled config artifacts (emitted by `tsc -b` from tsconfig.node) — source is *.ts
+vite.config.js
+vite.config.d.ts
+tailwind.config.js
+tailwind.config.d.ts
+postcss.config.d.ts
+
 # Cache
 .cache/
 .eslintcache

@@ -6,7 +6,7 @@ interface BrandMarkProps {
 export function BrandMark({ size = 56, className }: BrandMarkProps) {
   return (
     <img
-      src="/images/logo.webp"
+      src={`${import.meta.env.BASE_URL}images/logo.webp`}
       alt="Root"
       width={size}
       height={size}

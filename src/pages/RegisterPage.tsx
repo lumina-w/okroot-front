@@ -1,7 +1,7 @@
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { ChevronLeft, ArrowRight } from 'lucide-react';
 
 import { Button, Input } from '@/components/ui';
@@ -138,13 +138,13 @@ export default function RegisterPage() {
       <div className="flex-1" aria-hidden="true" />
       <p className="font-sans text-caption text-muted text-center m-0">
         Al crear cuenta aceptás los{' '}
-        <a href="/terms" className="text-violet font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet rounded">
+        <Link to="/terms" className="text-violet font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet rounded">
           términos
-        </a>{' '}
+        </Link>{' '}
         y la{' '}
-        <a href="/privacy" className="text-violet font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet rounded">
+        <Link to="/privacy" className="text-violet font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet rounded">
           política de privacidad
-        </a>
+        </Link>
         .
       </p>
     </div>

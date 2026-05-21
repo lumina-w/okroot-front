@@ -10,10 +10,18 @@
   VITE_API_BASE_URL = "https://root-api.wavival.dev/api"
   VITE_APP_ENV = "production"
 
-# SPA fallback — let React Router handle client-side routes.
+# Apex → app subpath.
 [[redirects]]
-  from = "/*"
-  to = "/index.html"
+  from = "/"
+  to = "/root/"
+  status = 301
+
+# SPA fallback — every /root/* path serves the app shell so React Router
+# (basename="/root/") handles client-side routes. Real files under
+# dist/root/ (assets, manifest, icons) are matched before this catch-all.
+[[redirects]]
+  from = "/root/*"
+  to = "/root/index.html"
   status = 200
 
 # Default security headers for every response.
@@ -30,18 +38,18 @@
 # index.html must always come from the network so deployed HTML
 # never points at stale hashed assets.
 [[headers]]
-  for = "/index.html"
+  for = "/root/index.html"
   [headers.values]
     Cache-Control = "no-cache, no-store, must-revalidate"
 
 # Vite emits content-hashed filenames in /assets — safe to cache forever.
 [[headers]]
-  for = "/assets/*"
+  for = "/root/assets/*"
   [headers.values]
     Cache-Control = "public, immutable, max-age=31536000"
 
 # PWA manifest + icons should refresh more eagerly than hashed assets.
 [[headers]]
-  for = "/manifest.json"
+  for = "/root/manifest.json"
   [headers.values]
     Cache-Control = "public, max-age=3600"
