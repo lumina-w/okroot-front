@@ -43,7 +43,7 @@ function makeAccess(): string {
 export const fakeAccess  = makeAccess();
 export const fakeRefresh = 'refresh.token.test';
 
-function requireAuth(request: Request): HttpResponse | null {
+function requireAuth(request: Request): Response | null {
   const auth = request.headers.get('authorization') ?? '';
   if (!auth.startsWith('Bearer ')) {
     return HttpResponse.json({ detail: 'Unauthenticated' }, { status: 401 });
