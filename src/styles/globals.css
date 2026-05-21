@@ -109,6 +109,11 @@
 }
 
 /* ── Keyframes ─────────────────────────────────────────────── */
+/* Height of the global Pro banner (0 when hidden) — drives top offsets. */
+:root {
+  --pro-banner-h: 0px;
+}
+
 @keyframes fade-in {
   from { opacity: 0; }
   to   { opacity: 1; }
@@ -239,6 +244,14 @@
 
 /* ── Utilities ─────────────────────────────────────────────── */
 @layer utilities {
+  /* Pro-banner offsets — push fixed/sticky chrome below the global banner. */
+  .banner-pt {
+    padding-top: var(--pro-banner-h);
+  }
+  .banner-top {
+    top: var(--pro-banner-h);
+  }
+
   /* 0.5px border shorthand — used everywhere in Root */
   .border-hairline {
     border: 0.5px solid var(--color-border);

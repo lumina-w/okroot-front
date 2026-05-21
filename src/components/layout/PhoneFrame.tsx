@@ -12,7 +12,7 @@ import { RouteTransition } from './RouteTransition';
  */
 export function PhoneFrame() {
   return (
-    <div className="w-full max-w-md mx-auto min-h-dvh relative bg-lavender shadow-[0_0_60px_rgba(42,22,80,0.35)] rounded-[28px] overflow-hidden">
+    <div className="w-full max-w-md mx-auto min-h-dvh relative bg-lavender">
       <NavigationProgress />
       <RouteTransition>
         <Outlet />

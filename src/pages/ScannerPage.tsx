@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Camera, CheckCircle, AlertTriangle, XCircle, HelpCircle } from 'lucide-react';
+import { Camera, ImagePlus, CheckCircle, AlertTriangle, XCircle, HelpCircle } from 'lucide-react';
 
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Header, Pill, Spinner, Button } from '@/components/ui';
@@ -65,11 +65,12 @@ function errorMessage(err: unknown): string {
 }
 
 export default function ScannerPage() {
-  usePageTitle('Scanner');
+  usePageTitle('Escáner');
   const user = useAuthStore((s) => s.user);
   const { analyze, result, isPending, error, scansRemaining, reset } = useScanner();
 
-  const inputRef = useRef<HTMLInputElement>(null);
+  const cameraRef = useRef<HTMLInputElement>(null);
+  const uploadRef = useRef<HTMLInputElement>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [clientError, setClientError] = useState<string | null>(null);
 
@@ -79,9 +80,14 @@ export default function ScannerPage() {
     };
   }, [previewUrl]);
 
-  const onPick = () => {
+  const openCamera = () => {
     setClientError(null);
-    inputRef.current?.click();
+    cameraRef.current?.click();
+  };
+
+  const openUpload = () => {
+    setClientError(null);
+    uploadRef.current?.click();
   };
 
   const onFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -129,34 +135,58 @@ export default function ScannerPage() {
           </span>
         </div>
 
+        {/* Camera capture (rear camera on mobile) */}
         <input
-          ref={inputRef}
+          ref={cameraRef}
+          type="file"
+          accept="image/*"
+          capture="environment"
+          className="sr-only"
+          onChange={onFile}
+          aria-label="Tomar foto de la etiqueta"
+        />
+        {/* Upload from device — restricted to allowed image types */}
+        <input
+          ref={uploadRef}
           type="file"
           accept="image/jpeg,image/png,image/webp"
           className="sr-only"
           onChange={onFile}
-          aria-label="Seleccionar imagen de etiqueta"
+          aria-label="Subir imagen de la etiqueta"
         />
 
         {!result && !isPending && (
-          <button
-            type="button"
-            onClick={onPick}
-            disabled={scansRemaining === 0}
-            className="bg-white rounded-xl px-5 pt-9 pb-8 flex flex-col items-center gap-3 cursor-pointer w-full transition-[background] duration-200 hover:bg-mist focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet disabled:opacity-50 disabled:cursor-not-allowed"
-            style={{ border: '1.5px dashed rgba(123, 79, 216, 0.40)' }}
-            aria-label="Fotografiar o subir etiqueta de producto"
-          >
+          <div className="bg-white rounded-xl border-hairline px-5 pt-8 pb-6 flex flex-col items-center gap-4">
             <div className="w-14 h-14 rounded-[14px] bg-lavender grid place-items-center" aria-hidden="true">
               <Camera size={26} color="var(--color-violet)" strokeWidth={1.8} />
             </div>
-            <p className="font-display font-semibold text-display-sm text-text m-0">
-              Fotografiar etiqueta
-            </p>
-            <p className="font-sans text-caption text-muted m-0">
-              .jpg, .png o .webp · máx. 5MB
-            </p>
-          </button>
+            <div className="text-center">
+              <p className="font-display font-semibold text-display-sm text-text m-0">
+                Escaneá una etiqueta
+              </p>
+              <p className="font-sans text-caption text-muted m-0 mt-1">
+                .jpg, .png o .webp · máx. 5MB
+              </p>
+            </div>
+            <div className="flex w-full flex-col gap-2">
+              <Button
+                variant="primary"
+                onClick={openCamera}
+                disabled={scansRemaining === 0}
+                icon={<Camera size={18} strokeWidth={1.8} aria-hidden="true" />}
+              >
+                Tomar foto
+              </Button>
+              <Button
+                variant="ghost"
+                onClick={openUpload}
+                disabled={scansRemaining === 0}
+                icon={<ImagePlus size={18} strokeWidth={1.8} aria-hidden="true" />}
+              >
+                Subir imagen
+              </Button>
+            </div>
+          </div>
         )}
 
         {isPending && (

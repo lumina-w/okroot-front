@@ -68,8 +68,6 @@ export default function OnboardingPage() {
       setSubmitting(true);
       setSubmitError(null);
       try {
-        // Persist to backend (recomputes TDEE) and refresh the canonical
-        // profile into the store, so it survives reload / re-login.
         const updated = await authApi.onboarding({
           is_celiaca:     conditions.includes('celiaca'),
           is_diabetica:   conditions.includes('diabetica'),
@@ -83,9 +81,7 @@ export default function OnboardingPage() {
         setUser(updated);
       } catch (err) {
         setSubmitError(
-          isApiError(err)
-            ? err.message
-            : 'No se pudo guardar tu configuración. Intentá de nuevo.',
+          isApiError(err) ? err.message : 'No se pudo guardar tu configuración. Intentá de nuevo.',
         );
         setSubmitting(false);
         return;

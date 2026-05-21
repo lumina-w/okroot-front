@@ -19,7 +19,7 @@ const CONDITIONS: { id: Condition; title: string; subtitle: string; icon: React.
   { id: 'lactosa',   title: 'Intolerante a la lactosa',  subtitle: 'Sin leche ni derivados',           icon: <Milk    size={20} color="var(--color-violet)" strokeWidth={1.8} aria-hidden="true" /> },
 ];
 
-/* Backend fit-goal codes (labels from FIT_GOAL_MAP — single source of truth). */
+// Backend codes (labels from constants — single source of truth).
 const FIT_GOAL_OPTIONS: { code: string; subtitle: string }[] = [
   { code: 'reduce_fat',   subtitle: 'Déficit calórico moderado' },
   { code: 'build_muscle', subtitle: 'Superávit + alto en proteína' },
@@ -27,20 +27,66 @@ const FIT_GOAL_OPTIONS: { code: string; subtitle: string }[] = [
   { code: 'none',         subtitle: 'Sin objetivo numérico' },
 ];
 
-/* Backend activity-level codes (labels from ACTIVITY_LEVEL_MAP). */
-const ACTIVITY_OPTIONS: string[] = [
-  'sedentary',
-  'light',
-  'moderate',
-  'active',
-  'very_active',
-];
+const ACTIVITY_OPTIONS = ['sedentary', 'light', 'moderate', 'active', 'very_active'] as const;
+
+type WeightUnit = 'kg' | 'lb';
+type HeightUnit = 'cm' | 'm';
+const LB_PER_KG = 2.20462;
+const round1 = (n: number) => Math.round(n * 10) / 10;
+
+function convertWeight(v: string, from: WeightUnit, to: WeightUnit): string {
+  if (!v || from === to) return v;
+  const n = Number(v);
+  if (Number.isNaN(n)) return v;
+  const kg = from === 'lb' ? n / LB_PER_KG : n;
+  return String(round1(to === 'lb' ? kg * LB_PER_KG : kg));
+}
+
+function convertHeight(v: string, from: HeightUnit, to: HeightUnit): string {
+  if (!v || from === to) return v;
+  const n = Number(v);
+  if (Number.isNaN(n)) return v;
+  const cm = from === 'm' ? n * 100 : n;
+  return String(to === 'm' ? round1(cm / 100) : Math.round(cm));
+}
+
+function UnitToggle({
+  value,
+  options,
+  onChange,
+  label,
+}: {
+  value: string;
+  options: readonly string[];
+  onChange: (v: string) => void;
+  label: string;
+}) {
+  return (
+    <div role="group" aria-label={label} className="flex shrink-0 overflow-hidden rounded-lg border-hairline">
+      {options.map((o) => (
+        <button
+          key={o}
+          type="button"
+          aria-pressed={value === o}
+          onClick={() => onChange(o)}
+          className={[
+            'px-3 py-2 font-sans text-caption font-semibold transition-colors duration-150',
+            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-violet',
+            value === o ? 'bg-violet text-white' : 'bg-white text-muted',
+          ].join(' ')}
+        >
+          {o}
+        </button>
+      ))}
+    </div>
+  );
+}
 
 export default function ProfilePage() {
   usePageTitle('Mi perfil');
-  const navigate   = useNavigate();
-  const user       = useAuthStore((s) => s.user);
-  const setUser    = useAuthStore((s) => s.setUser);
+  const navigate = useNavigate();
+  const user     = useAuthStore((s) => s.user);
+  const setUser  = useAuthStore((s) => s.setUser);
   const { logout } = useAuth();
   const {
     triggers,
@@ -74,17 +120,30 @@ export default function ProfilePage() {
   };
 
   // Read the canonical (camelCase) profile that /auth/me/ populates.
-  const initialConditions: Condition[] = user ? conditionsFromUser(user) : [];
-
-  const [conditions, setConditions] = useState<Condition[]>(initialConditions);
+  const [conditions, setConditions] = useState<Condition[]>(user ? conditionsFromUser(user) : []);
   const [fitGoal, setFitGoal]       = useState<string>(user?.fitGoal ?? 'none');
   const [age, setAge]               = useState(String(user?.age ?? ''));
+  const [weightUnit, setWeightUnitState] = useState<WeightUnit>('kg');
+  const [heightUnit, setHeightUnitState] = useState<HeightUnit>('cm');
   const [weight, setWeight]         = useState(String(user?.weightKg ?? ''));
   const [height, setHeight]         = useState(String(user?.heightCm ?? ''));
   const [activity, setActivity]     = useState<string>(user?.activityLevel ?? 'sedentary');
   const [saved, setSaved]           = useState(false);
   const [saving, setSaving]         = useState(false);
   const [saveError, setSaveError]   = useState<string | null>(null);
+
+  const setWeightUnit = (u: string) => {
+    if (u === weightUnit) return;
+    setWeight((w) => convertWeight(w, weightUnit, u as WeightUnit));
+    setWeightUnitState(u as WeightUnit);
+    setSaved(false);
+  };
+  const setHeightUnit = (u: string) => {
+    if (u === heightUnit) return;
+    setHeight((h) => convertHeight(h, heightUnit, u as HeightUnit));
+    setHeightUnitState(u as HeightUnit);
+    setSaved(false);
+  };
 
   const toggleCondition = (id: Condition) => {
     setConditions((c) => (c.includes(id) ? c.filter((x) => x !== id) : [...c, id]));
@@ -94,16 +153,17 @@ export default function ProfilePage() {
   const handleSave = async () => {
     setSaving(true);
     setSaveError(null);
+    const w = Number(weight);
+    const h = Number(height);
     try {
-      // Persist to backend (recomputes TDEE) + sync the canonical profile.
       const updated = await authApi.updateProfile({
         is_celiaca:     conditions.includes('celiaca'),
         is_diabetica:   conditions.includes('diabetica'),
         is_lactosa:     conditions.includes('lactosa'),
         fit_goal:       fitGoal,
-        age:            Number(age)    || null,
-        weight_kg:      Number(weight) || null,
-        height_cm:      Number(height) || null,
+        age:            Number(age) || null,
+        weight_kg:      weight ? round1(weightUnit === 'lb' ? w / LB_PER_KG : w) : null,
+        height_cm:      height ? Math.round(heightUnit === 'm' ? h * 100 : h) : null,
         activity_level: activity,
       });
       setUser(updated);
@@ -124,8 +184,8 @@ export default function ProfilePage() {
   const avatarInitial = (user?.name ?? 'A').slice(0, 1).toUpperCase();
 
   return (
-    <div className="screen min-h-dvh bg-cream pb-32">
-      <div className="sticky top-0 z-20 bg-cream/95 px-6 py-4 flex items-center justify-between border-b-hairline">
+    <div className="screen min-h-dvh bg-cream pb-10 banner-pt">
+      <div className="sticky banner-top z-20 bg-lavender/95 px-6 py-4 flex items-center justify-between border-b-hairline">
         <BackButton label="Volver" />
         <h1 className="font-display font-semibold text-display-sm text-deep m-0">Mi perfil</h1>
         <div className="w-[60px]" aria-hidden="true" />
@@ -277,41 +337,53 @@ export default function ProfilePage() {
             Datos físicos
           </h2>
           <div className="flex flex-col gap-3">
-            <div className="grid grid-cols-2 gap-[10px]">
-              <Input
-                label="Edad"
-                type="number"
-                inputMode="numeric"
-                min={10}
-                max={120}
-                value={age}
-                onChange={(e) => { setAge(e.target.value); setSaved(false); }}
-                suffix="años"
-                placeholder="28"
-              />
-              <Input
-                label="Peso"
-                type="number"
-                inputMode="decimal"
-                min={30}
-                max={300}
-                value={weight}
-                onChange={(e) => { setWeight(e.target.value); setSaved(false); }}
-                suffix="kg"
-                placeholder="62"
-              />
-            </div>
             <Input
-              label="Altura"
+              label="Edad"
               type="number"
               inputMode="numeric"
-              min={100}
-              max={250}
-              value={height}
-              onChange={(e) => { setHeight(e.target.value); setSaved(false); }}
-              suffix="cm"
-              placeholder="165"
+              min={10}
+              max={120}
+              value={age}
+              onChange={(e) => { setAge(e.target.value); setSaved(false); }}
+              suffix="años"
+              placeholder="28"
             />
+
+            <div>
+              <label className="t-micro mb-1.5 block" htmlFor="profile-weight">Peso</label>
+              <div className="flex items-end gap-2">
+                <div className="flex-1">
+                  <Input
+                    id="profile-weight"
+                    type="number"
+                    inputMode="decimal"
+                    min={0}
+                    value={weight}
+                    onChange={(e) => { setWeight(e.target.value); setSaved(false); }}
+                    placeholder={weightUnit === 'kg' ? '62' : '137'}
+                  />
+                </div>
+                <UnitToggle value={weightUnit} options={['kg', 'lb']} onChange={setWeightUnit} label="Unidad de peso" />
+              </div>
+            </div>
+
+            <div>
+              <label className="t-micro mb-1.5 block" htmlFor="profile-height">Altura</label>
+              <div className="flex items-end gap-2">
+                <div className="flex-1">
+                  <Input
+                    id="profile-height"
+                    type="number"
+                    inputMode="decimal"
+                    min={0}
+                    value={height}
+                    onChange={(e) => { setHeight(e.target.value); setSaved(false); }}
+                    placeholder={heightUnit === 'cm' ? '165' : '1.65'}
+                  />
+                </div>
+                <UnitToggle value={heightUnit} options={['cm', 'm']} onChange={setHeightUnit} label="Unidad de altura" />
+              </div>
+            </div>
           </div>
 
           <fieldset className="border-none p-0 m-0 mt-3">
@@ -345,18 +417,10 @@ export default function ProfilePage() {
         </section>
       </div>
 
-      <div
-        className="fixed bottom-0 inset-x-0 z-20 max-w-md mx-auto px-6 pt-4 bg-cream border-t-hairline flex flex-col gap-2"
-        style={{ paddingBottom: 'max(16px, env(safe-area-inset-bottom, 16px))' }}
-      >
+      <div className="mt-6 px-6 pt-6 pb-2 border-t-hairline flex flex-col gap-2">
         {saved && <Alert variant="success">Cambios guardados</Alert>}
         {saveError && <Alert variant="destructive">{saveError}</Alert>}
-        <Button
-          onClick={handleSave}
-          disabled={saving}
-          aria-busy={saving}
-          aria-label="Guardar cambios del perfil"
-        >
+        <Button onClick={handleSave} disabled={saving} aria-busy={saving} aria-label="Guardar cambios del perfil">
           {saving ? 'Guardando…' : 'Guardar cambios'}
         </Button>
         <button

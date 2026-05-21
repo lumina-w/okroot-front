@@ -52,7 +52,7 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="screen min-h-dvh flex flex-col px-6 pt-[72px] pb-8 gap-7">
+    <div className="min-h-dvh bg-lavender flex flex-col px-6 pt-[72px] pb-8 gap-7">
       <div className="flex flex-col items-center gap-3" aria-hidden="true">
         <BrandMark size={96} />
         <span className="font-display font-bold text-[28px] text-deep tracking-[-0.02em]">
@@ -127,7 +127,7 @@ export default function LoginPage() {
 
       <div className="flex-1" aria-hidden="true" />
       <p className="t-tagline text-center" aria-hidden="true">
-        Comé limpio. Vivé libre.
+        Comé limpio, viví libre.
       </p>
     </div>
   );

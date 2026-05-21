@@ -90,8 +90,8 @@ export default function RecetaDetailPage() {
 
   return (
     <>
-      <div className="screen min-h-dvh bg-cream pb-32">
-        <div className="sticky top-0 z-20 bg-cream/95 backdrop-blur-none px-6 py-4 flex items-center justify-between border-b-hairline">
+      <div className="screen min-h-dvh bg-cream pb-10 banner-pt">
+        <div className="sticky banner-top z-20 bg-lavender/95 backdrop-blur-none px-6 py-4 flex items-center justify-between border-b-hairline">
           <BackButton to="/recetas" label="Recetas" />
           <button
             type="button"
@@ -229,10 +229,7 @@ export default function RecetaDetailPage() {
         </article>
       </div>
 
-      <div
-        className="fixed bottom-0 inset-x-0 z-20 max-w-md mx-auto px-6 pt-4 bg-cream border-t-hairline"
-        style={{ paddingBottom: 'max(16px, env(safe-area-inset-bottom, 16px))' }}
-      >
+      <div className="px-6 pt-4 pb-8 border-t-hairline">
         {addedSlot ? (
           <div className="flex items-center justify-center gap-2 py-[14px] rounded-lg bg-ok-bg">
             <Check size={18} color="var(--color-ok)" strokeWidth={2} aria-hidden="true" />

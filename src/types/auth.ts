@@ -53,12 +53,7 @@ export interface RegisterPayload {
   password: string;
 }
 
-/**
- * Body for POST /auth/onboarding/ — backend persists + recalculates TDEE.
- * Conditions are individual booleans (the serializer has no
- * `dietary_restrictions` field; a list is silently dropped → conditions
- * saved as False). `fit_goal`/`activity_level` use backend enum codes.
- */
+/** Body for POST /auth/onboarding/ — backend persists + computes TDEE. */
 export interface OnboardingPayload {
   is_celiaca: boolean;
   is_diabetica: boolean;

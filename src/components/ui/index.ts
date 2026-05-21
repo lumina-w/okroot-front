@@ -15,8 +15,10 @@ export { Sheet }         from './Sheet';
 export { BackButton }    from './BackButton';
 export { Alert }         from './Alert';
 export { SyncStatusBadge } from './SyncStatusBadge';
+export { Toast }         from './Toast';
 
 export type { ButtonVariant }   from './Button';
 export type { PillVariant }     from './Pill';
 export type { ProgressVariant } from './Progress';
 export type { AlertVariant }    from './Alert';
+export type { ToastVariant, ToastMessage } from './Toast';

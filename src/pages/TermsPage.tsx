@@ -4,8 +4,8 @@ import { usePageTitle } from '@/lib/usePageTitle';
 export default function TermsPage() {
   usePageTitle('Términos y condiciones');
   return (
-    <div className="screen min-h-dvh bg-cream">
-      <div className="sticky top-0 z-20 bg-cream/95 px-6 py-4 flex items-center gap-3 border-b-hairline">
+    <div className="screen min-h-dvh bg-cream banner-pt">
+      <div className="sticky banner-top z-20 bg-lavender/95 px-6 py-4 flex items-center gap-3 border-b-hairline">
         <BackButton label="Volver" />
         <h1 className="font-display font-semibold text-display-sm text-deep m-0">
           Términos y condiciones
