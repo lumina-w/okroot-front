@@ -12,12 +12,13 @@ export const FIT_GOAL_MAP: Record<string, string> = {
   maintain:     'Mantener peso',
 };
 
+// Codes must match the backend ChoiceField in apps/users/models.py.
 export const ACTIVITY_LEVEL_MAP: Record<string, string> = {
-  sedentary:         'Sedentaria (poco movimiento)',
-  lightly_active:    'Ligeramente activa (1-3 días/semana)',
-  moderately_active: 'Moderadamente activa (3-5 días/semana)',
-  very_active:       'Muy activa (6-7 días/semana)',
-  extra_active:      'Extremadamente activa (deporte intenso)',
+  sedentary:   'Sedentaria (poco movimiento)',
+  light:       'Ligeramente activa (1-3 días/semana)',
+  moderate:    'Moderadamente activa (3-5 días/semana)',
+  active:      'Activa (6-7 días/semana)',
+  very_active: 'Muy activa (deporte intenso)',
 };
 
 export const FIT_GOAL_REVERSE: Record<string, string> = Object.fromEntries(

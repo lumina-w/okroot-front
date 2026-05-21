@@ -4,7 +4,12 @@ export type { User };
 
 /* ── Backend user profile (canonical shape from /auth/me/) ───── */
 
-export type FitGoal = 'none' | 'gain' | 'lose' | 'maintain';
+/**
+ * Backend fit-goal codes. Source of truth for labels lives in
+ * `lib/constants.ts` (FIT_GOAL_MAP). Kept as a string union for hints
+ * but the wire value is whatever the backend serializer accepts.
+ */
+export type FitGoal = 'none' | 'reduce_fat' | 'build_muscle' | 'maintain';
 
 export interface UserProfile {
   id: number;
@@ -13,7 +18,7 @@ export interface UserProfile {
   is_celiaca: boolean;
   is_diabetica: boolean;
   is_lactosa: boolean;
-  fit_goal: FitGoal;
+  fit_goal: string;
   weight_kg: number | null;
   height_cm: number | null;
   age: number | null;
@@ -46,6 +51,35 @@ export interface RegisterPayload {
   email: string;
   name: string;
   password: string;
+}
+
+/**
+ * Body for POST /auth/onboarding/ — backend persists + recalculates TDEE.
+ * Conditions are individual booleans (the serializer has no
+ * `dietary_restrictions` field; a list is silently dropped → conditions
+ * saved as False). `fit_goal`/`activity_level` use backend enum codes.
+ */
+export interface OnboardingPayload {
+  is_celiaca: boolean;
+  is_diabetica: boolean;
+  is_lactosa: boolean;
+  fit_goal: string;
+  age: number;
+  weight_kg: number;
+  height_cm: number;
+  activity_level: string;
+}
+
+/** Body for PATCH /auth/profile/ — all fields optional (partial update). */
+export interface ProfileUpdatePayload {
+  is_celiaca?: boolean;
+  is_diabetica?: boolean;
+  is_lactosa?: boolean;
+  fit_goal?: string;
+  age?: number | null;
+  weight_kg?: number | null;
+  height_cm?: number | null;
+  activity_level?: string;
 }
 
 export interface RegisterResponse extends AuthTokens {

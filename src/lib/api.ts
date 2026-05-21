@@ -9,6 +9,7 @@ import {
   healthLogPayloadToBackend,
 } from './diaryMapper';
 import { mapRecipe, mapShoppingList } from './recipeMapper';
+import { mapUserProfileToUser } from './userMapper';
 import {
   mapGlycemicSummary,
   mapStreak,
@@ -22,10 +23,13 @@ import type {
   AuthResponse,
   LoginPayload,
   LogoutPayload,
+  OnboardingPayload,
+  ProfileUpdatePayload,
   RefreshPayload,
   RefreshResponse,
   RegisterPayload,
   User,
+  UserProfile,
   UserTrigger,
 } from '@/types/auth';
 import type {
@@ -83,6 +87,8 @@ export const apiRoutes = {
     refresh: '/auth/refresh/',
     logout: '/auth/logout/',
     me: '/auth/me/',
+    onboarding: '/auth/onboarding/',
+    profile: '/auth/profile/',
   },
   meals: {
     list: '/meals/',
@@ -209,6 +215,19 @@ export function isApiError(err: unknown): err is ApiError {
   );
 }
 
+/**
+ * Unwrap the backend's standard `{ data, message }` envelope. Most JWT
+ * endpoints (me, profile, onboarding, …) wrap their payload in `data`,
+ * while register/login return the token envelope raw. Returns `res.data`
+ * when present, otherwise `res` unchanged — safe for both shapes.
+ */
+function unwrapData<T>(res: unknown): T {
+  if (res && typeof res === 'object' && 'data' in res) {
+    return (res as { data: T }).data;
+  }
+  return res as T;
+}
+
 /* ── Fetch wrapper ────────────────────────────────────────────── */
 
 interface RequestOptions extends Omit<RequestInit, 'body' | 'headers'> {
@@ -321,21 +340,32 @@ export async function request<T>(path: string, opts: RequestOptions = {}): Promi
 
 /* ── Auth API ─────────────────────────────────────────────────── */
 
+/** Raw envelope returned by register/login: tokens + snake_case profile. */
+interface AuthEnvelope {
+  access: string;
+  refresh: string;
+  user: UserProfile;
+}
+
+function mapAuthEnvelope(r: AuthEnvelope): AuthResponse {
+  return { access: r.access, refresh: r.refresh, user: mapUserProfileToUser(r.user) };
+}
+
 export const authApi = {
   register(payload: RegisterPayload): Promise<AuthResponse> {
-    return request<AuthResponse>(apiRoutes.auth.register, {
+    return request<AuthEnvelope>(apiRoutes.auth.register, {
       method: 'POST',
       body: payload,
       skipAuth: true,
-    });
+    }).then(mapAuthEnvelope);
   },
 
   login(payload: LoginPayload): Promise<AuthResponse> {
-    return request<AuthResponse>(apiRoutes.auth.login, {
+    return request<AuthEnvelope>(apiRoutes.auth.login, {
       method: 'POST',
       body: payload,
       skipAuth: true,
-    });
+    }).then(mapAuthEnvelope);
   },
 
   refresh(payload: RefreshPayload): Promise<RefreshResponse> {
@@ -354,8 +384,34 @@ export const authApi = {
     });
   },
 
+  /** GET /auth/me/ → canonical profile, mapped to the camelCase User shape. */
   me(): Promise<User> {
-    return request<User>(apiRoutes.auth.me, { method: 'GET' });
+    return request<unknown>(apiRoutes.auth.me, { method: 'GET' }).then((r) =>
+      mapUserProfileToUser(unwrapData<UserProfile>(r)),
+    );
+  },
+
+  /**
+   * POST /auth/onboarding/ — persists conditions/goal/physicals; backend
+   * recomputes TDEE. Re-fetches /me so the store gets the canonical profile
+   * (incl. tdee_kcal + onboarding_complete) regardless of the POST response shape.
+   */
+  onboarding(payload: OnboardingPayload): Promise<User> {
+    return request<unknown>(apiRoutes.auth.onboarding, {
+      method: 'POST',
+      body: payload,
+    }).then(() => authApi.me());
+  },
+
+  /**
+   * PATCH /auth/profile/ — updates profile fields; backend recomputes TDEE.
+   * Re-fetches /me for the canonical, mapped result.
+   */
+  updateProfile(payload: ProfileUpdatePayload): Promise<User> {
+    return request<unknown>(apiRoutes.auth.profile, {
+      method: 'PATCH',
+      body: payload,
+    }).then(() => authApi.me());
   },
 };
 

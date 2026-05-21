@@ -127,7 +127,7 @@ export const handlers = [
   http.post(`${API_BASE_URL}/auth/login/`, async ({ request }) => {
     const body = (await request.json()) as { email?: string; password?: string };
     if (body?.email === 'ana@test.com' && body?.password === 'good-pass') {
-      return HttpResponse.json({ access: fakeAccess, refresh: fakeRefresh, user: fakeUser });
+      return HttpResponse.json({ access: fakeAccess, refresh: fakeRefresh, user: fakeProfile });
     }
     return HttpResponse.json({ detail: 'Credenciales inválidas.' }, { status: 401 });
   }),
@@ -150,7 +150,12 @@ export const handlers = [
       {
         access: fakeAccess,
         refresh: fakeRefresh,
-        user: { ...fakeUser, email: body?.email ?? fakeUser.email, name: body?.name ?? fakeUser.name },
+        user: {
+          ...fakeProfile,
+          email: body?.email ?? fakeProfile.email,
+          name: body?.name ?? fakeProfile.name,
+          onboarding_complete: false,
+        },
       },
       { status: 201 },
     );
@@ -169,7 +174,13 @@ export const handlers = [
   http.get(`${API_BASE_URL}/auth/me/`, ({ request }) => {
     const unauth = requireAuth(request);
     if (unauth) return unauth;
-    return HttpResponse.json(fakeUser);
+    return HttpResponse.json(fakeProfile);
+  }),
+
+  http.post(`${API_BASE_URL}/auth/onboarding/`, async ({ request }) => {
+    const unauth = requireAuth(request);
+    if (unauth) return unauth;
+    return HttpResponse.json({ data: { ...fakeProfile, onboarding_complete: true } });
   }),
 
   /* ── Triggers ─────────────────────────────────────────────── */
