@@ -78,7 +78,16 @@ export async function saveScanToCache(entry: ScanEntry): Promise<void> {
   await db.scans.put({ ...entry, cached_at: new Date().toISOString() });
 }
 
-export async function listCachedScans(limit = 20): Promise<CachedScan[]> {
+export async function saveScansToCache(entries: ScanEntry[]): Promise<void> {
+  const now = new Date().toISOString();
+  await db.scans.bulkPut(entries.map((e) => ({ ...e, cached_at: now })));
+}
+
+export async function deleteScanFromCache(id: number | string): Promise<void> {
+  await db.scans.delete(id);
+}
+
+export async function listCachedScans(limit = 50): Promise<CachedScan[]> {
   return db.scans.orderBy('scanned_at').reverse().limit(limit).toArray();
 }
 

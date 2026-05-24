@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Camera, ImagePlus, CheckCircle, AlertTriangle, XCircle, HelpCircle } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Camera, ImagePlus, CheckCircle, AlertTriangle, XCircle, HelpCircle, History } from 'lucide-react';
 
 import { MainLayout } from '@/shared/layout/MainLayout';
 import { Header, Pill, Spinner, Button } from '@/shared/ui';
@@ -9,7 +10,7 @@ import { useScanner } from '@/features/scanner/hooks/useScanner';
 import { useSubscription } from '@/features/payments/hooks/useSubscription';
 import { isApiError } from '@/shared/api';
 import { usePageTitle } from '@/shared/lib/usePageTitle';
-import type { ScanRiskLevel, ScanVerdict } from '@/features/scanner/types/scanner';
+import type { ScanMacros, ScanRiskLevel, ScanVerdict } from '@/features/scanner/types/scanner';
 
 const VERDICT_CONFIG: Record<ScanVerdict, {
   bar: string;
@@ -62,9 +63,16 @@ const RISK_LABEL: Record<ScanRiskLevel, string> = {
 const UNKNOWN_FALLBACK =
   'No pudimos leer la etiqueta con claridad. Suele pasar por foto borrosa, poca luz, reflejos sobre el envase o texto cortado. Volvé a intentar enfocando la lista de ingredientes con buena iluminación.';
 
+const MACRO_FIELDS: { key: keyof ScanMacros; label: string; unit: string }[] = [
+  { key: 'calories', label: 'Cal',      unit: '' },
+  { key: 'protein_g', label: 'Proteína', unit: 'g' },
+  { key: 'carbs_g',   label: 'Carbo',    unit: 'g' },
+  { key: 'fat_g',     label: 'Grasa',    unit: 'g' },
+];
+
 function errorMessage(err: unknown): string {
   if (isApiError(err)) {
-    if (err.status === 429) return 'Llegaste al límite de 10 escaneos diarios. Volvé mañana.';
+    if (err.status === 429) return 'Alcanzaste el límite mensual de escaneos del plan Free. Se renueva a fin de mes.';
     if (err.status === 400) return `Imagen inválida: ${err.message}`;
     if (err.status === 401) return 'Tu sesión expiró. Iniciá sesión nuevamente.';
     if (err.status === 503) return 'Servicio no disponible. Intentá en un rato.';
@@ -76,8 +84,8 @@ function errorMessage(err: unknown): string {
 export default function ScannerPage() {
   usePageTitle('Escáner');
   const user = useAuthStore((s) => s.user);
-  const { analyze, result, isPending, error, scansRemaining, reset } = useScanner();
-  const { isPro } = useSubscription();
+  const { analyze, result, isPending, error, reset } = useScanner();
+  const { isPro, scanLimit, scansUsed, scansRemaining } = useSubscription();
 
   const cameraRef = useRef<HTMLInputElement>(null);
   const uploadRef = useRef<HTMLInputElement>(null);
@@ -96,7 +104,7 @@ export default function ScannerPage() {
     if (!isPro && isApiError(error) && error.status === 429) setShowUpgrade(true);
   }, [error, isPro]);
 
-  const atFreeLimit = !isPro && scansRemaining === 0;
+  const atFreeLimit = !isPro && scansRemaining <= 0;
 
   const openCamera = () => {
     setClientError(null);
@@ -133,7 +141,6 @@ export default function ScannerPage() {
 
   const displayError = clientError ?? (error ? errorMessage(error) : null);
   const verdictCfg = result ? VERDICT_CONFIG[result.verdict] : null;
-  const scansUsed = Math.max(0, 10 - scansRemaining);
 
   return (
     <MainLayout>
@@ -145,13 +152,21 @@ export default function ScannerPage() {
       <div className="px-6 pt-5 flex flex-col gap-5">
         <div
           className="flex justify-between items-center bg-white rounded-xl border-hairline px-4 py-2"
-          aria-label="Escaneos restantes hoy"
+          aria-label="Escaneos usados este mes"
         >
           <span className="t-micro">{isPro ? 'Plan Pro' : 'Plan gratuito'}</span>
           <span className="font-display font-semibold text-body-sm text-deep">
-            {isPro ? 'Escaneos ilimitados' : `${scansUsed}/10 escaneos usados hoy`}
+            {isPro ? 'Escaneos ilimitados' : `${scansUsed}/${scanLimit} escaneos usados este mes`}
           </span>
         </div>
+
+        <Link
+          to="/scanner/history"
+          className="self-end inline-flex items-center gap-1.5 font-sans text-caption font-semibold text-violet px-2 py-1 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet"
+        >
+          <History size={15} strokeWidth={1.8} aria-hidden="true" />
+          Ver historial
+        </Link>
 
         {/* Camera capture (rear camera on mobile) */}
         <input
@@ -295,6 +310,49 @@ export default function ScannerPage() {
                     </li>
                   ))}
                 </ul>
+              )}
+
+              {result.cross_contamination_warning && (
+                <p className="font-sans text-caption text-amber-900 bg-amber-50 border border-amber-200 rounded-md px-2 py-1.5 m-0">
+                  Posible contaminación cruzada en la elaboración.
+                </p>
+              )}
+
+              {result.macros && MACRO_FIELDS.some(({ key }) => result.macros?.[key] != null) && (
+                <div className="grid grid-cols-4 gap-2" aria-label="Macros estimados">
+                  {MACRO_FIELDS.map(({ key, label, unit }) => {
+                    const v = result.macros?.[key];
+                    if (v == null) return null;
+                    return (
+                      <div key={key} className="rounded-xl bg-lavender px-2 py-2 text-center">
+                        <p className="font-sans text-[11px] tracking-[0.06em] uppercase text-muted">{label}</p>
+                        <p className="font-display font-semibold text-body-sm text-deep mt-0.5">{v}{unit}</p>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+
+              {result.hidden_ingredients && result.hidden_ingredients.length > 0 && (
+                <div>
+                  <p className="t-micro mb-1">Ingredientes ocultos</p>
+                  <ul className="flex flex-wrap gap-[5px] p-0 m-0 list-none">
+                    {result.hidden_ingredients.map((h) => (
+                      <li key={h}><Pill variant="caution">{h}</Pill></li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {result.suggested_complements && result.suggested_complements.length > 0 && (
+                <div>
+                  <p className="t-micro mb-1">Complementos sugeridos</p>
+                  <ul className="flex flex-wrap gap-[5px] p-0 m-0 list-none">
+                    {result.suggested_complements.map((s) => (
+                      <li key={s}><Pill variant="ok">{s}</Pill></li>
+                    ))}
+                  </ul>
+                </div>
               )}
 
               <div className="flex gap-2 mt-1">

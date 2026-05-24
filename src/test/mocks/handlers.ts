@@ -360,6 +360,40 @@ export const handlers = [
     }),
   ),
 
+  http.get(`${API_BASE_URL}/scanner/history/`, () =>
+    HttpResponse.json({
+      count: 2,
+      next: null,
+      previous: null,
+      results: [
+        {
+          id: 7,
+          product_name: 'Galletas de arroz',
+          brand: 'Marca X',
+          verdict: 'ok',
+          risk_level: 'safe',
+          analysis_text: 'Sin TACC.',
+          triggered_conditions: [],
+          created_at: '2026-05-24T14:03:11Z',
+        },
+        {
+          id: 6,
+          product_name: 'Pan lactal',
+          brand: '',
+          verdict: 'no',
+          risk_level: 'contains',
+          analysis_text: 'Contiene gluten.',
+          triggered_conditions: ['celiac'],
+          created_at: '2026-05-23T10:00:00Z',
+        },
+      ],
+    }),
+  ),
+
+  http.delete(`${API_BASE_URL}/scanner/history/:id/`, () =>
+    new HttpResponse(null, { status: 204 }),
+  ),
+
   /* ── Insights ─────────────────────────────────────────────── */
 
   http.get(`${API_BASE_URL}/insights/weekly/`, () =>
@@ -415,8 +449,22 @@ export const handlers = [
 
   /* ── Payments / subscription ──────────────────────────────── */
 
-  http.get(`${API_BASE_URL}/users/subscription/`, () =>
-    HttpResponse.json({ plan: 'free', status: 'none', current_period_end: null }),
+  http.get(`${API_BASE_URL}/payments/subscription/`, () =>
+    HttpResponse.json({
+      data: {
+        plan: 'free',
+        status: 'active',
+        is_pro: false,
+        current_period_end: null,
+        period_end: null,
+        scans_used: 3,
+        scans_limit: 30,
+        scans_remaining: 27,
+        period: 'monthly',
+        resets_at: '2026-06-01T00:00:00Z',
+      },
+      message: 'Suscripción obtenida.',
+    }),
   ),
 
   http.get(`${API_BASE_URL}/payments/plans/`, () =>

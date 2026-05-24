@@ -17,8 +17,8 @@ import type {
 } from '@/features/payments/types/payments';
 import type { ApiError } from '@/shared/types/http';
 
-/** Daily scan cap for the free plan. Pro is unlimited. */
-export const FREE_DAILY_SCAN_LIMIT = 10;
+/** Fallback monthly scan cap for the free plan (backend is the source of truth). */
+export const FREE_MONTHLY_SCAN_LIMIT = 30;
 
 const SUBSCRIPTION_QUERY_KEY = ['subscription'] as const;
 
@@ -29,8 +29,13 @@ export interface UseSubscriptionResult {
   loading: boolean;
   error: string | null;
   isPro: boolean;
-  /** Free → 10, Pro → Infinity. */
+  /** Free → monthly cap (e.g. 30), Pro → Infinity. */
   scanLimit: number;
+  /** Monthly quota from the backend. remaining is Infinity for Pro. */
+  scansUsed: number;
+  scansRemaining: number;
+  /** ISO 8601 date the free quota resets (1st of next month), or null. */
+  resetsAt: string | null;
   refetch: () => void;
   /** Create a checkout session and redirect the browser to the hosted page. */
   checkout: (provider: CheckoutProvider, payload?: CheckoutPayload) => Promise<CheckoutResponse>;
@@ -39,7 +44,7 @@ export interface UseSubscriptionResult {
 }
 
 /**
- * Global subscription hook. Fetches GET /users/subscription/ (cached/shared via
+ * Global subscription hook. Fetches GET /payments/subscription/ (cached/shared via
  * React Query), mirrors the result into the Zustand store, keeps `user.isPro`
  * in sync, and exposes the checkout action. Mount once in App for the initial
  * load; every other caller reuses the same query + store.
@@ -49,7 +54,10 @@ export function useSubscription(): UseSubscriptionResult {
   const setSubscription = useSubscriptionStore((s) => s.setSubscription);
   const setLoading = useSubscriptionStore((s) => s.setLoading);
   const setError = useSubscriptionStore((s) => s.setError);
-  const { plan, status, period_end, loading, error } = useSubscriptionState();
+  const {
+    plan, status, period_end, loading, error,
+    isPro: isProState, scansUsed, scansLimit, scansRemaining, resetsAt,
+  } = useSubscriptionState();
 
   const query = useQuery({
     queryKey: SUBSCRIPTION_QUERY_KEY,
@@ -78,7 +86,7 @@ export function useSubscription(): UseSubscriptionResult {
   // nav/banner react. Only write when it actually changed (avoid update loops).
   useEffect(() => {
     if (!query.data) return;
-    const nextIsPro = query.data.plan === 'pro';
+    const nextIsPro = query.data.isPro;
     const store = useAuthStore.getState();
     if (store.user && store.user.isPro !== nextIsPro) {
       store.updateUser({ isPro: nextIsPro });
@@ -105,7 +113,11 @@ export function useSubscription(): UseSubscriptionResult {
     [checkoutMutation],
   );
 
-  const isPro = plan === 'pro';
+  const isPro = isProState || plan === 'pro';
+  const limit = scansLimit ?? FREE_MONTHLY_SCAN_LIMIT;
+  const remaining = isPro
+    ? Infinity
+    : scansRemaining ?? Math.max(0, limit - scansUsed);
 
   return {
     plan,
@@ -114,7 +126,10 @@ export function useSubscription(): UseSubscriptionResult {
     loading,
     error,
     isPro,
-    scanLimit: isPro ? Infinity : FREE_DAILY_SCAN_LIMIT,
+    scanLimit: isPro ? Infinity : limit,
+    scansUsed,
+    scansRemaining: remaining,
+    resetsAt,
     refetch: () => void query.refetch(),
     checkout,
     isCheckingOut: checkoutMutation.isPending,

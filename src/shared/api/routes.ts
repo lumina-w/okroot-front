@@ -37,6 +37,8 @@ export const apiRoutes = {
   },
   scanner: {
     analyze: '/scanner/analyze/',
+    history: '/scanner/history/',
+    historyDetail: (id: number | string) => `/scanner/history/${id}/`,
   },
   insights: {
     weekly: '/insights/weekly/',
@@ -52,10 +54,8 @@ export const apiRoutes = {
   sync: {
     batch: '/sync/batch/',
   },
-  users: {
-    subscription: '/users/subscription/',
-  },
   payments: {
+    subscription: '/payments/subscription/',
     plans: '/payments/plans/',
     checkout: (provider: CheckoutProvider) => `/payments/checkout/${provider}/`,
   },

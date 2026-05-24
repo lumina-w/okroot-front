@@ -44,10 +44,8 @@ describe('useScanner', () => {
     }
   });
 
-  it('analyze success unwraps ScanEntry + decrements quota', async () => {
+  it('analyze success unwraps ScanEntry', async () => {
     const { result } = renderHook(() => useScanner(), { wrapper: wrapper() });
-
-    expect(result.current.scansRemaining).toBe(10);
 
     await act(async () => {
       await result.current.analyze(makeFile(1024, 'image/jpeg'));
@@ -57,7 +55,6 @@ describe('useScanner', () => {
       expect(result.current.result?.verdict).toBe('no');
     });
     expect(result.current.result?.triggered_conditions).toEqual(['celiac']);
-    expect(result.current.scansRemaining).toBe(9);
   });
 
   it('rejects invalid file before hitting network', async () => {
@@ -84,10 +81,10 @@ describe('useScanner', () => {
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 
-  it('429 sets scansRemaining to 0 + surfaces error', async () => {
+  it('429 surfaces the monthly-limit error', async () => {
     server.use(
       http.post(`${API_BASE_URL}/scanner/analyze/`, () =>
-        HttpResponse.json({ detail: 'Daily limit exceeded' }, { status: 429 }),
+        HttpResponse.json({ detail: 'Límite mensual alcanzado.' }, { status: 429 }),
       ),
     );
 
@@ -99,11 +96,10 @@ describe('useScanner', () => {
       ).rejects.toMatchObject({ status: 429 });
     });
 
-    expect(result.current.scansRemaining).toBe(0);
     expect(result.current.error?.status).toBe(429);
   });
 
-  it('400 surfaces ApiError without changing quota', async () => {
+  it('400 surfaces ApiError', async () => {
     server.use(
       http.post(`${API_BASE_URL}/scanner/analyze/`, () =>
         HttpResponse.json(
@@ -120,6 +116,6 @@ describe('useScanner', () => {
         result.current.analyze(makeFile(1024, 'image/jpeg')),
       ).rejects.toMatchObject({ status: 400, message: 'Invalid image' });
     });
-    expect(result.current.scansRemaining).toBe(10);
+    expect(result.current.error?.status).toBe(400);
   });
 });

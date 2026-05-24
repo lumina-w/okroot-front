@@ -46,16 +46,28 @@ describe('useSubscription', () => {
     await waitFor(() => expect(result.current.loading).toBe(false));
     expect(result.current.plan).toBe('free');
     expect(result.current.isPro).toBe(false);
-    expect(result.current.scanLimit).toBe(10);
+    expect(result.current.scanLimit).toBe(30);
+    expect(result.current.scansUsed).toBe(3);
+    expect(result.current.scansRemaining).toBe(27);
   });
 
   it('reports Pro + unlimited scans when backend says pro', async () => {
     server.use(
-      http.get(`${API_BASE_URL}/users/subscription/`, () =>
+      http.get(`${API_BASE_URL}/payments/subscription/`, () =>
         HttpResponse.json({
-          plan: 'pro',
-          status: 'active',
-          current_period_end: '2026-12-31T00:00:00Z',
+          data: {
+            plan: 'pro',
+            status: 'active',
+            is_pro: true,
+            current_period_end: '2026-12-31T00:00:00Z',
+            period_end: '2026-12-31T00:00:00Z',
+            scans_used: 5,
+            scans_limit: null,
+            scans_remaining: null,
+            period: 'monthly',
+            resets_at: null,
+          },
+          message: 'ok',
         }),
       ),
     );

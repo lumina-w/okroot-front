@@ -28,7 +28,7 @@ describe('UpgradePrompt', () => {
   it('shows the scan-limit nudge with an upgrade CTA', () => {
     renderPrompt(true);
     expect(screen.getByText(/límite/i)).toBeInTheDocument();
-    expect(screen.getByText(/10 escaneos diarios/i)).toBeInTheDocument();
+    expect(screen.getByText(/30 escaneos mensuales/i)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Mejorar a Pro/i })).toBeInTheDocument();
   });
 

@@ -29,8 +29,8 @@ describe('PaymentSuccess', () => {
 
   it('shows the Pro success state once the subscription is active', async () => {
     server.use(
-      http.get(`${API_BASE_URL}/users/subscription/`, () =>
-        HttpResponse.json({ plan: 'pro', status: 'active', current_period_end: null }),
+      http.get(`${API_BASE_URL}/payments/subscription/`, () =>
+        HttpResponse.json({ data: { plan: 'pro', status: 'active', is_pro: true, current_period_end: null } }),
       ),
     );
 
@@ -44,8 +44,8 @@ describe('PaymentSuccess', () => {
 
   it('shows the processing state while the webhook is pending', () => {
     server.use(
-      http.get(`${API_BASE_URL}/users/subscription/`, () =>
-        HttpResponse.json({ plan: 'free', status: 'incomplete', current_period_end: null }),
+      http.get(`${API_BASE_URL}/payments/subscription/`, () =>
+        HttpResponse.json({ data: { plan: 'free', status: 'active', is_pro: false, current_period_end: null } }),
       ),
     );
 

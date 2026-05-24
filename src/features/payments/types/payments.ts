@@ -2,28 +2,39 @@
 
 export type Plan = 'free' | 'pro';
 
-/** Mirror of the backend subscription lifecycle states. */
-export type SubscriptionStatus =
-  | 'none'      // never subscribed
-  | 'active'    // paid + current
-  | 'trialing'
-  | 'past_due'  // payment failed, grace period
-  | 'canceled'  // ended / will not renew
-  | 'incomplete'; // checkout started, webhook not yet processed
+/**
+ * Backend subscription lifecycle. The API only emits active/cancelled/expired
+ * (free plan defaults to active); 'none' is the pre-load client default.
+ * Use {@link Subscription.isPro} or `plan` to tell free from pro — NOT status.
+ */
+export type SubscriptionStatus = 'none' | 'active' | 'cancelled' | 'expired';
 
 export interface Subscription {
   plan: Plan;
   status: SubscriptionStatus;
+  /** Authoritative pro flag from the backend (plan==pro && status==active). */
+  isPro: boolean;
   /** ISO 8601 end of the current paid period, or null for free. */
   periodEnd: string | null;
+  /** Monthly scan quota. limit/remaining are null for Pro (unlimited). */
+  scansUsed: number;
+  scansLimit: number | null;
+  scansRemaining: number | null;
+  /** ISO 8601 start of next month, when the free quota resets. */
+  resetsAt: string | null;
 }
 
-/** Wire shape of GET /users/subscription/ (snake_case). */
+/** Wire shape of GET /payments/subscription/ (snake_case, inside `data`). */
 export interface SubscriptionBackend {
   plan: Plan;
   status: SubscriptionStatus;
+  is_pro?: boolean;
   current_period_end?: string | null;
   period_end?: string | null;
+  scans_used?: number | null;
+  scans_limit?: number | null;
+  scans_remaining?: number | null;
+  resets_at?: string | null;
 }
 
 /* ── Pricing (server is the source of truth — never hardcode price) ── */

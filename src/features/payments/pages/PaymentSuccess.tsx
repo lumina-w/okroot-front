@@ -32,7 +32,16 @@ export default function PaymentSuccess() {
     let timer: ReturnType<typeof setTimeout> | null = null;
 
     const applyPro = (periodEnd: string | null) => {
-      setSubscription({ plan: 'pro', status: 'active', periodEnd });
+      setSubscription({
+        plan: 'pro',
+        status: 'active',
+        isPro: true,
+        periodEnd,
+        scansUsed: 0,
+        scansLimit: null,
+        scansRemaining: null,
+        resetsAt: null,
+      });
       const store = useAuthStore.getState();
       if (store.user && !store.user.isPro) store.updateUser({ isPro: true });
       setPhase('pro');

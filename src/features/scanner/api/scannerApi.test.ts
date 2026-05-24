@@ -140,3 +140,25 @@ describe('scannerApi.analyze', () => {
     expect(res.data.id).toBe('reused');
   });
 });
+
+describe('scannerApi history', () => {
+  beforeEach(() => {
+    configureApiAuth({
+      getAccessToken: () => 'access.tok',
+      refreshAccessToken: async () => null,
+      onUnauthorized: () => {},
+    });
+  });
+
+  it('listScans returns the paginated results', async () => {
+    const res = await scannerApi.listScans();
+    expect(res.count).toBe(2);
+    expect(res.results).toHaveLength(2);
+    expect(res.results[0].product_name).toBe('Galletas de arroz');
+    expect(res.results[0].verdict).toBe('ok');
+  });
+
+  it('deleteScan resolves on 204', async () => {
+    await expect(scannerApi.deleteScan(7)).resolves.toBeNull();
+  });
+});

@@ -13,7 +13,7 @@ interface UpgradePromptProps {
 
 const DEFAULT_TITLE = 'Llegaste al límite';
 const DEFAULT_MESSAGE =
-  'Alcanzaste los 10 escaneos diarios del plan Free. Mejorá a Pro para escaneos ilimitados.';
+  'Alcanzaste los 30 escaneos mensuales del plan Free. Mejorá a Pro para escaneos ilimitados.';
 
 /**
  * Modal nudging non-Pro users to upgrade (e.g. after the daily scan limit).
