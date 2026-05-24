@@ -60,9 +60,10 @@ export function mapStreak(b: StreakBackend): Streak {
 function mapGlycemicDay(b: GlycemicDayBackend): GlycemicDay {
   return {
     date:           b.date,
-    estimatedGl:    b.estimated_gl,
+    // Backend sends null on days without data; the domain type is number.
+    estimatedGl:    b.estimated_gl ?? 0,
     classification: b.classification,
-    totalCarbsG:    b.total_carbs_g,
+    totalCarbsG:    b.total_carbs_g ?? 0,
     hasRecipeData:  b.has_recipe_data,
   };
 }
@@ -70,7 +71,9 @@ function mapGlycemicDay(b: GlycemicDayBackend): GlycemicDay {
 export function mapGlycemicSummary(b: GlycemicSummaryBackend): GlycemicSummary {
   return {
     days:                  (b.days ?? []).map(mapGlycemicDay),
-    weeklyAvgGl:           b.weekly_avg_gl,
+    // Null when the week has no glycemic data — coalesce so the UI never calls
+    // .toFixed() on null (was crashing InsightsPage for diabetic users).
+    weeklyAvgGl:           b.weekly_avg_gl ?? 0,
     weeklyClassification:  b.weekly_classification,
     alert:                 b.alert ?? null,
   };

@@ -53,6 +53,25 @@ describe('insightsApi', () => {
     expect(g.alert).toBe('Dos días con carga alta esta semana');
   });
 
+  it('getGlycemic coalesces null GL values from an empty week', async () => {
+    server.use(
+      http.get(`${API_BASE_URL}/insights/glycemic/`, () =>
+        HttpResponse.json({
+          days: [{ date: '2026-05-13', estimated_gl: null, classification: 'low', total_carbs_g: null, has_recipe_data: false }],
+          weekly_avg_gl: null,
+          weekly_classification: 'low',
+          alert: null,
+        }),
+      ),
+    );
+    const g = await insightsApi.getGlycemic();
+    // Domain type is number — nulls must become 0 so the UI never .toFixed()s null.
+    expect(g.weeklyAvgGl).toBe(0);
+    expect(g.days[0].estimatedGl).toBe(0);
+    expect(g.days[0].totalCarbsG).toBe(0);
+    expect(() => g.weeklyAvgGl.toFixed(1)).not.toThrow();
+  });
+
   it('getGlycemic 403 surfaces error', async () => {
     server.use(
       http.get(`${API_BASE_URL}/insights/glycemic/`, () =>

@@ -25,6 +25,21 @@ function dayLabel(date: string): string {
 
 export function GlycemicWidget({ glycemic }: GlycemicWidgetProps) {
   const overallColor = getClassificationColor(glycemic.weeklyClassification);
+
+  if (glycemic.days.length === 0) {
+    return (
+      <div className="flex flex-col gap-3">
+        <div className="flex items-center gap-2">
+          <Activity size={18} color="var(--color-violet)" strokeWidth={1.8} aria-hidden="true" />
+          <h3 className="font-display font-semibold text-display-sm text-deep m-0">Carga glucémica</h3>
+        </div>
+        <p className="text-center text-muted py-6 font-sans text-body-sm">
+          Sin datos de carga glucémica esta semana.
+        </p>
+      </div>
+    );
+  }
+
   const maxGl = Math.max(...glycemic.days.map((d) => d.estimatedGl), 1);
 
   return (
