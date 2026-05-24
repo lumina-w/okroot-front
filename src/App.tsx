@@ -8,7 +8,6 @@ import { syncService } from '@/lib/sync';
 import { useSyncReconciliation } from '@/hooks/useSyncReconciliation';
 import { useSubscription } from '@/hooks/useSubscription';
 
-const LandingPage       = lazy(() => import('./pages/LandingPage'));
 const LoginPage         = lazy(() => import('./pages/LoginPage'));
 const RegisterPage      = lazy(() => import('./pages/RegisterPage'));
 const OnboardingPage    = lazy(() => import('./pages/OnboardingPage'));
@@ -52,11 +51,11 @@ export default function App() {
   return (
     <Suspense fallback={<FullPageSpinner />}>
       <Routes>
-        {/* Marketing landing — full-bleed, lives at base /root */}
-        <Route path="/" element={<LandingPage />} />
-
-        {/* Everything else runs inside the 448px device frame */}
+        {/* Everything runs inside the 448px device frame */}
         <Route element={<PhoneFrame />}>
+          {/* Root → login (auth flow redirects to /scanner when authed) */}
+          <Route path="/" element={<Navigate to="/login" replace />} />
+
           {/* Public */}
           <Route path="/login"          element={<LoginPage />} />
           <Route path="/register"       element={<RegisterPage />} />
