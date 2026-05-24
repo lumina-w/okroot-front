@@ -199,6 +199,24 @@ export default function ProfilePage() {
 
   const avatarInitial = (user?.name ?? 'A').slice(0, 1).toUpperCase();
 
+  // Enable "Guardar cambios" only when the form differs from the canonical
+  // profile. Weight/height are normalized to kg/cm (the stored unit) so a
+  // unit toggle alone doesn't count as a change.
+  const sameConditions = (a: Condition[], b: Condition[]) =>
+    a.length === b.length && a.every((x) => b.includes(x));
+  const curWeightKg = weight ? round1(weightUnit === 'lb' ? Number(weight) / LB_PER_KG : Number(weight)) : null;
+  const curHeightCm = height ? Math.round(heightUnit === 'm' ? Number(height) * 100 : Number(height)) : null;
+  const curAge = Number(age) || null;
+  const isDirty = Boolean(
+    user &&
+      (!sameConditions(conditions, conditionsFromUser(user)) ||
+        fitGoal !== (user.fitGoal ?? 'none') ||
+        curAge !== (user.age ?? null) ||
+        curWeightKg !== (user.weightKg ?? null) ||
+        curHeightCm !== (user.heightCm ?? null) ||
+        activity !== (user.activityLevel ?? 'sedentary')),
+  );
+
   return (
     <div className="screen min-h-dvh bg-cream pb-10 banner-pt">
       <div className="sticky banner-top z-20 bg-lavender/95 px-6 py-4 flex items-center justify-between border-b-hairline">
@@ -447,7 +465,7 @@ export default function ProfilePage() {
       <div className="mt-6 px-6 pt-6 pb-2 border-t-hairline flex flex-col gap-2">
         {saved && <Alert variant="success">Cambios guardados</Alert>}
         {saveError && <Alert variant="destructive">{saveError}</Alert>}
-        <Button onClick={handleSave} disabled={saving} aria-busy={saving} aria-label="Guardar cambios del perfil">
+        <Button onClick={handleSave} disabled={saving || !isDirty} aria-busy={saving} aria-label="Guardar cambios del perfil">
           {saving ? 'Guardando…' : 'Guardar cambios'}
         </Button>
         <button
