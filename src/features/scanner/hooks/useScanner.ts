@@ -7,7 +7,7 @@ import { connectivityManager } from '@/shared/connectivity/ConnectivityManager';
 import { saveScanToCache, savePendingOp } from '@/shared/db/db';
 import { assessImageQuality, fileToBase64, getMediaType, validateImageFile } from '@/shared/lib/imageUtils';
 import type { ApiError } from '@/shared/types/http';
-import type { AnalyzeResponse, ScanEntry } from '@/types/scanner';
+import type { AnalyzeResponse, ScanEntry } from '@/features/scanner/types/scanner';
 
 const SCAN_LIMIT_PER_DAY = 10;
 

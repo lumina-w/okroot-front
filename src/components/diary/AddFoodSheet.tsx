@@ -4,7 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 
 import { Sheet, Button, Input } from '@/shared/ui';
-import { useScannerStore } from '@/stores/scanner';
+import { useScannerStore } from '@/features/scanner/stores/scanner';
 import { useDiary } from '@/hooks/useDiary';
 import { mealTypeFromSlot } from '@/lib/diaryMapper';
 import { isApiError } from '@/shared/api';
