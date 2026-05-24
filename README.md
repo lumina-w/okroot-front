@@ -7,9 +7,9 @@
 
 > Root is a production-grade React PWA for personalized nutrition, built for people with celiac disease, diabetes, and lactose intolerance in LATAM. Scan any food label for an instant, profile-aware verdict, keep an offline-first food diary, browse recipes you can actually eat, and track weekly insights, all behind JWT authentication. Deploys to Netlify in one push.
 
-[![Live Demo](https://img.shields.io/badge/Live_Demo-wavival.dev/root-2A1650?style=for-the-badge&logo=netlify&logoColor=white)](https://wavival.dev/root/)
-[![API Docs](https://img.shields.io/badge/API_Docs-root--api.wavival.dev-2A1650?style=for-the-badge&logo=swagger&logoColor=white)](https://root-api.wavival.dev/api/docs/)
-[![Backend Repo](https://img.shields.io/badge/Backend_Repo-root--api-2A1650?style=for-the-badge&logo=github&logoColor=white)](https://github.com/wavival/root-api)
+[![Live Demo](https://img.shields.io/badge/Live_Demo-wavival.dev/root/login-407bff?style=for-the-badge&logo=netlify&logoColor=white)](https://wavival.dev/root/login)
+[![API Docs](https://img.shields.io/badge/API_Docs-root--api.wavival.dev-407bff?style=for-the-badge&logo=swagger&logoColor=white)](https://root-api.wavival.dev/api/docs/)
+[![Backend Repo](https://img.shields.io/badge/Backend_Repo-root--api-407bff?style=for-the-badge&logo=github&logoColor=white)](https://github.com/wavival/root-api)
 
 ## Table of contents
 
@@ -53,8 +53,8 @@ Related docs: [AGENTS.md](./AGENTS.md) · [docs/REPO-STATUS.md](./docs/REPO-STAT
 ## Local setup
 
 ```bash
-git clone git@github.com:wavival/root-front.git
-cd root-front
+git clone git@github.com:wavival/root-web.git
+cd root-web
 pnpm install
 cp .env.example .env.local       # point VITE_API_BASE_URL at your backend
 pnpm dev                         # http://localhost:5173/root/
@@ -208,11 +208,9 @@ Full, current detail in [docs/REPO-STATUS.md](./docs/REPO-STATUS.md). Highlights
 
 ## License
 
-This software is **proprietary**. Copyright © 2026 **Valentina Ramírez**. All rights reserved.
+**Proprietary, © 2026 Lúmina W S.A.S. All rights reserved.**
 
-No license is granted: you may not use, run, copy, modify, distribute, or create derivative works without the owner's prior written permission. Viewing this repository does not transfer any rights. See [LICENSE](./LICENSE) for the full terms.
-
-For licensing inquiries: wavival.dev@luminaw.co
+Root is **not** open source. It is proprietary software owned by Lúmina W S.A.S and licensed to end users on a subscription basis. No permission is granted to copy, modify, redistribute, sublicense, or contribute to this codebase without explicit written authorization from Lúmina W S.A.S. See the [LICENSE](./LICENSE) file for the full notice.
 
 ## Contact
 
