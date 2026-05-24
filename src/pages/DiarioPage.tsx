@@ -1,16 +1,16 @@
 import { useMemo, useState } from 'react';
 import { Activity, Droplets, Sparkles } from 'lucide-react';
 
-import { MainLayout } from '@/components/layout/MainLayout';
-import { Header, Card, Progress, MealAccordion, Button, Spinner, Input } from '@/components/ui';
+import { MainLayout } from '@/shared/layout/MainLayout';
+import { Header, Card, Progress, MealAccordion, Button, Spinner, Input } from '@/shared/ui';
 import { AddFoodSheet } from '@/components/diary/AddFoodSheet';
 import { useDiary, useDiaryWeek } from '@/hooks/useDiary';
 import { useHealthLog } from '@/hooks/useHealthLog';
 import { mealSlotFromType, todayIsoDate } from '@/lib/diaryMapper';
 import { isApiError } from '@/lib/api';
-import { usePageTitle } from '@/lib/usePageTitle';
+import { usePageTitle } from '@/shared/lib/usePageTitle';
 import type { MealEntry, SkinStatus, EnergyLevel } from '@/types/diary';
-import type { DiaryEntry, MealSlot } from '@/types';
+import type { DiaryEntry, MealSlot } from '@/shared/types';
 
 const WEEK_DAYS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
 

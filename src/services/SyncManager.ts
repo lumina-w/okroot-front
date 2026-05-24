@@ -4,9 +4,9 @@ import {
   countPendingOps,
   getPendingOps,
   updatePendingOp,
-} from '@/lib/db';
+} from '@/shared/db/db';
 import { syncStatusActions } from '@/stores/sync';
-import type { PendingOp } from '@/types/sync';
+import type { PendingOp } from '@/shared/types/sync';
 
 /** Drop synced ops older than this once a drain completes. */
 const SYNCED_TTL_MINUTES = 5;

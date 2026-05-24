@@ -16,10 +16,9 @@ import {
   mapWaterLog,
   mapWeeklySummary,
 } from './insightsMapper';
+import type { ApiError, ApiErrorCode } from '@/shared/types/http';
 import type {
   AddTriggerPayload,
-  ApiError,
-  ApiErrorCode,
   AuthResponse,
   LoginPayload,
   LogoutPayload,
@@ -69,7 +68,7 @@ import type {
 } from '@/types/recipes';
 import type { AnalyzeRequest, AnalyzeResponse } from '@/types/scanner';
 import type { ShoppingItem } from '@/types/shopping';
-import type { PendingOp } from '@/types/sync';
+import type { PendingOp } from '@/shared/types/sync';
 import type {
   CheckoutPayload,
   CheckoutProvider,
@@ -81,8 +80,8 @@ import type {
   SubscriptionBackend,
 } from '@/types/payments';
 
-export { decodeJWT, isTokenExpired, tokenExpiresAtMs, tokenUserId } from './jwtDecoder';
-export type { JWTPayload } from './jwtDecoder';
+export { decodeJWT, isTokenExpired, tokenExpiresAtMs, tokenUserId } from '@/shared/lib/jwtDecoder';
+export type { JWTPayload } from '@/shared/lib/jwtDecoder';
 export { normalizeError } from './errorNormalizer';
 export type { NormalizedError } from './errorNormalizer';
 

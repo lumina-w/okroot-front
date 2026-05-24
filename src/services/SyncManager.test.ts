@@ -9,7 +9,7 @@ import {
   db,
   getPendingOps,
   savePendingOp,
-} from '@/lib/db';
+} from '@/shared/db/db';
 import { server } from '@/test/mocks/server';
 
 beforeEach(async () => {

@@ -12,8 +12,8 @@ import {
   removeFavoriteFromCache,
   saveFavoriteToCache,
   saveRecipeToCache,
-} from '@/lib/db';
-import type { ApiError } from '@/types/auth';
+} from '@/shared/db/db';
+import type { ApiError } from '@/shared/types/http';
 import type { Recipe, RecipeFavorite } from '@/types/recipes';
 
 const newKey = (): string =>

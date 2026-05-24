@@ -8,9 +8,9 @@ import {
 } from '@tanstack/react-query';
 
 import { diaryApi } from '@/lib/api';
-import { saveHealthLogToCache } from '@/lib/db';
+import { saveHealthLogToCache } from '@/shared/db/db';
 import { todayIsoDate } from '@/lib/diaryMapper';
-import type { ApiError } from '@/types/auth';
+import type { ApiError } from '@/shared/types/http';
 import type {
   DailyHealthLog,
   HealthWeek,

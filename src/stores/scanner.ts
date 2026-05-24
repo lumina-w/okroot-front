@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 
-import type { ScanResult } from '@/types';
+import type { ScanResult } from '@/shared/types';
 
 interface ScannerState {
   currentResult: ScanResult | null;

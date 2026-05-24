@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 
-import { countPendingOps } from '@/lib/db';
-import { connectivityManager, type ConnectivityState } from '@/lib/connectivity';
+import { countPendingOps } from '@/shared/db/db';
+import { connectivityManager, type ConnectivityState } from '@/shared/connectivity/connectivity';
 
 const POLL_INTERVAL_MS = 5_000;
 

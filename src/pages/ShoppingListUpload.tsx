@@ -3,12 +3,12 @@ import { useNavigate } from 'react-router-dom';
 
 import { Download } from 'lucide-react';
 
-import { BackButton, Toast, type ToastMessage } from '@/components/ui';
+import { BackButton, Toast, type ToastMessage } from '@/shared/ui';
 import { UploadForm } from '@/components/shopping/UploadForm';
 import { useShoppingStore } from '@/stores/shoppingStore';
-import { connectivityManager } from '@/lib/connectivity';
+import { connectivityManager } from '@/shared/connectivity/connectivity';
 import { downloadShoppingTemplate } from '@/lib/shoppingCsv';
-import { usePageTitle } from '@/lib/usePageTitle';
+import { usePageTitle } from '@/shared/lib/usePageTitle';
 import type { ShoppingCsvRow } from '@/types/shopping';
 
 export default function ShoppingListUpload() {

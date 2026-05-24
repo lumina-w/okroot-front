@@ -4,9 +4,9 @@ import { z } from 'zod';
 import { Link, useNavigate } from 'react-router-dom';
 import { ChevronLeft, ArrowRight } from 'lucide-react';
 
-import { Button, Input } from '@/components/ui';
+import { Button, Input } from '@/shared/ui';
 import { useAuth } from '@/hooks/useAuth';
-import { usePageTitle } from '@/lib/usePageTitle';
+import { usePageTitle } from '@/shared/lib/usePageTitle';
 import { isApiError } from '@/lib/api';
 
 const schema = z

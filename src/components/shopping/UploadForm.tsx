@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { Upload, FileText, AlertTriangle } from 'lucide-react';
 
-import { Button } from '@/components/ui';
+import { Button } from '@/shared/ui';
 import { parseShoppingCsv } from '@/lib/shoppingCsv';
 import type { ShoppingCsvParseResult, ShoppingCsvRow } from '@/types/shopping';
 

@@ -2,10 +2,10 @@ import { useCallback, useState } from 'react';
 import { useMutation, type UseMutationResult } from '@tanstack/react-query';
 
 import { isApiError, scannerApi } from '@/lib/api';
-import { connectivityManager } from '@/lib/ConnectivityManager';
-import { saveScanToCache, savePendingOp } from '@/lib/db';
-import { assessImageQuality, fileToBase64, getMediaType, validateImageFile } from '@/lib/imageUtils';
-import type { ApiError } from '@/types/auth';
+import { connectivityManager } from '@/shared/connectivity/ConnectivityManager';
+import { saveScanToCache, savePendingOp } from '@/shared/db/db';
+import { assessImageQuality, fileToBase64, getMediaType, validateImageFile } from '@/shared/lib/imageUtils';
+import type { ApiError } from '@/shared/types/http';
 import type { AnalyzeResponse, ScanEntry } from '@/types/scanner';
 
 const SCAN_LIMIT_PER_DAY = 10;

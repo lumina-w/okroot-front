@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import { Button, Input } from '@/components/ui';
+import { Button, Input } from '@/shared/ui';
 import { useShoppingStore } from '@/stores/shoppingStore';
 import { SHOPPING_CATEGORIES, type ShoppingCategory } from '@/types/shopping';
 

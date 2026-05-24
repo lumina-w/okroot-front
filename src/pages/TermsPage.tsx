@@ -1,5 +1,5 @@
-import { BackButton } from '@/components/ui';
-import { usePageTitle } from '@/lib/usePageTitle';
+import { BackButton } from '@/shared/ui';
+import { usePageTitle } from '@/shared/lib/usePageTitle';
 
 export default function TermsPage() {
   usePageTitle('Términos y condiciones');

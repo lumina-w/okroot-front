@@ -1,4 +1,4 @@
-import { connectivityManager } from '@/lib/connectivity';
+import { connectivityManager } from '@/shared/connectivity/connectivity';
 import { syncManager } from '@/services/SyncManager';
 
 const SYNC_INTERVAL_MS = 30_000;

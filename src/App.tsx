@@ -1,9 +1,9 @@
 import { lazy, Suspense, useEffect } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 
-import { Spinner } from '@/components/ui';
-import { ProtectedRoute } from '@/components/ProtectedRoute';
-import { PhoneFrame } from '@/components/layout/PhoneFrame';
+import { Spinner } from '@/shared/ui';
+import { ProtectedRoute } from '@/shared/components/ProtectedRoute';
+import { PhoneFrame } from '@/shared/layout/PhoneFrame';
 import { syncService } from '@/lib/sync';
 import { useSyncReconciliation } from '@/hooks/useSyncReconciliation';
 import { useSubscription } from '@/hooks/useSubscription';

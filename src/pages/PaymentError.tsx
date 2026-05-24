@@ -1,9 +1,9 @@
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { XCircle } from 'lucide-react';
 
-import { MainLayout } from '@/components/layout/MainLayout';
-import { Header, Button } from '@/components/ui';
-import { usePageTitle } from '@/lib/usePageTitle';
+import { MainLayout } from '@/shared/layout/MainLayout';
+import { Header, Button } from '@/shared/ui';
+import { usePageTitle } from '@/shared/lib/usePageTitle';
 
 const REASON_MESSAGE: Record<string, string> = {
   cancelled: 'Cancelaste el pago. No se te cobró nada.',

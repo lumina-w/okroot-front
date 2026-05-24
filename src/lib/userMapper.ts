@@ -1,4 +1,4 @@
-import type { Condition } from '@/types';
+import type { Condition } from '@/shared/types';
 import type { User, UserProfile } from '@/types/auth';
 
 /* ── Backend ↔ frontend value mappings ───────────────────────── */

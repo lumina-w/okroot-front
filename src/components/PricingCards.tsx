@@ -1,6 +1,6 @@
 import { Check } from 'lucide-react';
 
-import { Card, Pill } from '@/components/ui';
+import { Card, Pill } from '@/shared/ui';
 import { CheckoutButton } from '@/components/CheckoutButton';
 import type { CheckoutProvider, PricingPlan } from '@/types/payments';
 

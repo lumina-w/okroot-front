@@ -2,13 +2,13 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ChevronLeft, ArrowRight, Wheat, Droplet, Milk } from 'lucide-react';
 
-import { Alert, Button, Input, Progress, SelectableCard } from '@/components/ui';
+import { Alert, Button, Input, Progress, SelectableCard } from '@/shared/ui';
 import { useAuthStore } from '@/stores/auth';
 import { useTriggers } from '@/hooks/useTriggers';
-import { usePageTitle } from '@/lib/usePageTitle';
+import { usePageTitle } from '@/shared/lib/usePageTitle';
 import { authApi, isApiError } from '@/lib/api';
-import { FIT_GOAL_MAP, ACTIVITY_LEVEL_MAP } from '@/lib/constants';
-import type { Condition } from '@/types';
+import { FIT_GOAL_MAP, ACTIVITY_LEVEL_MAP } from '@/shared/lib/constants';
+import type { Condition } from '@/shared/types';
 
 const TOTAL_STEPS = 4;
 

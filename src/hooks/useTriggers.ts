@@ -9,9 +9,9 @@ import {
 
 import { triggersApi } from '@/lib/api';
 import { useAuthStore } from '@/stores/auth';
+import type { ApiError } from '@/shared/types/http';
 import type {
   AddTriggerPayload,
-  ApiError,
   UserTrigger,
 } from '@/types/auth';
 

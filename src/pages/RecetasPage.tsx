@@ -2,12 +2,12 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Search, Heart, ShoppingCart, ListChecks, Info, ChevronLeft, ChevronRight } from 'lucide-react';
 
-import { MainLayout } from '@/components/layout/MainLayout';
-import { Header, Pill, Skeleton } from '@/components/ui';
+import { MainLayout } from '@/shared/layout/MainLayout';
+import { Header, Pill, Skeleton } from '@/shared/ui';
 import { useRecipes } from '@/hooks/useRecipes';
 import { isApiError } from '@/lib/api';
-import { usePageTitle } from '@/lib/usePageTitle';
-import { cn } from '@/lib/utils';
+import { usePageTitle } from '@/shared/lib/usePageTitle';
+import { cn } from '@/shared/lib/utils';
 import type { MealType } from '@/types/diary';
 import type { RecipeDifficulty, RecipeFilters } from '@/types/recipes';
 

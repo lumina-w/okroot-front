@@ -2,13 +2,13 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Plus, Upload, Download } from 'lucide-react';
 
-import { BackButton, Spinner } from '@/components/ui';
+import { BackButton, Spinner } from '@/shared/ui';
 import { ShoppingListItem } from '@/components/shopping/ShoppingListItem';
 import { AddItemForm } from '@/components/shopping/AddItemForm';
 import { useShoppingStore } from '@/stores/shoppingStore';
 import { visibleItems } from '@/lib/shoppingRotation';
 import { downloadShoppingTemplate } from '@/lib/shoppingCsv';
-import { usePageTitle } from '@/lib/usePageTitle';
+import { usePageTitle } from '@/shared/lib/usePageTitle';
 
 const PRIMARY_BTN =
   'inline-flex items-center justify-center gap-2 rounded-lg bg-deep px-5 py-3 font-sans text-body-sm font-semibold text-cream transition-colors duration-200 hover:bg-deep-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet';

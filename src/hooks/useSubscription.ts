@@ -15,7 +15,7 @@ import type {
   Plan,
   SubscriptionStatus,
 } from '@/types/payments';
-import type { ApiError } from '@/types/auth';
+import type { ApiError } from '@/shared/types/http';
 
 /** Daily scan cap for the free plan. Pro is unlimited. */
 export const FREE_DAILY_SCAN_LIMIT = 10;

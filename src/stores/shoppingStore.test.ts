@@ -3,7 +3,7 @@ import { describe, it, expect, beforeEach, vi, type Mock } from 'vitest';
 // In-memory fake of the Dexie layer (hoisted so vi.mock can use it).
 const h = vi.hoisted(() => ({ rows: [] as Record<string, unknown>[], seq: { n: 0 } }));
 
-vi.mock('@/lib/db', () => ({
+vi.mock('@/shared/db/db', () => ({
   generateIdempotencyKey: vi.fn(() => `key-${++h.seq.n}`),
   bulkAddShoppingItems: vi.fn(async (items: Record<string, unknown>[]) => {
     const ids: number[] = [];
@@ -27,12 +27,12 @@ vi.mock('@/lib/db', () => ({
 }));
 
 // Force offline so load() skips the server reconcile (pure local Dexie).
-vi.mock('@/lib/connectivity', () => ({
+vi.mock('@/shared/connectivity/connectivity', () => ({
   connectivityManager: { isOnline: () => false },
 }));
 
 import { useShoppingStore } from './shoppingStore';
-import * as db from '@/lib/db';
+import * as db from '@/shared/db/db';
 import type { ShoppingCsvRow } from '@/types/shopping';
 
 const savePendingOp = db.savePendingOp as Mock;

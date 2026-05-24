@@ -2,16 +2,16 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { LogOut, Wheat, Droplet, Milk } from 'lucide-react';
 
-import { Alert, BackButton, Button, Input, SelectableCard } from '@/components/ui';
+import { Alert, BackButton, Button, Input, SelectableCard } from '@/shared/ui';
 import { useAuth } from '@/hooks/useAuth';
 import { useTriggers } from '@/hooks/useTriggers';
 import { useAuthStore } from '@/stores/auth';
-import { usePageTitle } from '@/lib/usePageTitle';
+import { usePageTitle } from '@/shared/lib/usePageTitle';
 import { authApi, isApiError } from '@/lib/api';
 import { conditionsFromUser } from '@/lib/userMapper';
-import { FIT_GOAL_MAP, ACTIVITY_LEVEL_MAP } from '@/lib/constants';
+import { FIT_GOAL_MAP, ACTIVITY_LEVEL_MAP } from '@/shared/lib/constants';
 import type { TriggerCondition } from '@/types/auth';
-import type { Condition } from '@/types';
+import type { Condition } from '@/shared/types';
 
 const CONDITIONS: { id: Condition; title: string; subtitle: string; icon: React.ReactNode }[] = [
   { id: 'celiaca',   title: 'Celíaca',                  subtitle: 'Sin TACC en absolutamente todo',   icon: <Wheat   size={20} color="var(--color-violet)" strokeWidth={1.8} aria-hidden="true" /> },

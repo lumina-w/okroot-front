@@ -109,7 +109,7 @@ export function healthLogPayloadToBackend(p: SaveHealthLogPayload): Record<strin
 /* ── UI ↔ backend meal type mapping ─────────────────────────── */
 
 import type { MealType } from '@/types/diary';
-import type { MealSlot } from '@/types';
+import type { MealSlot } from '@/shared/types';
 
 const MEAL_FROM_UI: Record<MealSlot, MealType> = {
   desayuno: 'breakfast',

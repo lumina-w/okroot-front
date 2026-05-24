@@ -2,15 +2,15 @@ import { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Heart, Clock, ChefHat, Check } from 'lucide-react';
 
-import { BackButton, Button, Sheet, Pill, Spinner } from '@/components/ui';
-import { MEAL_TYPE_LABEL } from '@/lib/constants';
+import { BackButton, Button, Sheet, Pill, Spinner } from '@/shared/ui';
+import { MEAL_TYPE_LABEL } from '@/shared/lib/constants';
 import { useRecipeDetail } from '@/hooks/useRecipeDetail';
 import { useDiary } from '@/hooks/useDiary';
 import { mealSlotFromType, todayIsoDate } from '@/lib/diaryMapper';
 import { isApiError } from '@/lib/api';
-import { usePageTitle } from '@/lib/usePageTitle';
-import type { MealSlot } from '@/types';
-import { cn } from '@/lib/utils';
+import { usePageTitle } from '@/shared/lib/usePageTitle';
+import type { MealSlot } from '@/shared/types';
+import { cn } from '@/shared/lib/utils';
 
 const MEAL_SLOTS: { slot: MealSlot; emoji: string; label: string }[] = [
   { slot: 'desayuno', emoji: '☀️', label: MEAL_TYPE_LABEL.breakfast },

@@ -7,13 +7,13 @@ import {
 } from '@tanstack/react-query';
 
 import { authApi, isApiError } from '@/lib/api';
-import { clearUserData } from '@/lib/db';
+import { clearUserData } from '@/shared/db/db';
 import { useTokenRefresh } from '@/hooks/useTokenRefresh';
 import { useAuthStore } from '@/stores/auth';
 import { syncStatusActions } from '@/stores/sync';
 import { subscriptionActions } from '@/stores/subscription';
+import type { ApiError } from '@/shared/types/http';
 import type {
-  ApiError,
   AuthResponse,
   LoginPayload,
   RegisterPayload,

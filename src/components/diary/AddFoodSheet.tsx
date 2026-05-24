@@ -3,13 +3,13 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 
-import { Sheet, Button, Input } from '@/components/ui';
+import { Sheet, Button, Input } from '@/shared/ui';
 import { useScannerStore } from '@/stores/scanner';
 import { useDiary } from '@/hooks/useDiary';
 import { mealTypeFromSlot } from '@/lib/diaryMapper';
 import { isApiError } from '@/lib/api';
-import type { MealSlot } from '@/types';
-import { cn } from '@/lib/utils';
+import type { MealSlot } from '@/shared/types';
+import { cn } from '@/shared/lib/utils';
 
 interface AddFoodSheetProps {
   open: boolean;

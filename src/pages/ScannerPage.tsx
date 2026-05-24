@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { Camera, ImagePlus, CheckCircle, AlertTriangle, XCircle, HelpCircle } from 'lucide-react';
 
-import { MainLayout } from '@/components/layout/MainLayout';
-import { Header, Pill, Spinner, Button } from '@/components/ui';
+import { MainLayout } from '@/shared/layout/MainLayout';
+import { Header, Pill, Spinner, Button } from '@/shared/ui';
 import { UpgradePrompt } from '@/components/UpgradePrompt';
 import { useAuthStore } from '@/stores/auth';
 import { useScanner } from '@/hooks/useScanner';
 import { useSubscription } from '@/hooks/useSubscription';
 import { isApiError } from '@/lib/api';
-import { usePageTitle } from '@/lib/usePageTitle';
+import { usePageTitle } from '@/shared/lib/usePageTitle';
 import type { ScanRiskLevel, ScanVerdict } from '@/types/scanner';
 
 const VERDICT_CONFIG: Record<ScanVerdict, {

@@ -1,19 +1,19 @@
 import { useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
-import { MainLayout } from '@/components/layout/MainLayout';
-import { Header, Card, Skeleton, SkeletonCard } from '@/components/ui';
+import { MainLayout } from '@/shared/layout/MainLayout';
+import { Header, Card, Skeleton, SkeletonCard } from '@/shared/ui';
 import { AlertBanner } from '@/components/insights/AlertBanner';
 import { WeeklyChart } from '@/components/insights/WeeklyChart';
 import { StreakWidget } from '@/components/insights/StreakWidget';
 import { WaterLogWidget } from '@/components/insights/WaterLogWidget';
 import { GlycemicWidget } from '@/components/insights/GlycemicWidget';
 import { useInsights } from '@/hooks/useInsights';
-import { useStaggerReveal } from '@/hooks/useStaggerReveal';
+import { useStaggerReveal } from '@/shared/hooks/useStaggerReveal';
 import { useAuthStore } from '@/stores/auth';
 import { isApiError } from '@/lib/api';
 import { addDaysIso, isCurrentWeek, mondayOfIso } from '@/lib/diaryMapper';
-import { usePageTitle } from '@/lib/usePageTitle';
+import { usePageTitle } from '@/shared/lib/usePageTitle';
 
 function formatRange(from?: string, to?: string): string {
   if (!from || !to) return '';

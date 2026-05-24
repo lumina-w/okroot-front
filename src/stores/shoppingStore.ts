@@ -7,9 +7,9 @@ import {
   listShoppingItems,
   savePendingOp,
   updateShoppingItem,
-} from '@/lib/db';
+} from '@/shared/db/db';
 import { shoppingApi } from '@/lib/api';
-import { connectivityManager } from '@/lib/connectivity';
+import { connectivityManager } from '@/shared/connectivity/connectivity';
 import { currentWeekNumber, rowsToItems, visibleItems } from '@/lib/shoppingRotation';
 import type { ShoppingCsvRow, ShoppingItem } from '@/types/shopping';
 

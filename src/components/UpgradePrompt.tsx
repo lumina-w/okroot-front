@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { Crown, X } from 'lucide-react';
 
-import { Button } from '@/components/ui';
+import { Button } from '@/shared/ui';
 
 interface UpgradePromptProps {
   open: boolean;

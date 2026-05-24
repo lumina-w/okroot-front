@@ -5,8 +5,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { CheckCircle } from 'lucide-react';
 
-import { BrandMark, Button, Input, BackButton } from '@/components/ui';
-import { usePageTitle } from '@/lib/usePageTitle';
+import { BrandMark, Button, Input, BackButton } from '@/shared/ui';
+import { usePageTitle } from '@/shared/lib/usePageTitle';
 
 const schema = z.object({
   email: z.string().email('Ingresá un email válido'),

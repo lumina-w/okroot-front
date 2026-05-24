@@ -3,9 +3,9 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Link, useNavigate } from 'react-router-dom';
-import { BrandMark, Button, Input } from '@/components/ui';
+import { BrandMark, Button, Input } from '@/shared/ui';
 import { useAuth } from '@/hooks/useAuth';
-import { usePageTitle } from '@/lib/usePageTitle';
+import { usePageTitle } from '@/shared/lib/usePageTitle';
 import { isApiError } from '@/lib/api';
 
 const schema = z.object({

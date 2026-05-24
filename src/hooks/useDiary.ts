@@ -12,10 +12,10 @@ import {
   deleteMealFromCache,
   saveMealToCache,
   savePendingOp,
-} from '@/lib/db';
+} from '@/shared/db/db';
 import { mealEntryToBackend, todayIsoDate } from '@/lib/diaryMapper';
-import { connectivityManager } from '@/lib/ConnectivityManager';
-import type { ApiError } from '@/types/auth';
+import { connectivityManager } from '@/shared/connectivity/ConnectivityManager';
+import type { ApiError } from '@/shared/types/http';
 import type {
   CreateMealEntryPayload,
   DayLog,

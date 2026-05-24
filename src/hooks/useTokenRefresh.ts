@@ -1,8 +1,8 @@
 import { useEffect, useRef } from 'react';
 
 import { authApi } from '@/lib/api';
-import { tokenExpiresAtMs } from '@/lib/jwtDecoder';
-import { connectivityManager } from '@/lib/connectivity';
+import { tokenExpiresAtMs } from '@/shared/lib/jwtDecoder';
+import { connectivityManager } from '@/shared/connectivity/connectivity';
 import { useAuthStore } from '@/stores/auth';
 
 /** Refresh this many seconds before the access token expires. */

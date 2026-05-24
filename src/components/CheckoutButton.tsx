@@ -1,6 +1,6 @@
 import { CreditCard, Wallet } from 'lucide-react';
 
-import { Button } from '@/components/ui';
+import { Button } from '@/shared/ui';
 import type { CheckoutProvider } from '@/types/payments';
 
 const PROVIDER_META: Record<CheckoutProvider, { label: string; Icon: typeof CreditCard }> = {

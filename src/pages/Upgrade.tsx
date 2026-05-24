@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 
-import { MainLayout } from '@/components/layout/MainLayout';
-import { Header, Spinner, Toast, type ToastMessage } from '@/components/ui';
+import { MainLayout } from '@/shared/layout/MainLayout';
+import { Header, Spinner, Toast, type ToastMessage } from '@/shared/ui';
 import { PricingCards } from '@/components/PricingCards';
 import { SubscriptionBadge } from '@/components/SubscriptionBadge';
 import { paymentsApi, isApiError } from '@/lib/api';
 import { useSubscription } from '@/hooks/useSubscription';
-import { usePageTitle } from '@/lib/usePageTitle';
+import { usePageTitle } from '@/shared/lib/usePageTitle';
 import type { CheckoutProvider } from '@/types/payments';
 
 export default function Upgrade() {

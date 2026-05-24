@@ -10,7 +10,7 @@ import { useAuthStore } from '@/stores/auth';
 import { mapUserProfileToUser } from '@/lib/userMapper';
 import { server } from '@/test/mocks/server';
 import { API_BASE_URL } from '@/lib/api';
-import { db } from '@/lib/db';
+import { db } from '@/shared/db/db';
 import { fakeProfile } from '@/test/mocks/handlers';
 
 initAuthBridge();

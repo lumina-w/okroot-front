@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { Condition, OnboardingData } from '@/types';
+import type { Condition, OnboardingData } from '@/shared/types';
 import type { AuthResponse, PersistedAuth, User } from '@/types/auth';
 
 const CONDITION_LABELS: Record<Condition, string> = {

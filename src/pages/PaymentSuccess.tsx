@@ -2,12 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { CheckCircle2, Loader2 } from 'lucide-react';
 
-import { MainLayout } from '@/components/layout/MainLayout';
-import { Header, Button } from '@/components/ui';
+import { MainLayout } from '@/shared/layout/MainLayout';
+import { Header, Button } from '@/shared/ui';
 import { paymentsApi } from '@/lib/api';
 import { useAuthStore } from '@/stores/auth';
 import { useSubscriptionStore } from '@/stores/subscription';
-import { usePageTitle } from '@/lib/usePageTitle';
+import { usePageTitle } from '@/shared/lib/usePageTitle';
 
 /** Poll the subscription endpoint while the webhook is still being processed. */
 const POLL_INTERVAL_MS = 2500;

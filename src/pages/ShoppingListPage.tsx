@@ -2,11 +2,11 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronLeft, ChevronDown, Download, Plus } from 'lucide-react';
 
-import { Spinner, Button } from '@/components/ui';
+import { Spinner, Button } from '@/shared/ui';
 import { AddItemForm } from '@/components/shopping/AddItemForm';
 import { useRecipes } from '@/hooks/useRecipes';
 import { isApiError } from '@/lib/api';
-import { usePageTitle } from '@/lib/usePageTitle';
+import { usePageTitle } from '@/shared/lib/usePageTitle';
 
 const CHECK_STORAGE_KEY = 'root.shoppingList.checked';
 

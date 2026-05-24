@@ -34,6 +34,7 @@ export default [
         localStorage: 'readonly',
         sessionStorage: 'readonly',
         crypto: 'readonly',
+        createImageBitmap: 'readonly',
         fetch: 'readonly',
         URL: 'readonly',
         URLSearchParams: 'readonly',
