@@ -1,0 +1,37 @@
+import { lazy } from 'react';
+import type { RouteObject } from 'react-router-dom';
+
+import { ProtectedRoute } from '@/shared/components/ProtectedRoute';
+
+const LoginPage         = lazy(() => import('./pages/LoginPage'));
+const RegisterPage      = lazy(() => import('./pages/RegisterPage'));
+const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage'));
+const OnboardingPage    = lazy(() => import('./pages/OnboardingPage'));
+const ProfilePage       = lazy(() => import('./pages/ProfilePage'));
+
+export const authRoutes: RouteObject[] = [
+  // Public
+  { path: '/login', element: <LoginPage /> },
+  { path: '/register', element: <RegisterPage /> },
+  { path: '/reset-password', element: <ResetPasswordPage /> },
+
+  // Post-register only
+  {
+    path: '/onboarding',
+    element: (
+      <ProtectedRoute>
+        <OnboardingPage />
+      </ProtectedRoute>
+    ),
+  },
+
+  // Authenticated
+  {
+    path: '/perfil',
+    element: (
+      <ProtectedRoute>
+        <ProfilePage />
+      </ProtectedRoute>
+    ),
+  },
+];

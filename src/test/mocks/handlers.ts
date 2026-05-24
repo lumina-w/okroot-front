@@ -1,7 +1,7 @@
 import { http, HttpResponse } from 'msw';
 
-import { API_BASE_URL } from '@/lib/api';
-import type { User, UserProfile } from '@/types/auth';
+import { API_BASE_URL } from '@/shared/api';
+import type { User, UserProfile } from '@/features/auth/types/auth';
 
 export const fakeUser: User = {
   id: 'u_1',

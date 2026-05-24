@@ -1,0 +1,39 @@
+import { request, apiRoutes } from '@/shared/api';
+import type { PendingOp } from '@/shared/types/sync';
+
+export const SYNC_BATCH_MAX = 100;
+
+interface BatchSyncItem {
+  index: number;
+  idempotency_key?: string;
+  result?: { id?: number | string | null; [key: string]: unknown } | null;
+}
+
+interface BatchSyncError {
+  index: number;
+  error?: string;
+}
+
+interface BatchSyncResponse {
+  synced: BatchSyncItem[];
+  failed: BatchSyncError[];
+}
+
+export const syncApi = {
+  batchSync(ops: (PendingOp & { id: number })[]): Promise<BatchSyncResponse> {
+    if (ops.length > SYNC_BATCH_MAX) {
+      throw new Error(`Batch exceeds max ${SYNC_BATCH_MAX} operations`);
+    }
+    return request<BatchSyncResponse>(apiRoutes.sync.batch, {
+      method: 'POST',
+      body: {
+        operations: ops.map((op) => ({
+          idempotency_key: op.idempotencyKey,
+          type: op.type,
+          endpoint: op.endpoint,
+          payload: op.payload,
+        })),
+      },
+    });
+  },
+};
