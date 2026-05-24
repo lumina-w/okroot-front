@@ -3,12 +3,12 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 import { MainLayout } from '@/shared/layout/MainLayout';
 import { Header, Card, Skeleton, SkeletonCard } from '@/shared/ui';
-import { AlertBanner } from '@/components/insights/AlertBanner';
-import { WeeklyChart } from '@/components/insights/WeeklyChart';
-import { StreakWidget } from '@/components/insights/StreakWidget';
-import { WaterLogWidget } from '@/components/insights/WaterLogWidget';
-import { GlycemicWidget } from '@/components/insights/GlycemicWidget';
-import { useInsights } from '@/hooks/useInsights';
+import { AlertBanner } from '@/features/insights/components/AlertBanner';
+import { WeeklyChart } from '@/features/insights/components/WeeklyChart';
+import { StreakWidget } from '@/features/insights/components/StreakWidget';
+import { WaterLogWidget } from '@/features/insights/components/WaterLogWidget';
+import { GlycemicWidget } from '@/features/insights/components/GlycemicWidget';
+import { useInsights } from '@/features/insights/hooks/useInsights';
 import { useStaggerReveal } from '@/shared/hooks/useStaggerReveal';
 import { useAuthStore } from '@/features/auth/stores/auth';
 import { isApiError } from '@/shared/api';

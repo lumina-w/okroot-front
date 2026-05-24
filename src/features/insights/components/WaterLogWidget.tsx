@@ -1,7 +1,7 @@
 import { Droplet } from 'lucide-react';
 
 import { Progress } from '@/shared/ui';
-import type { WaterLog } from '@/types/insights';
+import type { WaterLog } from '@/features/insights/types/insights';
 
 interface WaterLogWidgetProps {
   water: WaterLog | undefined;

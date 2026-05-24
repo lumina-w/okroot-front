@@ -1,6 +1,6 @@
 import { Flame, Trophy, Calendar } from 'lucide-react';
 
-import type { Streak } from '@/types/insights';
+import type { Streak } from '@/features/insights/types/insights';
 
 interface StreakWidgetProps {
   streak: Streak | undefined;

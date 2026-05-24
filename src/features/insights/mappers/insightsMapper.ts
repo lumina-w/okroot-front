@@ -11,7 +11,7 @@ import type {
   WeeklyDayBackend,
   WeeklySummary,
   WeeklySummaryBackend,
-} from '@/types/insights';
+} from '@/features/insights/types/insights';
 
 function mapWeeklyDay(b: WeeklyDayBackend): WeeklyDay {
   return {

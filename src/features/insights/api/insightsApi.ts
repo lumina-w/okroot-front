@@ -4,7 +4,7 @@ import {
   mapStreak,
   mapWaterLog,
   mapWeeklySummary,
-} from '@/lib/insightsMapper';
+} from '@/features/insights/mappers/insightsMapper';
 import type {
   GlycemicSummary,
   GlycemicSummaryBackend,
@@ -14,7 +14,7 @@ import type {
   WaterLogBackend,
   WeeklySummary,
   WeeklySummaryBackend,
-} from '@/types/insights';
+} from '@/features/insights/types/insights';
 
 export const insightsApi = {
   getWeekly(weekAnchor?: string): Promise<WeeklySummary> {

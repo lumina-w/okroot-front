@@ -1,4 +1,4 @@
-import type { WeeklyDay } from '@/types/insights';
+import type { WeeklyDay } from '@/features/insights/types/insights';
 
 interface WeeklyChartProps {
   days: WeeklyDay[];

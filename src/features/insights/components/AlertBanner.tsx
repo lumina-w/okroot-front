@@ -1,6 +1,6 @@
 import { AlertTriangle, Info } from 'lucide-react';
 
-import { getAlertColor, type SkinAlert } from '@/types/insights';
+import { getAlertColor, type SkinAlert } from '@/features/insights/types/insights';
 
 interface AlertBannerProps {
   alerts: string[];

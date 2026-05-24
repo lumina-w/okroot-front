@@ -16,7 +16,7 @@ import type {
   Streak,
   WaterLog,
   WeeklySummary,
-} from '@/types/insights';
+} from '@/features/insights/types/insights';
 
 export interface UseInsightsResult {
   weekly: WeeklySummary | undefined;

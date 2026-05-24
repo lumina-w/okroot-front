@@ -1,6 +1,6 @@
 import { Activity } from 'lucide-react';
 
-import { getClassificationColor, type GlycemicSummary } from '@/types/insights';
+import { getClassificationColor, type GlycemicSummary } from '@/features/insights/types/insights';
 
 interface GlycemicWidgetProps {
   glycemic: GlycemicSummary;
