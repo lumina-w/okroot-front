@@ -1,11 +1,11 @@
-import { SYNC_BATCH_MAX, syncApi } from '@/lib/api';
+import { SYNC_BATCH_MAX, syncApi } from '@/shared/sync/syncApi';
 import {
   clearOldSyncedOps,
   countPendingOps,
   getPendingOps,
   updatePendingOp,
 } from '@/shared/db/db';
-import { syncStatusActions } from '@/stores/sync';
+import { syncStatusActions } from '@/shared/sync/store';
 import type { PendingOp } from '@/shared/types/sync';
 
 /** Drop synced ops older than this once a drain completes. */

@@ -7,7 +7,7 @@ import {
   type UseQueryResult,
 } from '@tanstack/react-query';
 
-import { triggersApi } from '@/lib/api';
+import { triggersApi } from '@/features/auth/api/authApi';
 import { useAuthStore } from '@/stores/auth';
 import type { ApiError } from '@/shared/types/http';
 import type {

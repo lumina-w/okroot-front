@@ -5,7 +5,7 @@ import { ChevronLeft, ChevronDown, Download, Plus } from 'lucide-react';
 import { Spinner, Button } from '@/shared/ui';
 import { AddItemForm } from '@/components/shopping/AddItemForm';
 import { useRecipes } from '@/hooks/useRecipes';
-import { isApiError } from '@/lib/api';
+import { isApiError } from '@/shared/api';
 import { usePageTitle } from '@/shared/lib/usePageTitle';
 
 const CHECK_STORAGE_KEY = 'root.shoppingList.checked';

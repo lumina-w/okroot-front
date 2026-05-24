@@ -7,7 +7,7 @@ import { http, HttpResponse } from 'msw';
 import PaymentSuccess from './PaymentSuccess';
 import { useSubscriptionStore } from '@/stores/subscription';
 import { server } from '@/test/mocks/server';
-import { API_BASE_URL } from '@/lib/api';
+import { API_BASE_URL } from '@/shared/api';
 
 function renderAt(url: string) {
   const queryClient = new QueryClient({

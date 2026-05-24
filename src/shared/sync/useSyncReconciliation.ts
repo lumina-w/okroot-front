@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 
-import { syncManager } from '@/services/SyncManager';
+import { syncManager } from '@/shared/sync/SyncManager';
 
 /**
  * Offline-first reconciliation: once a batch drains successfully, the server is

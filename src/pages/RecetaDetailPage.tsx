@@ -7,7 +7,7 @@ import { MEAL_TYPE_LABEL } from '@/shared/lib/constants';
 import { useRecipeDetail } from '@/hooks/useRecipeDetail';
 import { useDiary } from '@/hooks/useDiary';
 import { mealSlotFromType, todayIsoDate } from '@/lib/diaryMapper';
-import { isApiError } from '@/lib/api';
+import { isApiError } from '@/shared/api';
 import { usePageTitle } from '@/shared/lib/usePageTitle';
 import type { MealSlot } from '@/shared/types';
 import { cn } from '@/shared/lib/utils';

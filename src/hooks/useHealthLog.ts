@@ -7,7 +7,7 @@ import {
   type UseQueryResult,
 } from '@tanstack/react-query';
 
-import { diaryApi } from '@/lib/api';
+import { diaryApi } from '@/features/diary/api/diaryApi';
 import { saveHealthLogToCache } from '@/shared/db/db';
 import { todayIsoDate } from '@/lib/diaryMapper';
 import type { ApiError } from '@/shared/types/http';

@@ -1,7 +1,8 @@
 import { useCallback, useState } from 'react';
 import { useMutation, type UseMutationResult } from '@tanstack/react-query';
 
-import { isApiError, scannerApi } from '@/lib/api';
+import { isApiError } from '@/shared/api';
+import { scannerApi } from '@/features/scanner/api/scannerApi';
 import { connectivityManager } from '@/shared/connectivity/ConnectivityManager';
 import { saveScanToCache, savePendingOp } from '@/shared/db/db';
 import { assessImageQuality, fileToBase64, getMediaType, validateImageFile } from '@/shared/lib/imageUtils';

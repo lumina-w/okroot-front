@@ -6,11 +6,12 @@ import {
   type UseMutationResult,
 } from '@tanstack/react-query';
 
-import { authApi, isApiError } from '@/lib/api';
+import { isApiError } from '@/shared/api';
+import { authApi } from '@/features/auth/api/authApi';
 import { clearUserData } from '@/shared/db/db';
-import { useTokenRefresh } from '@/hooks/useTokenRefresh';
+import { useTokenRefresh } from '@/shared/sync/useTokenRefresh';
 import { useAuthStore } from '@/stores/auth';
-import { syncStatusActions } from '@/stores/sync';
+import { syncStatusActions } from '@/shared/sync/store';
 import { subscriptionActions } from '@/stores/subscription';
 import type { ApiError } from '@/shared/types/http';
 import type {

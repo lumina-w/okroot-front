@@ -7,7 +7,7 @@ import { Sheet, Button, Input } from '@/shared/ui';
 import { useScannerStore } from '@/stores/scanner';
 import { useDiary } from '@/hooks/useDiary';
 import { mealTypeFromSlot } from '@/lib/diaryMapper';
-import { isApiError } from '@/lib/api';
+import { isApiError } from '@/shared/api';
 import type { MealSlot } from '@/shared/types';
 import { cn } from '@/shared/lib/utils';
 

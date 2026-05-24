@@ -7,7 +7,8 @@ import {
   type UseQueryResult,
 } from '@tanstack/react-query';
 
-import { diaryApi, isApiError } from '@/lib/api';
+import { isApiError } from '@/shared/api';
+import { diaryApi } from '@/features/diary/api/diaryApi';
 import {
   deleteMealFromCache,
   saveMealToCache,

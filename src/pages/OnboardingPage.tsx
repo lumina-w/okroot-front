@@ -6,7 +6,8 @@ import { Alert, Button, Input, Progress, SelectableCard } from '@/shared/ui';
 import { useAuthStore } from '@/stores/auth';
 import { useTriggers } from '@/hooks/useTriggers';
 import { usePageTitle } from '@/shared/lib/usePageTitle';
-import { authApi, isApiError } from '@/lib/api';
+import { isApiError } from '@/shared/api';
+import { authApi } from '@/features/auth/api/authApi';
 import { FIT_GOAL_MAP, ACTIVITY_LEVEL_MAP } from '@/shared/lib/constants';
 import type { Condition } from '@/shared/types';
 

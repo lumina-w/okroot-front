@@ -8,7 +8,7 @@ import {
   type UseQueryResult,
 } from '@tanstack/react-query';
 
-import { recipesApi } from '@/lib/api';
+import { recipesApi } from '@/features/recipes/api/recipesApi';
 import {
   removeFavoriteFromCache,
   saveFavoriteToCache,

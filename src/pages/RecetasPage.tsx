@@ -5,7 +5,7 @@ import { Search, Heart, ShoppingCart, ListChecks, Info, ChevronLeft, ChevronRigh
 import { MainLayout } from '@/shared/layout/MainLayout';
 import { Header, Pill, Skeleton } from '@/shared/ui';
 import { useRecipes } from '@/hooks/useRecipes';
-import { isApiError } from '@/lib/api';
+import { isApiError } from '@/shared/api';
 import { usePageTitle } from '@/shared/lib/usePageTitle';
 import { cn } from '@/shared/lib/utils';
 import type { MealType } from '@/types/diary';

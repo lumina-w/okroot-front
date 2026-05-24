@@ -5,7 +5,7 @@ import {
   type UseMutationResult,
 } from '@tanstack/react-query';
 
-import { paymentsApi } from '@/lib/api';
+import { paymentsApi } from '@/features/payments/api/paymentsApi';
 import { useAuthStore } from '@/stores/auth';
 import { useSubscriptionState, useSubscriptionStore } from '@/stores/subscription';
 import type {

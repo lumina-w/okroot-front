@@ -2,7 +2,8 @@ import { describe, expect, it, beforeEach, afterEach, vi } from 'vitest';
 import { http, HttpResponse } from 'msw';
 
 import { syncManager } from './SyncManager';
-import { configureApiAuth, API_BASE_URL, syncApi, SYNC_BATCH_MAX } from '@/lib/api';
+import { configureApiAuth, API_BASE_URL } from '@/shared/api';
+import { syncApi, SYNC_BATCH_MAX } from '@/shared/sync/syncApi';
 import {
   clearPendingOps,
   countPendingOps,

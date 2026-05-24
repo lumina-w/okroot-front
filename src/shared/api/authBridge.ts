@@ -1,4 +1,5 @@
-import { authApi, configureApiAuth } from './api';
+import { configureApiAuth } from '@/shared/api/client';
+import { authApi } from '@/features/auth/api/authApi';
 import { useAuthStore } from '@/stores/auth';
 
 let initialized = false;

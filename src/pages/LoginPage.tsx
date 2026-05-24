@@ -6,7 +6,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { BrandMark, Button, Input } from '@/shared/ui';
 import { useAuth } from '@/hooks/useAuth';
 import { usePageTitle } from '@/shared/lib/usePageTitle';
-import { isApiError } from '@/lib/api';
+import { isApiError } from '@/shared/api';
 
 const schema = z.object({
   email:    z.string().email('Email no válido'),

@@ -7,7 +7,7 @@ import { ChevronLeft, ArrowRight } from 'lucide-react';
 import { Button, Input } from '@/shared/ui';
 import { useAuth } from '@/hooks/useAuth';
 import { usePageTitle } from '@/shared/lib/usePageTitle';
-import { isApiError } from '@/lib/api';
+import { isApiError } from '@/shared/api';
 
 const schema = z
   .object({

@@ -3,8 +3,8 @@ import { CloudOff, RefreshCw, AlertCircle, Check, Loader2 } from 'lucide-react';
 
 import { countPendingOps } from '@/shared/db/db';
 import { connectivityManager } from '@/shared/connectivity/connectivity';
-import { syncManager } from '@/services/SyncManager';
-import { useSyncStatus } from '@/stores/sync';
+import { syncManager } from '@/shared/sync/SyncManager';
+import { useSyncStatus } from '@/shared/sync/store';
 
 interface Counts {
   pending: number;

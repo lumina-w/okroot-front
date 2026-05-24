@@ -1,7 +1,8 @@
 import { describe, expect, it, beforeEach } from 'vitest';
 import { http, HttpResponse } from 'msw';
 
-import { configureApiAuth, diaryApi, isApiError, API_BASE_URL } from './api';
+import { configureApiAuth, isApiError, API_BASE_URL } from '@/shared/api';
+import { diaryApi } from './diaryApi';
 import { server } from '@/test/mocks/server';
 
 describe('diaryApi', () => {

@@ -5,7 +5,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 import App from './App';
 import { ErrorBoundary } from '@/shared/components/ErrorBoundary';
-import { initAuthBridge } from './lib/authBridge';
+import { initAuthBridge } from '@/shared/api';
 import './styles/globals.css';
 
 initAuthBridge();

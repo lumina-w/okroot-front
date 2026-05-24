@@ -1,9 +1,10 @@
 import { describe, expect, it, beforeEach } from 'vitest';
 
-import { authApi, configureApiAuth, isApiError, request } from './api';
+import { configureApiAuth, isApiError, request } from '@/shared/api';
+import { authApi } from '@/features/auth/api/authApi';
 import { server } from '@/test/mocks/server';
 import { http, HttpResponse } from 'msw';
-import { API_BASE_URL } from './api';
+import { API_BASE_URL } from '@/shared/api';
 import { fakeAccess, fakeRefresh } from '@/test/mocks/handlers';
 
 describe('api fetch wrapper', () => {

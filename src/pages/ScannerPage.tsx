@@ -7,7 +7,7 @@ import { UpgradePrompt } from '@/components/UpgradePrompt';
 import { useAuthStore } from '@/stores/auth';
 import { useScanner } from '@/hooks/useScanner';
 import { useSubscription } from '@/hooks/useSubscription';
-import { isApiError } from '@/lib/api';
+import { isApiError } from '@/shared/api';
 import { usePageTitle } from '@/shared/lib/usePageTitle';
 import type { ScanRiskLevel, ScanVerdict } from '@/types/scanner';
 

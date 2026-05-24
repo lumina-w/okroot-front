@@ -1,7 +1,8 @@
 import { describe, expect, it, beforeEach } from 'vitest';
 import { http, HttpResponse } from 'msw';
 
-import { configureApiAuth, scannerApi, isApiError, API_BASE_URL } from './api';
+import { configureApiAuth, isApiError, API_BASE_URL } from '@/shared/api';
+import { scannerApi } from './scannerApi';
 import { server } from '@/test/mocks/server';
 
 describe('scannerApi.analyze', () => {

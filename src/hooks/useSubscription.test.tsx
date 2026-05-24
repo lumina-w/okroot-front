@@ -5,12 +5,12 @@ import { http, HttpResponse } from 'msw';
 import type { PropsWithChildren } from 'react';
 
 import { useSubscription } from './useSubscription';
-import { initAuthBridge } from '@/lib/authBridge';
+import { initAuthBridge } from '@/shared/api';
 import { useAuthStore } from '@/stores/auth';
 import { useSubscriptionStore } from '@/stores/subscription';
 import { mapUserProfileToUser } from '@/lib/userMapper';
 import { server } from '@/test/mocks/server';
-import { API_BASE_URL } from '@/lib/api';
+import { API_BASE_URL } from '@/shared/api';
 import { fakeProfile } from '@/test/mocks/handlers';
 
 initAuthBridge();

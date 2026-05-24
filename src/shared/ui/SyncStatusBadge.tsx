@@ -1,5 +1,5 @@
 import { Pill } from './Pill';
-import { usePendingCount } from '@/hooks/usePendingCount';
+import { usePendingCount } from '@/shared/sync/usePendingCount';
 
 interface SyncStatusBadgeProps {
   className?: string;

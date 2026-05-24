@@ -6,9 +6,9 @@ import type { PropsWithChildren } from 'react';
 
 import { useAuth } from './useAuth';
 import { useAuthStore } from '@/stores/auth';
-import { initAuthBridge } from '@/lib/authBridge';
+import { initAuthBridge } from '@/shared/api';
 import { server } from '@/test/mocks/server';
-import { API_BASE_URL } from '@/lib/api';
+import { API_BASE_URL } from '@/shared/api';
 import { fakeUser } from '@/test/mocks/handlers';
 
 function makeAccessToken(expSecondsFromNow: number): string {

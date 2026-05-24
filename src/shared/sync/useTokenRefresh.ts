@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 
-import { authApi } from '@/lib/api';
+import { authApi } from '@/features/auth/api/authApi';
 import { tokenExpiresAtMs } from '@/shared/lib/jwtDecoder';
 import { connectivityManager } from '@/shared/connectivity/connectivity';
 import { useAuthStore } from '@/stores/auth';

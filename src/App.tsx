@@ -4,8 +4,8 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import { Spinner } from '@/shared/ui';
 import { ProtectedRoute } from '@/shared/components/ProtectedRoute';
 import { PhoneFrame } from '@/shared/layout/PhoneFrame';
-import { syncService } from '@/lib/sync';
-import { useSyncReconciliation } from '@/hooks/useSyncReconciliation';
+import { syncService } from '@/shared/sync/syncService';
+import { useSyncReconciliation } from '@/shared/sync/useSyncReconciliation';
 import { useSubscription } from '@/hooks/useSubscription';
 
 const LoginPage         = lazy(() => import('./pages/LoginPage'));

@@ -4,7 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { PropsWithChildren } from 'react';
 
 import { useHealthLog } from './useHealthLog';
-import { initAuthBridge } from '@/lib/authBridge';
+import { initAuthBridge } from '@/shared/api';
 import { useAuthStore } from '@/stores/auth';
 import { mapUserProfileToUser } from '@/lib/userMapper';
 import { fakeProfile } from '@/test/mocks/handlers';
