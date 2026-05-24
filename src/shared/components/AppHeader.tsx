@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/features/auth/stores/auth';
 import { BrandMark } from '@/shared/ui';
 
 function initialsOf(name: string | undefined): string {

@@ -3,8 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { ChevronLeft, ArrowRight, Wheat, Droplet, Milk } from 'lucide-react';
 
 import { Alert, Button, Input, Progress, SelectableCard } from '@/shared/ui';
-import { useAuthStore } from '@/stores/auth';
-import { useTriggers } from '@/hooks/useTriggers';
+import { useAuthStore } from '@/features/auth/stores/auth';
+import { useTriggers } from '@/features/auth/hooks/useTriggers';
 import { usePageTitle } from '@/shared/lib/usePageTitle';
 import { isApiError } from '@/shared/api';
 import { authApi } from '@/features/auth/api/authApi';

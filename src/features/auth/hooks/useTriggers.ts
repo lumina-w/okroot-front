@@ -8,12 +8,12 @@ import {
 } from '@tanstack/react-query';
 
 import { triggersApi } from '@/features/auth/api/authApi';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/features/auth/stores/auth';
 import type { ApiError } from '@/shared/types/http';
 import type {
   AddTriggerPayload,
   UserTrigger,
-} from '@/types/auth';
+} from '@/features/auth/types/auth';
 
 export interface UseTriggersResult {
   triggers: UserTrigger[];

@@ -5,8 +5,8 @@ import type { PropsWithChildren } from 'react';
 
 import { useHealthLog } from './useHealthLog';
 import { initAuthBridge } from '@/shared/api';
-import { useAuthStore } from '@/stores/auth';
-import { mapUserProfileToUser } from '@/lib/userMapper';
+import { useAuthStore } from '@/features/auth/stores/auth';
+import { mapUserProfileToUser } from '@/features/auth/mappers/userMapper';
 import { fakeProfile } from '@/test/mocks/handlers';
 
 initAuthBridge();

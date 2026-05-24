@@ -1,5 +1,5 @@
 import { request, apiRoutes, unwrapData } from '@/shared/api';
-import { mapUserProfileToUser } from '@/lib/userMapper';
+import { mapUserProfileToUser } from '@/features/auth/mappers/userMapper';
 import type {
   AddTriggerPayload,
   AuthResponse,
@@ -13,7 +13,7 @@ import type {
   User,
   UserProfile,
   UserTrigger,
-} from '@/types/auth';
+} from '@/features/auth/types/auth';
 
 /* ── Auth API ─────────────────────────────────────────────────── */
 

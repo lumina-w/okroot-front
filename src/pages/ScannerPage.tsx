@@ -4,7 +4,7 @@ import { Camera, ImagePlus, CheckCircle, AlertTriangle, XCircle, HelpCircle } fr
 import { MainLayout } from '@/shared/layout/MainLayout';
 import { Header, Pill, Spinner, Button } from '@/shared/ui';
 import { UpgradePrompt } from '@/components/UpgradePrompt';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/features/auth/stores/auth';
 import { useScanner } from '@/hooks/useScanner';
 import { useSubscription } from '@/hooks/useSubscription';
 import { isApiError } from '@/shared/api';

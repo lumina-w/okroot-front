@@ -5,7 +5,7 @@ import { http, HttpResponse } from 'msw';
 import type { PropsWithChildren } from 'react';
 
 import { useAuth } from './useAuth';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/features/auth/stores/auth';
 import { initAuthBridge } from '@/shared/api';
 import { server } from '@/test/mocks/server';
 import { API_BASE_URL } from '@/shared/api';

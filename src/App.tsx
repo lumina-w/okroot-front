@@ -8,9 +8,9 @@ import { syncService } from '@/shared/sync/syncService';
 import { useSyncReconciliation } from '@/shared/sync/useSyncReconciliation';
 import { useSubscription } from '@/hooks/useSubscription';
 
-const LoginPage         = lazy(() => import('./pages/LoginPage'));
-const RegisterPage      = lazy(() => import('./pages/RegisterPage'));
-const OnboardingPage    = lazy(() => import('./pages/OnboardingPage'));
+const LoginPage         = lazy(() => import('@/features/auth/pages/LoginPage'));
+const RegisterPage      = lazy(() => import('@/features/auth/pages/RegisterPage'));
+const OnboardingPage    = lazy(() => import('@/features/auth/pages/OnboardingPage'));
 const ScannerPage       = lazy(() => import('./pages/ScannerPage'));
 const DiarioPage        = lazy(() => import('./pages/DiarioPage'));
 const RecetasPage       = lazy(() => import('./pages/RecetasPage'));
@@ -19,11 +19,11 @@ const ShoppingListPage  = lazy(() => import('./pages/ShoppingListPage'));
 const ShoppingList      = lazy(() => import('./pages/ShoppingList'));
 const ShoppingListUpload = lazy(() => import('./pages/ShoppingListUpload'));
 const InsightsPage      = lazy(() => import('./pages/InsightsPage'));
-const ProfilePage       = lazy(() => import('./pages/ProfilePage'));
+const ProfilePage       = lazy(() => import('@/features/auth/pages/ProfilePage'));
 const Upgrade           = lazy(() => import('./pages/Upgrade'));
 const PaymentSuccess    = lazy(() => import('./pages/PaymentSuccess'));
 const PaymentError      = lazy(() => import('./pages/PaymentError'));
-const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage'));
+const ResetPasswordPage = lazy(() => import('@/features/auth/pages/ResetPasswordPage'));
 const TermsPage         = lazy(() => import('./pages/TermsPage'));
 const PrivacyPage       = lazy(() => import('./pages/PrivacyPage'));
 

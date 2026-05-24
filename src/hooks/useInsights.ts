@@ -9,7 +9,7 @@ import {
 
 import { isApiError } from '@/shared/api';
 import { insightsApi } from '@/features/insights/api/insightsApi';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/features/auth/stores/auth';
 import type { ApiError } from '@/shared/types/http';
 import type {
   GlycemicSummary,

@@ -3,15 +3,15 @@ import { useNavigate } from 'react-router-dom';
 import { LogOut, Wheat, Droplet, Milk } from 'lucide-react';
 
 import { Alert, BackButton, Button, Input, SelectableCard } from '@/shared/ui';
-import { useAuth } from '@/hooks/useAuth';
-import { useTriggers } from '@/hooks/useTriggers';
-import { useAuthStore } from '@/stores/auth';
+import { useAuth } from '@/features/auth/hooks/useAuth';
+import { useTriggers } from '@/features/auth/hooks/useTriggers';
+import { useAuthStore } from '@/features/auth/stores/auth';
 import { usePageTitle } from '@/shared/lib/usePageTitle';
 import { isApiError } from '@/shared/api';
 import { authApi } from '@/features/auth/api/authApi';
-import { conditionsFromUser } from '@/lib/userMapper';
+import { conditionsFromUser } from '@/features/auth/mappers/userMapper';
 import { FIT_GOAL_MAP, ACTIVITY_LEVEL_MAP } from '@/shared/lib/constants';
-import type { TriggerCondition } from '@/types/auth';
+import type { TriggerCondition } from '@/features/auth/types/auth';
 import type { Condition } from '@/shared/types';
 
 const CONDITIONS: { id: Condition; title: string; subtitle: string; icon: React.ReactNode }[] = [

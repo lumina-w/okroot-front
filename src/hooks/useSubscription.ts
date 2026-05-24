@@ -6,7 +6,7 @@ import {
 } from '@tanstack/react-query';
 
 import { paymentsApi } from '@/features/payments/api/paymentsApi';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/features/auth/stores/auth';
 import { useSubscriptionState, useSubscriptionStore } from '@/stores/subscription';
 import type {
   CheckoutPayload,

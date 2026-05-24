@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import type { Condition, OnboardingData } from '@/shared/types';
-import type { AuthResponse, PersistedAuth, User } from '@/types/auth';
+import type { AuthResponse, PersistedAuth, User } from '@/features/auth/types/auth';
 
 const CONDITION_LABELS: Record<Condition, string> = {
   celiaca:   'Celíaca',

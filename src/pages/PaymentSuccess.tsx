@@ -5,7 +5,7 @@ import { CheckCircle2, Loader2 } from 'lucide-react';
 import { MainLayout } from '@/shared/layout/MainLayout';
 import { Header, Button } from '@/shared/ui';
 import { paymentsApi } from '@/features/payments/api/paymentsApi';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/features/auth/stores/auth';
 import { useSubscriptionStore } from '@/stores/subscription';
 import { usePageTitle } from '@/shared/lib/usePageTitle';
 

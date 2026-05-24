@@ -1,5 +1,5 @@
 import type { Condition } from '@/shared/types';
-import type { User, UserProfile } from '@/types/auth';
+import type { User, UserProfile } from '@/features/auth/types/auth';
 
 /* ── Backend ↔ frontend value mappings ───────────────────────── */
 

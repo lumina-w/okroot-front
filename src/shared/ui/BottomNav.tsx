@@ -1,7 +1,7 @@
 import { NavLink } from 'react-router-dom';
 import { ScanLine, BookOpen, ChefHat, BarChart3, Crown } from 'lucide-react';
 import { cn } from '@/shared/lib/utils';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/features/auth/stores/auth';
 
 const BASE_TABS = [
   { to: '/scanner',  label: 'Escáner',  Icon: ScanLine },

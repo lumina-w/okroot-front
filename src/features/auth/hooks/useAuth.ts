@@ -10,7 +10,7 @@ import { isApiError } from '@/shared/api';
 import { authApi } from '@/features/auth/api/authApi';
 import { clearUserData } from '@/shared/db/db';
 import { useTokenRefresh } from '@/shared/sync/useTokenRefresh';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/features/auth/stores/auth';
 import { syncStatusActions } from '@/shared/sync/store';
 import { subscriptionActions } from '@/stores/subscription';
 import type { ApiError } from '@/shared/types/http';
@@ -19,7 +19,7 @@ import type {
   LoginPayload,
   RegisterPayload,
   User,
-} from '@/types/auth';
+} from '@/features/auth/types/auth';
 
 const ME_QUERY_KEY = ['auth', 'me'] as const;
 

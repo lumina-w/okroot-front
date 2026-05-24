@@ -5,7 +5,7 @@ import {
   conditionsFromUser,
   mapUserProfileToUser,
 } from './userMapper';
-import type { UserProfile } from '@/types/auth';
+import type { UserProfile } from '@/features/auth/types/auth';
 
 const sample: UserProfile = {
   id: 7,

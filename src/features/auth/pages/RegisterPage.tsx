@@ -5,7 +5,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { ChevronLeft, ArrowRight } from 'lucide-react';
 
 import { Button, Input } from '@/shared/ui';
-import { useAuth } from '@/hooks/useAuth';
+import { useAuth } from '@/features/auth/hooks/useAuth';
 import { usePageTitle } from '@/shared/lib/usePageTitle';
 import { isApiError } from '@/shared/api';
 

@@ -6,8 +6,8 @@ import type { PropsWithChildren } from 'react';
 
 import { useInsights } from './useInsights';
 import { initAuthBridge } from '@/shared/api';
-import { useAuthStore } from '@/stores/auth';
-import { mapUserProfileToUser } from '@/lib/userMapper';
+import { useAuthStore } from '@/features/auth/stores/auth';
+import { mapUserProfileToUser } from '@/features/auth/mappers/userMapper';
 import { server } from '@/test/mocks/server';
 import { API_BASE_URL } from '@/shared/api';
 import { fakeProfile } from '@/test/mocks/handlers';

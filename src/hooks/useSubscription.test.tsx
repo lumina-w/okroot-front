@@ -6,9 +6,9 @@ import type { PropsWithChildren } from 'react';
 
 import { useSubscription } from './useSubscription';
 import { initAuthBridge } from '@/shared/api';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/features/auth/stores/auth';
 import { useSubscriptionStore } from '@/stores/subscription';
-import { mapUserProfileToUser } from '@/lib/userMapper';
+import { mapUserProfileToUser } from '@/features/auth/mappers/userMapper';
 import { server } from '@/test/mocks/server';
 import { API_BASE_URL } from '@/shared/api';
 import { fakeProfile } from '@/test/mocks/handlers';

@@ -4,7 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Link, useNavigate } from 'react-router-dom';
 import { BrandMark, Button, Input } from '@/shared/ui';
-import { useAuth } from '@/hooks/useAuth';
+import { useAuth } from '@/features/auth/hooks/useAuth';
 import { usePageTitle } from '@/shared/lib/usePageTitle';
 import { isApiError } from '@/shared/api';
 
