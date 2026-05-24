@@ -5,7 +5,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { http, HttpResponse } from 'msw';
 
 import PaymentSuccess from './PaymentSuccess';
-import { useSubscriptionStore } from '@/stores/subscription';
+import { useSubscriptionStore } from '@/features/payments/stores/subscription';
 import { server } from '@/test/mocks/server';
 import { API_BASE_URL } from '@/shared/api';
 

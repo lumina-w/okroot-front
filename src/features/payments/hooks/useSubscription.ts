@@ -7,14 +7,14 @@ import {
 
 import { paymentsApi } from '@/features/payments/api/paymentsApi';
 import { useAuthStore } from '@/features/auth/stores/auth';
-import { useSubscriptionState, useSubscriptionStore } from '@/stores/subscription';
+import { useSubscriptionState, useSubscriptionStore } from '@/features/payments/stores/subscription';
 import type {
   CheckoutPayload,
   CheckoutProvider,
   CheckoutResponse,
   Plan,
   SubscriptionStatus,
-} from '@/types/payments';
+} from '@/features/payments/types/payments';
 import type { ApiError } from '@/shared/types/http';
 
 /** Daily scan cap for the free plan. Pro is unlimited. */

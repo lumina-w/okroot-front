@@ -6,7 +6,7 @@ import { MainLayout } from '@/shared/layout/MainLayout';
 import { Header, Button } from '@/shared/ui';
 import { paymentsApi } from '@/features/payments/api/paymentsApi';
 import { useAuthStore } from '@/features/auth/stores/auth';
-import { useSubscriptionStore } from '@/stores/subscription';
+import { useSubscriptionStore } from '@/features/payments/stores/subscription';
 import { usePageTitle } from '@/shared/lib/usePageTitle';
 
 /** Poll the subscription endpoint while the webhook is still being processed. */

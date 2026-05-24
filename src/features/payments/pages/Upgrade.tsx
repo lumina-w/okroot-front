@@ -3,13 +3,13 @@ import { useQuery } from '@tanstack/react-query';
 
 import { MainLayout } from '@/shared/layout/MainLayout';
 import { Header, Spinner, Toast, type ToastMessage } from '@/shared/ui';
-import { PricingCards } from '@/components/PricingCards';
-import { SubscriptionBadge } from '@/components/SubscriptionBadge';
+import { PricingCards } from '@/features/payments/components/PricingCards';
+import { SubscriptionBadge } from '@/features/payments/components/SubscriptionBadge';
 import { isApiError } from '@/shared/api';
 import { paymentsApi } from '@/features/payments/api/paymentsApi';
-import { useSubscription } from '@/hooks/useSubscription';
+import { useSubscription } from '@/features/payments/hooks/useSubscription';
 import { usePageTitle } from '@/shared/lib/usePageTitle';
-import type { CheckoutProvider } from '@/types/payments';
+import type { CheckoutProvider } from '@/features/payments/types/payments';
 
 export default function Upgrade() {
   usePageTitle('Mejorar a Pro');

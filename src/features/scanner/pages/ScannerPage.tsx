@@ -3,10 +3,10 @@ import { Camera, ImagePlus, CheckCircle, AlertTriangle, XCircle, HelpCircle } fr
 
 import { MainLayout } from '@/shared/layout/MainLayout';
 import { Header, Pill, Spinner, Button } from '@/shared/ui';
-import { UpgradePrompt } from '@/components/UpgradePrompt';
+import { UpgradePrompt } from '@/features/payments/components/UpgradePrompt';
 import { useAuthStore } from '@/features/auth/stores/auth';
 import { useScanner } from '@/features/scanner/hooks/useScanner';
-import { useSubscription } from '@/hooks/useSubscription';
+import { useSubscription } from '@/features/payments/hooks/useSubscription';
 import { isApiError } from '@/shared/api';
 import { usePageTitle } from '@/shared/lib/usePageTitle';
 import type { ScanRiskLevel, ScanVerdict } from '@/features/scanner/types/scanner';

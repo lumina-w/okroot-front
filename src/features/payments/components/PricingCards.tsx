@@ -1,8 +1,8 @@
 import { Check } from 'lucide-react';
 
 import { Card, Pill } from '@/shared/ui';
-import { CheckoutButton } from '@/components/CheckoutButton';
-import type { CheckoutProvider, PricingPlan } from '@/types/payments';
+import { CheckoutButton } from '@/features/payments/components/CheckoutButton';
+import type { CheckoutProvider, PricingPlan } from '@/features/payments/types/payments';
 
 /** Format an amount from the backend; never hardcode the number. */
 function formatPrice(amount: number, currency: string): string {

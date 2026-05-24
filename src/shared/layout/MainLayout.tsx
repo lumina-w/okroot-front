@@ -1,6 +1,6 @@
 import { BottomNav } from '@/shared/ui';
 import { AppHeader } from '@/shared/components/AppHeader';
-import { ProBanner } from '@/components/ProBanner';
+import { ProBanner } from '@/features/payments/components/ProBanner';
 import { SyncStatusBadge } from '@/shared/components/SyncStatusBadge';
 
 interface MainLayoutProps {

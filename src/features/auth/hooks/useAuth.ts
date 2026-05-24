@@ -12,7 +12,7 @@ import { clearUserData } from '@/shared/db/db';
 import { useTokenRefresh } from '@/shared/sync/useTokenRefresh';
 import { useAuthStore } from '@/features/auth/stores/auth';
 import { syncStatusActions } from '@/shared/sync/store';
-import { subscriptionActions } from '@/stores/subscription';
+import { subscriptionActions } from '@/features/payments/stores/subscription';
 import type { ApiError } from '@/shared/types/http';
 import type {
   AuthResponse,

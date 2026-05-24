@@ -8,7 +8,7 @@ import type {
   PricingPlanBackend,
   Subscription,
   SubscriptionBackend,
-} from '@/types/payments';
+} from '@/features/payments/types/payments';
 
 function mapSubscription(b: SubscriptionBackend): Subscription {
   return {

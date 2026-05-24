@@ -1,7 +1,7 @@
 import { Crown } from 'lucide-react';
 
 import { Pill } from '@/shared/ui';
-import { useSubscriptionState } from '@/stores/subscription';
+import { useSubscriptionState } from '@/features/payments/stores/subscription';
 
 interface SubscriptionBadgeProps {
   className?: string;

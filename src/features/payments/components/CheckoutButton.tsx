@@ -1,7 +1,7 @@
 import { CreditCard, Wallet } from 'lucide-react';
 
 import { Button } from '@/shared/ui';
-import type { CheckoutProvider } from '@/types/payments';
+import type { CheckoutProvider } from '@/features/payments/types/payments';
 
 const PROVIDER_META: Record<CheckoutProvider, { label: string; Icon: typeof CreditCard }> = {
   mercadopago: { label: 'Pagar con MercadoPago', Icon: Wallet },

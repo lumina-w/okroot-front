@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { useShallow } from 'zustand/react/shallow';
 
-import type { Plan, Subscription, SubscriptionStatus } from '@/types/payments';
+import type { Plan, Subscription, SubscriptionStatus } from '@/features/payments/types/payments';
 
 /**
  * Global subscription state, separate from auth. Source of truth for the
