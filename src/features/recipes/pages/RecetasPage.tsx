@@ -4,12 +4,12 @@ import { Search, Heart, ShoppingCart, ListChecks, Info, ChevronLeft, ChevronRigh
 
 import { MainLayout } from '@/shared/layout/MainLayout';
 import { Header, Pill, Skeleton } from '@/shared/ui';
-import { useRecipes } from '@/hooks/useRecipes';
+import { useRecipes } from '@/features/recipes/hooks/useRecipes';
 import { isApiError } from '@/shared/api';
 import { usePageTitle } from '@/shared/lib/usePageTitle';
 import { cn } from '@/shared/lib/utils';
 import type { MealType } from '@/features/diary/types/diary';
-import type { RecipeDifficulty, RecipeFilters } from '@/types/recipes';
+import type { RecipeDifficulty, RecipeFilters } from '@/features/recipes/types/recipes';
 
 const MEAL_OPTIONS: { value: MealType | ''; label: string }[] = [
   { value: '',          label: 'Todas' },

@@ -21,7 +21,7 @@ import type {
   RecipeFilters,
   RecipeListResponse,
   ShoppingList,
-} from '@/types/recipes';
+} from '@/features/recipes/types/recipes';
 
 const newKey = (): string =>
   typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'

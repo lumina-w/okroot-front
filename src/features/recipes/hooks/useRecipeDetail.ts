@@ -14,7 +14,7 @@ import {
   saveRecipeToCache,
 } from '@/shared/db/db';
 import type { ApiError } from '@/shared/types/http';
-import type { Recipe, RecipeFavorite } from '@/types/recipes';
+import type { Recipe, RecipeFavorite } from '@/features/recipes/types/recipes';
 
 const newKey = (): string =>
   typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'

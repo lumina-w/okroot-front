@@ -1,5 +1,5 @@
 import { request, apiRoutes } from '@/shared/api';
-import { mapRecipe, mapShoppingList } from '@/lib/recipeMapper';
+import { mapRecipe, mapShoppingList } from '@/features/recipes/mappers/recipeMapper';
 import type {
   Recipe,
   RecipeBackend,
@@ -9,7 +9,7 @@ import type {
   RecipeListResponse,
   ShoppingList,
   ShoppingListBackend,
-} from '@/types/recipes';
+} from '@/features/recipes/types/recipes';
 
 export const recipesApi = {
   list(filters?: RecipeFilters): Promise<RecipeListResponse> {

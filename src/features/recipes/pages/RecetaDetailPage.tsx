@@ -4,7 +4,7 @@ import { Heart, Clock, ChefHat, Check } from 'lucide-react';
 
 import { BackButton, Button, Sheet, Pill, Spinner } from '@/shared/ui';
 import { MEAL_TYPE_LABEL } from '@/shared/lib/constants';
-import { useRecipeDetail } from '@/hooks/useRecipeDetail';
+import { useRecipeDetail } from '@/features/recipes/hooks/useRecipeDetail';
 import { useDiary } from '@/features/diary/hooks/useDiary';
 import { mealSlotFromType, todayIsoDate } from '@/features/diary/mappers/diaryMapper';
 import { isApiError } from '@/shared/api';

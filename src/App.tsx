@@ -13,8 +13,8 @@ const RegisterPage      = lazy(() => import('@/features/auth/pages/RegisterPage'
 const OnboardingPage    = lazy(() => import('@/features/auth/pages/OnboardingPage'));
 const ScannerPage       = lazy(() => import('@/features/scanner/pages/ScannerPage'));
 const DiarioPage        = lazy(() => import('@/features/diary/pages/DiarioPage'));
-const RecetasPage       = lazy(() => import('./pages/RecetasPage'));
-const RecetaDetailPage  = lazy(() => import('./pages/RecetaDetailPage'));
+const RecetasPage       = lazy(() => import('@/features/recipes/pages/RecetasPage'));
+const RecetaDetailPage  = lazy(() => import('@/features/recipes/pages/RecetaDetailPage'));
 const ShoppingListPage  = lazy(() => import('./pages/ShoppingListPage'));
 const ShoppingList      = lazy(() => import('./pages/ShoppingList'));
 const ShoppingListUpload = lazy(() => import('./pages/ShoppingListUpload'));

@@ -3,7 +3,7 @@ import type {
   RecipeBackend,
   ShoppingList,
   ShoppingListBackend,
-} from '@/types/recipes';
+} from '@/features/recipes/types/recipes';
 
 export function mapRecipe(b: RecipeBackend): Recipe {
   return {
