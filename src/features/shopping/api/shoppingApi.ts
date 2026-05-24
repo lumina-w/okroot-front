@@ -1,5 +1,5 @@
 import { request, apiRoutes } from '@/shared/api';
-import type { ShoppingItem } from '@/types/shopping';
+import type { ShoppingItem } from '@/features/shopping/types/shopping';
 
 interface ShoppingItemBackend {
   id: number;

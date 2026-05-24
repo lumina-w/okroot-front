@@ -2,8 +2,8 @@ import { useRef, useState } from 'react';
 import { Upload, FileText, AlertTriangle } from 'lucide-react';
 
 import { Button } from '@/shared/ui';
-import { parseShoppingCsv } from '@/lib/shoppingCsv';
-import type { ShoppingCsvParseResult, ShoppingCsvRow } from '@/types/shopping';
+import { parseShoppingCsv } from '@/features/shopping/lib/shoppingCsv';
+import type { ShoppingCsvParseResult, ShoppingCsvRow } from '@/features/shopping/types/shopping';
 
 interface UploadFormProps {
   onSubmit: (rows: ShoppingCsvRow[]) => Promise<void>;

@@ -3,7 +3,7 @@ import Dexie, { type Table } from 'dexie';
 import type { ScanEntry } from '@/features/scanner/types/scanner';
 import type { DailyHealthLog, MealEntry } from '@/features/diary/types/diary';
 import type { Recipe, RecipeFavorite } from '@/features/recipes/types/recipes';
-import type { ShoppingItem } from '@/types/shopping';
+import type { ShoppingItem } from '@/features/shopping/types/shopping';
 import type { PendingOp, SyncOpStatus } from '@/shared/types/sync';
 
 export interface CachedScan extends ScanEntry {

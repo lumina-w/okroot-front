@@ -3,7 +3,7 @@ import {
   type ShoppingCategory,
   type ShoppingCsvParseResult,
   type ShoppingCsvRow,
-} from '@/types/shopping';
+} from '@/features/shopping/types/shopping';
 
 const REQUIRED_COLUMNS = ['name', 'quantity', 'unit', 'category'] as const;
 

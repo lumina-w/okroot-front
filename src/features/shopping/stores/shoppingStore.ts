@@ -10,8 +10,8 @@ import {
 } from '@/shared/db/db';
 import { shoppingApi } from '@/features/shopping/api/shoppingApi';
 import { connectivityManager } from '@/shared/connectivity/connectivity';
-import { currentWeekNumber, rowsToItems, visibleItems } from '@/lib/shoppingRotation';
-import type { ShoppingCsvRow, ShoppingItem } from '@/types/shopping';
+import { currentWeekNumber, rowsToItems, visibleItems } from '@/features/shopping/lib/shoppingRotation';
+import type { ShoppingCsvRow, ShoppingItem } from '@/features/shopping/types/shopping';
 
 /**
  * Endpoint the backend exposes for individual shopping items. Pending ops

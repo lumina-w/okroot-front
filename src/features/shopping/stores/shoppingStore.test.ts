@@ -33,7 +33,7 @@ vi.mock('@/shared/connectivity/connectivity', () => ({
 
 import { useShoppingStore } from './shoppingStore';
 import * as db from '@/shared/db/db';
-import type { ShoppingCsvRow } from '@/types/shopping';
+import type { ShoppingCsvRow } from '@/features/shopping/types/shopping';
 
 const savePendingOp = db.savePendingOp as Mock;
 

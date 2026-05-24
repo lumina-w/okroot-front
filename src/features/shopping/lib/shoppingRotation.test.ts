@@ -6,7 +6,7 @@ import {
   rowsToItems,
   visibleItems,
 } from './shoppingRotation';
-import type { ShoppingCsvRow } from '@/types/shopping';
+import type { ShoppingCsvRow } from '@/features/shopping/types/shopping';
 
 describe('rotationPick', () => {
   it('cycles within the group size', () => {

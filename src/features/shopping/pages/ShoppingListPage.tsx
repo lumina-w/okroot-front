@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { ChevronLeft, ChevronDown, Download, Plus } from 'lucide-react';
 
 import { Spinner, Button } from '@/shared/ui';
-import { AddItemForm } from '@/components/shopping/AddItemForm';
+import { AddItemForm } from '@/features/shopping/components/AddItemForm';
 import { useRecipes } from '@/features/recipes/hooks/useRecipes';
 import { isApiError } from '@/shared/api';
 import { usePageTitle } from '@/shared/lib/usePageTitle';

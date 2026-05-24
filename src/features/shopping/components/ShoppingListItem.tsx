@@ -1,6 +1,6 @@
 import { Trash2, RotateCw } from 'lucide-react';
 
-import type { ShoppingItem } from '@/types/shopping';
+import type { ShoppingItem } from '@/features/shopping/types/shopping';
 
 interface ShoppingListItemProps {
   item: ShoppingItem;

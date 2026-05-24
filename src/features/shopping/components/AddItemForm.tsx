@@ -1,8 +1,8 @@
 import { useState } from 'react';
 
 import { Button, Input } from '@/shared/ui';
-import { useShoppingStore } from '@/stores/shoppingStore';
-import { SHOPPING_CATEGORIES, type ShoppingCategory } from '@/types/shopping';
+import { useShoppingStore } from '@/features/shopping/stores/shoppingStore';
+import { SHOPPING_CATEGORIES, type ShoppingCategory } from '@/features/shopping/types/shopping';
 
 // Common food measures (covers solids, liquids, packaged + countable items).
 const UNITS = [

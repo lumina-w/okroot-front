@@ -4,12 +4,12 @@ import { useNavigate } from 'react-router-dom';
 import { Download } from 'lucide-react';
 
 import { BackButton, Toast, type ToastMessage } from '@/shared/ui';
-import { UploadForm } from '@/components/shopping/UploadForm';
-import { useShoppingStore } from '@/stores/shoppingStore';
+import { UploadForm } from '@/features/shopping/components/UploadForm';
+import { useShoppingStore } from '@/features/shopping/stores/shoppingStore';
 import { connectivityManager } from '@/shared/connectivity/connectivity';
-import { downloadShoppingTemplate } from '@/lib/shoppingCsv';
+import { downloadShoppingTemplate } from '@/features/shopping/lib/shoppingCsv';
 import { usePageTitle } from '@/shared/lib/usePageTitle';
-import type { ShoppingCsvRow } from '@/types/shopping';
+import type { ShoppingCsvRow } from '@/features/shopping/types/shopping';
 
 export default function ShoppingListUpload() {
   usePageTitle('Subir lista');

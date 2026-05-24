@@ -3,11 +3,11 @@ import { Link } from 'react-router-dom';
 import { Plus, Upload, Download } from 'lucide-react';
 
 import { BackButton, Spinner } from '@/shared/ui';
-import { ShoppingListItem } from '@/components/shopping/ShoppingListItem';
-import { AddItemForm } from '@/components/shopping/AddItemForm';
-import { useShoppingStore } from '@/stores/shoppingStore';
-import { visibleItems } from '@/lib/shoppingRotation';
-import { downloadShoppingTemplate } from '@/lib/shoppingCsv';
+import { ShoppingListItem } from '@/features/shopping/components/ShoppingListItem';
+import { AddItemForm } from '@/features/shopping/components/AddItemForm';
+import { useShoppingStore } from '@/features/shopping/stores/shoppingStore';
+import { visibleItems } from '@/features/shopping/lib/shoppingRotation';
+import { downloadShoppingTemplate } from '@/features/shopping/lib/shoppingCsv';
 import { usePageTitle } from '@/shared/lib/usePageTitle';
 
 const PRIMARY_BTN =

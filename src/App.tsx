@@ -15,9 +15,9 @@ const ScannerPage       = lazy(() => import('@/features/scanner/pages/ScannerPag
 const DiarioPage        = lazy(() => import('@/features/diary/pages/DiarioPage'));
 const RecetasPage       = lazy(() => import('@/features/recipes/pages/RecetasPage'));
 const RecetaDetailPage  = lazy(() => import('@/features/recipes/pages/RecetaDetailPage'));
-const ShoppingListPage  = lazy(() => import('./pages/ShoppingListPage'));
-const ShoppingList      = lazy(() => import('./pages/ShoppingList'));
-const ShoppingListUpload = lazy(() => import('./pages/ShoppingListUpload'));
+const ShoppingListPage  = lazy(() => import('@/features/shopping/pages/ShoppingListPage'));
+const ShoppingList      = lazy(() => import('@/features/shopping/pages/ShoppingList'));
+const ShoppingListUpload = lazy(() => import('@/features/shopping/pages/ShoppingListUpload'));
 const InsightsPage      = lazy(() => import('./pages/InsightsPage'));
 const ProfilePage       = lazy(() => import('@/features/auth/pages/ProfilePage'));
 const Upgrade           = lazy(() => import('./pages/Upgrade'));
