@@ -1,15 +1,15 @@
-import { lazy } from 'react';
-import type { RouteObject } from 'react-router-dom';
+import { lazy } from "react";
+import type { RouteObject } from "react-router-dom";
 
-import { ProtectedRoute } from '@/shared/components/ProtectedRoute';
+import { ProtectedRoute } from "@/shared/components/ProtectedRoute";
 
-const Upgrade        = lazy(() => import('./pages/Upgrade'));
-const PaymentSuccess = lazy(() => import('./pages/PaymentSuccess'));
-const PaymentError   = lazy(() => import('./pages/PaymentError'));
+const Upgrade = lazy(() => import("./pages/Upgrade"));
+const PaymentSuccess = lazy(() => import("./pages/PaymentSuccess"));
+const PaymentError = lazy(() => import("./pages/PaymentError"));
 
 export const paymentsRoutes: RouteObject[] = [
   {
-    path: '/upgrade',
+    path: "/upgrade",
     element: (
       <ProtectedRoute>
         <Upgrade />
@@ -17,7 +17,7 @@ export const paymentsRoutes: RouteObject[] = [
     ),
   },
   {
-    path: '/payments/success',
+    path: "/payments/success",
     element: (
       <ProtectedRoute>
         <PaymentSuccess />
@@ -25,7 +25,7 @@ export const paymentsRoutes: RouteObject[] = [
     ),
   },
   {
-    path: '/payments/error',
+    path: "/payments/error",
     element: (
       <ProtectedRoute>
         <PaymentError />

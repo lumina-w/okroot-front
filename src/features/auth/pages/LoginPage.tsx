@@ -1,32 +1,33 @@
-import { useEffect } from 'react';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
-import { Link, useNavigate } from 'react-router-dom';
-import { BrandMark, Button, Input } from '@/shared/ui';
-import { useAuth } from '@/features/auth/hooks/useAuth';
-import { usePageTitle } from '@/shared/lib/usePageTitle';
-import { isApiError } from '@/shared/api';
+import { useEffect } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { Link, useNavigate } from "react-router-dom";
+import { BrandMark, Button, Input } from "@/shared/ui";
+import { useAuth } from "@/features/auth/hooks/useAuth";
+import { usePageTitle } from "@/shared/lib/usePageTitle";
+import { isApiError } from "@/shared/api";
 
 const schema = z.object({
-  email:    z.string().email('Email no válido'),
-  password: z.string().min(1, 'La contraseña es requerida'),
+  email: z.string().email("Email no válido"),
+  password: z.string().min(1, "La contraseña es requerida"),
 });
 
 type FormData = z.infer<typeof schema>;
 
 export default function LoginPage() {
-  usePageTitle('Iniciar sesión');
+  usePageTitle("Iniciar sesión");
   const navigate = useNavigate();
   const { login, loginMutation, isLogged, user } = useAuth();
   const { isPending, error } = loginMutation;
 
   // Incomplete onboarding → finish it first; otherwise into the app.
   const destFor = (onboardingComplete?: boolean) =>
-    onboardingComplete === false ? '/onboarding' : '/scanner';
+    onboardingComplete === false ? "/onboarding" : "/scanner";
 
   useEffect(() => {
-    if (isLogged) navigate(destFor(user?.onboardingComplete), { replace: true });
+    if (isLogged)
+      navigate(destFor(user?.onboardingComplete), { replace: true });
   }, [isLogged, user, navigate]);
 
   const {
@@ -43,8 +44,8 @@ export default function LoginPage() {
     } catch (err) {
       if (isApiError(err) && err.fields) {
         for (const [field, msgs] of Object.entries(err.fields)) {
-          if (field === 'email' || field === 'password') {
-            setError(field, { type: 'server', message: msgs[0] });
+          if (field === "email" || field === "password") {
+            setError(field, { type: "server", message: msgs[0] });
           }
         }
       }
@@ -62,7 +63,9 @@ export default function LoginPage() {
 
       <div className="flex flex-col gap-1.5">
         <h1 className="t-display-xl">Bienvenida de vuelta</h1>
-        <p className="t-body-md text-muted m-0">Entrá para retomar tu diario.</p>
+        <p className="t-body-md text-muted m-0">
+          Entrá para retomar tu diario.
+        </p>
       </div>
 
       <form
@@ -77,7 +80,7 @@ export default function LoginPage() {
           placeholder="tu@email.com"
           autoComplete="email"
           error={errors.email?.message}
-          {...register('email')}
+          {...register("email")}
         />
         <Input
           label="Contraseña"
@@ -85,7 +88,7 @@ export default function LoginPage() {
           placeholder="••••••••"
           autoComplete="current-password"
           error={errors.password?.message}
-          {...register('password')}
+          {...register("password")}
         />
         <Link
           to="/reset-password"
@@ -107,7 +110,7 @@ export default function LoginPage() {
         <div className="h-1" aria-hidden="true" />
 
         <Button type="submit" disabled={isPending} aria-busy={isPending}>
-          {isPending ? 'Ingresando…' : 'Ingresar'}
+          {isPending ? "Ingresando…" : "Ingresar"}
         </Button>
 
         <div className="flex items-center gap-3 my-2" aria-hidden="true">
@@ -119,7 +122,7 @@ export default function LoginPage() {
         <Button
           variant="ghost"
           type="button"
-          onClick={() => navigate('/register')}
+          onClick={() => navigate("/register")}
         >
           Crear cuenta gratis
         </Button>

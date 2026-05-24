@@ -1,0 +1,125 @@
+import { Trash2, ScanLine } from "lucide-react";
+
+import { MainLayout } from "@/shared/layout/MainLayout";
+import { Header, Pill, Skeleton, Button } from "@/shared/ui";
+import type { PillVariant } from "@/shared/ui";
+import { useScanHistory } from "@/features/scanner/hooks/useScanHistory";
+import { usePageTitle } from "@/shared/lib/usePageTitle";
+import type { ScanVerdict } from "@/features/scanner/types/scanner";
+
+const VERDICT_PILL: Record<
+  ScanVerdict,
+  { label: string; variant: PillVariant }
+> = {
+  ok: { label: "Podés comerlo", variant: "ok" },
+  caution: { label: "Tener cuidado", variant: "caution" },
+  no: { label: "No recomendado", variant: "no" },
+  unknown: { label: "Sin determinar", variant: "condition" },
+};
+
+function formatDate(iso?: string): string {
+  if (!iso) return "";
+  try {
+    return new Intl.DateTimeFormat("es-AR", {
+      day: "numeric",
+      month: "short",
+      hour: "2-digit",
+      minute: "2-digit",
+    }).format(new Date(iso));
+  } catch {
+    return "";
+  }
+}
+
+export default function ScanHistoryPage() {
+  usePageTitle("Historial de escaneos");
+  const { scans, isLoading, isError, remove, isRemoving } = useScanHistory();
+
+  return (
+    <MainLayout>
+      <Header eyebrow="Escáner" title="Historial" />
+
+      <div className="px-6 pt-5 flex flex-col gap-3 pb-6">
+        {isLoading && (
+          <div
+            className="flex flex-col gap-3"
+            role="status"
+            aria-label="Cargando historial"
+          >
+            {Array.from({ length: 4 }).map((_, i) => (
+              <Skeleton key={i} className="h-20 w-full rounded-xl" />
+            ))}
+          </div>
+        )}
+
+        {!isLoading && isError && (
+          <div
+            role="alert"
+            className="text-body-sm text-red-700 bg-red-50 border border-red-200 rounded-md px-3 py-2"
+          >
+            No pudimos cargar tu historial. Revisá tu conexión e intentá de
+            nuevo.
+          </div>
+        )}
+
+        {!isLoading && !isError && scans.length === 0 && (
+          <div className="bg-white rounded-xl border-hairline px-5 py-10 flex flex-col items-center gap-3 text-center">
+            <div
+              className="w-12 h-12 rounded-[14px] bg-lavender grid place-items-center"
+              aria-hidden="true"
+            >
+              <ScanLine
+                size={24}
+                color="var(--color-violet)"
+                strokeWidth={1.8}
+              />
+            </div>
+            <p className="font-display font-semibold text-display-sm text-text m-0">
+              Todavía no escaneaste nada
+            </p>
+            <p className="font-sans text-caption text-muted m-0">
+              Tus escaneos van a aparecer acá.
+            </p>
+          </div>
+        )}
+
+        {scans.map((s) => {
+          const cfg = VERDICT_PILL[s.verdict];
+          return (
+            <article
+              key={s.id}
+              className="flex items-start gap-3 bg-white rounded-xl border-hairline px-4 py-3"
+            >
+              <div className="min-w-0 flex-1">
+                <p className="font-sans font-semibold text-body-sm text-text m-0 truncate">
+                  {s.product_name?.trim() || "Producto sin nombre"}
+                </p>
+                {s.brand && (
+                  <p className="font-sans text-caption text-muted m-0 truncate">
+                    {s.brand}
+                  </p>
+                )}
+                <div className="mt-1.5 flex items-center gap-2">
+                  <Pill variant={cfg.variant}>{cfg.label}</Pill>
+                  <span className="font-sans text-caption text-muted">
+                    {formatDate(s.created_at ?? s.scanned_at)}
+                  </span>
+                </div>
+              </div>
+              <Button
+                variant="ghost"
+                fullWidth={false}
+                onClick={() => void remove(s.id)}
+                disabled={isRemoving}
+                aria-label={`Eliminar escaneo de ${s.product_name?.trim() || "producto"}`}
+                className="shrink-0 px-2 text-no"
+              >
+                <Trash2 size={18} strokeWidth={1.8} aria-hidden="true" />
+              </Button>
+            </article>
+          );
+        })}
+      </div>
+    </MainLayout>
+  );
+}

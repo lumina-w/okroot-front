@@ -1,5 +1,8 @@
-import { request, apiRoutes } from '@/shared/api';
-import { mapRecipe, mapShoppingList } from '@/features/recipes/mappers/recipeMapper';
+import { request, apiRoutes } from "@/shared/api";
+import {
+  mapRecipe,
+  mapShoppingList,
+} from "@/features/recipes/mappers/recipeMapper";
 import type {
   Recipe,
   RecipeBackend,
@@ -9,19 +12,21 @@ import type {
   RecipeListResponse,
   ShoppingList,
   ShoppingListBackend,
-} from '@/features/recipes/types/recipes';
+} from "@/features/recipes/types/recipes";
 
 export const recipesApi = {
   list(filters?: RecipeFilters): Promise<RecipeListResponse> {
     const params = new URLSearchParams();
-    if (filters?.page) params.set('page', String(filters.page));
-    if (filters?.mealType) params.set('meal_type', filters.mealType);
-    if (filters?.minProtein != null) params.set('min_protein', String(filters.minProtein));
-    if (filters?.maxPrep != null) params.set('max_prep', String(filters.maxPrep));
-    if (filters?.difficulty) params.set('difficulty', filters.difficulty);
-    if (filters?.bajoIg) params.set('bajo_ig', 'true');
-    if (filters?.favoritesOnly) params.set('favorites', 'true');
-    if (filters?.localOnly) params.set('local_only', 'true');
+    if (filters?.page) params.set("page", String(filters.page));
+    if (filters?.mealType) params.set("meal_type", filters.mealType);
+    if (filters?.minProtein != null)
+      params.set("min_protein", String(filters.minProtein));
+    if (filters?.maxPrep != null)
+      params.set("max_prep", String(filters.maxPrep));
+    if (filters?.difficulty) params.set("difficulty", filters.difficulty);
+    if (filters?.bajoIg) params.set("bajo_ig", "true");
+    if (filters?.favoritesOnly) params.set("favorites", "true");
+    if (filters?.localOnly) params.set("local_only", "true");
     const qs = params.toString();
     return request<{
       count: number;
@@ -29,7 +34,7 @@ export const recipesApi = {
       previous: string | null;
       results: RecipeBackend[];
       glycemic_note?: string | null;
-    }>(`${apiRoutes.recipes.list}${qs ? `?${qs}` : ''}`).then((r) => ({
+    }>(`${apiRoutes.recipes.list}${qs ? `?${qs}` : ""}`).then((r) => ({
       count: r.count,
       next: r.next,
       previous: r.previous,
@@ -42,11 +47,17 @@ export const recipesApi = {
     return request<RecipeBackend>(apiRoutes.recipes.detail(id)).then(mapRecipe);
   },
 
-  addFavorite(recipeId: number, idempotencyKey: string): Promise<RecipeFavorite> {
-    return request<{ data: RecipeFavoriteBackend }>(apiRoutes.recipes.favorite(recipeId), {
-      method: 'POST',
-      body: { idempotency_key: idempotencyKey },
-    }).then((r) => ({
+  addFavorite(
+    recipeId: number,
+    idempotencyKey: string,
+  ): Promise<RecipeFavorite> {
+    return request<{ data: RecipeFavoriteBackend }>(
+      apiRoutes.recipes.favorite(recipeId),
+      {
+        method: "POST",
+        body: { idempotency_key: idempotencyKey },
+      },
+    ).then((r) => ({
       id: r.data.id,
       recipe: r.data.recipe,
       idempotencyKey: r.data.idempotency_key ?? null,
@@ -55,10 +66,14 @@ export const recipesApi = {
   },
 
   removeFavorite(recipeId: number): Promise<void> {
-    return request<void>(apiRoutes.recipes.favorite(recipeId), { method: 'DELETE' });
+    return request<void>(apiRoutes.recipes.favorite(recipeId), {
+      method: "DELETE",
+    });
   },
 
   getShoppingList(): Promise<ShoppingList> {
-    return request<ShoppingListBackend>(apiRoutes.recipes.shoppingList).then(mapShoppingList);
+    return request<ShoppingListBackend>(apiRoutes.recipes.shoppingList).then(
+      mapShoppingList,
+    );
   },
 };

@@ -1,9 +1,12 @@
-import { useRef, useState } from 'react';
-import { Upload, FileText, AlertTriangle } from 'lucide-react';
+import { useRef, useState } from "react";
+import { Upload, FileText, AlertTriangle } from "lucide-react";
 
-import { Button } from '@/shared/ui';
-import { parseShoppingCsv } from '@/features/shopping/lib/shoppingCsv';
-import type { ShoppingCsvParseResult, ShoppingCsvRow } from '@/features/shopping/types/shopping';
+import { Button } from "@/shared/ui";
+import { parseShoppingCsv } from "@/features/shopping/lib/shoppingCsv";
+import type {
+  ShoppingCsvParseResult,
+  ShoppingCsvRow,
+} from "@/features/shopping/types/shopping";
 
 interface UploadFormProps {
   onSubmit: (rows: ShoppingCsvRow[]) => Promise<void>;
@@ -24,13 +27,14 @@ export function UploadForm({ onSubmit, submitting = false }: UploadFormProps) {
       const text = await file.text();
       setResult(parseShoppingCsv(text));
     } catch {
-      setResult({ rows: [], errors: ['No se pudo leer el archivo.'] });
+      setResult({ rows: [], errors: ["No se pudo leer el archivo."] });
     } finally {
       setReading(false);
     }
   };
 
-  const canSubmit = !!result && result.rows.length > 0 && !submitting && !reading;
+  const canSubmit =
+    !!result && result.rows.length > 0 && !submitting && !reading;
 
   return (
     <div className="flex flex-col gap-4">
@@ -52,7 +56,7 @@ export function UploadForm({ onSubmit, submitting = false }: UploadFormProps) {
           <Upload size={24} strokeWidth={1.8} className="text-violet" />
         </span>
         <span className="font-display font-semibold text-display-sm text-deep">
-          {fileName ? 'Elegir otro archivo' : 'Subir archivo CSV'}
+          {fileName ? "Elegir otro archivo" : "Subir archivo CSV"}
         </span>
         <span className="font-sans text-caption text-muted">
           Columnas: name, quantity, unit, category
@@ -61,7 +65,12 @@ export function UploadForm({ onSubmit, submitting = false }: UploadFormProps) {
 
       {fileName && (
         <div className="flex items-center gap-2 font-sans text-body-sm text-deep">
-          <FileText size={16} strokeWidth={1.8} className="text-muted shrink-0" aria-hidden="true" />
+          <FileText
+            size={16}
+            strokeWidth={1.8}
+            className="text-muted shrink-0"
+            aria-hidden="true"
+          />
           <span className="truncate">{fileName}</span>
         </div>
       )}
@@ -70,9 +79,10 @@ export function UploadForm({ onSubmit, submitting = false }: UploadFormProps) {
         <div className="flex flex-col gap-2">
           {result.rows.length > 0 && (
             <p className="font-sans text-body-sm text-ok-text m-0">
-              {result.rows.length} item{result.rows.length !== 1 ? 's' : ''} válido
-              {result.rows.length !== 1 ? 's' : ''} listo
-              {result.rows.length !== 1 ? 's' : ''} para agregar.
+              {result.rows.length} item{result.rows.length !== 1 ? "s" : ""}{" "}
+              válido
+              {result.rows.length !== 1 ? "s" : ""} listo
+              {result.rows.length !== 1 ? "s" : ""} para agregar.
             </p>
           )}
 
@@ -80,7 +90,8 @@ export function UploadForm({ onSubmit, submitting = false }: UploadFormProps) {
             <div className="rounded-xl border-hairline bg-stone px-4 py-3">
               <p className="flex items-center gap-1.5 font-sans text-body-sm font-semibold text-caution m-0 mb-1.5">
                 <AlertTriangle size={16} strokeWidth={1.8} aria-hidden="true" />
-                {result.errors.length} problema{result.errors.length !== 1 ? 's' : ''}
+                {result.errors.length} problema
+                {result.errors.length !== 1 ? "s" : ""}
               </p>
               <ul className="m-0 flex list-disc flex-col gap-1 pl-5">
                 {result.errors.map((err, i) => (
@@ -99,7 +110,7 @@ export function UploadForm({ onSubmit, submitting = false }: UploadFormProps) {
         disabled={!canSubmit}
         aria-busy={submitting}
       >
-        {submitting ? 'Agregando…' : 'Agregar a la lista'}
+        {submitting ? "Agregando…" : "Agregar a la lista"}
       </Button>
     </div>
   );

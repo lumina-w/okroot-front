@@ -1,23 +1,23 @@
-import { useCallback } from 'react';
+import { useCallback } from "react";
 import {
   useMutation,
   useQuery,
   useQueryClient,
   type UseMutationResult,
   type UseQueryResult,
-} from '@tanstack/react-query';
+} from "@tanstack/react-query";
 
-import { recipesApi } from '@/features/recipes/api/recipesApi';
+import { recipesApi } from "@/features/recipes/api/recipesApi";
 import {
   removeFavoriteFromCache,
   saveFavoriteToCache,
   saveRecipeToCache,
-} from '@/shared/db/db';
-import type { ApiError } from '@/shared/types/http';
-import type { Recipe, RecipeFavorite } from '@/features/recipes/types/recipes';
+} from "@/shared/db/db";
+import type { ApiError } from "@/shared/types/http";
+import type { Recipe, RecipeFavorite } from "@/features/recipes/types/recipes";
 
 const newKey = (): string =>
-  typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+  typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
     ? crypto.randomUUID()
     : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 
@@ -32,10 +32,12 @@ export interface UseRecipeDetailResult {
   removeFavoriteMutation: UseMutationResult<void, ApiError, void>;
 }
 
-export function useRecipeDetail(idInput: number | string | undefined): UseRecipeDetailResult {
+export function useRecipeDetail(
+  idInput: number | string | undefined,
+): UseRecipeDetailResult {
   const id = idInput != null ? Number(idInput) : NaN;
   const queryClient = useQueryClient();
-  const key = ['recipe', id] as const;
+  const key = ["recipe", id] as const;
 
   const detailQuery = useQuery<Recipe, ApiError>({
     queryKey: key,
@@ -53,7 +55,7 @@ export function useRecipeDetail(idInput: number | string | undefined): UseRecipe
     onSuccess: (fav) => {
       void saveFavoriteToCache(fav).catch(() => {});
       queryClient.invalidateQueries({ queryKey: key });
-      queryClient.invalidateQueries({ queryKey: ['recipes'] });
+      queryClient.invalidateQueries({ queryKey: ["recipes"] });
     },
   });
 
@@ -62,7 +64,7 @@ export function useRecipeDetail(idInput: number | string | undefined): UseRecipe
     onSuccess: () => {
       void removeFavoriteFromCache(id).catch(() => {});
       queryClient.invalidateQueries({ queryKey: key });
-      queryClient.invalidateQueries({ queryKey: ['recipes'] });
+      queryClient.invalidateQueries({ queryKey: ["recipes"] });
     },
   });
 
@@ -80,7 +82,8 @@ export function useRecipeDetail(idInput: number | string | undefined): UseRecipe
     isLoading: detailQuery.isLoading,
     error: detailQuery.error ?? null,
     toggleFavorite,
-    isTogglingFavorite: addFavoriteMutation.isPending || removeFavoriteMutation.isPending,
+    isTogglingFavorite:
+      addFavoriteMutation.isPending || removeFavoriteMutation.isPending,
     detailQuery,
     addFavoriteMutation,
     removeFavoriteMutation,

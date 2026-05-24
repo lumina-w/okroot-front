@@ -1,5 +1,5 @@
-import { create } from 'zustand';
-import { useShallow } from 'zustand/react/shallow';
+import { create } from "zustand";
+import { useShallow } from "zustand/react/shallow";
 
 /**
  * Reactive sync status, separate from the diary/recipes/insights stores.
@@ -34,19 +34,23 @@ const initial: SyncStatusState = {
   error: null,
 };
 
-export const useSyncStatusStore = create<SyncStatusState & SyncStatusActions>((set) => ({
-  ...initial,
-  setSyncing: (syncing) => set({ syncing }),
-  setCounts: (pending_count, failed_count) => set({ pending_count, failed_count }),
-  markSynced: (at = new Date()) => set({ last_synced: at }),
-  setError: (error) => set({ error }),
-  reset: () => set({ ...initial }),
-}));
+export const useSyncStatusStore = create<SyncStatusState & SyncStatusActions>(
+  (set) => ({
+    ...initial,
+    setSyncing: (syncing) => set({ syncing }),
+    setCounts: (pending_count, failed_count) =>
+      set({ pending_count, failed_count }),
+    markSynced: (at = new Date()) => set({ last_synced: at }),
+    setError: (error) => set({ error }),
+    reset: () => set({ ...initial }),
+  }),
+);
 
 /** Non-React accessor for the sync engine. */
 export const syncStatusActions = {
   setSyncing: (v: boolean) => useSyncStatusStore.getState().setSyncing(v),
-  setCounts: (p: number, f: number) => useSyncStatusStore.getState().setCounts(p, f),
+  setCounts: (p: number, f: number) =>
+    useSyncStatusStore.getState().setCounts(p, f),
   markSynced: (at?: Date) => useSyncStatusStore.getState().markSynced(at),
   setError: (e: string | null) => useSyncStatusStore.getState().setError(e),
   reset: () => useSyncStatusStore.getState().reset(),

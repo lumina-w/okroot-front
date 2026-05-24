@@ -1,7 +1,7 @@
-import { useEffect } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
+import { useEffect } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 
-import { syncManager } from '@/shared/sync/SyncManager';
+import { syncManager } from "@/shared/sync/SyncManager";
 
 /**
  * Offline-first reconciliation: once a batch drains successfully, the server is
@@ -18,8 +18,8 @@ export function useSyncReconciliation(): void {
     const off = syncManager.onSync((summary) => {
       if (summary.syncedCount === 0) return;
       // Prefix match: ['diary'] covers day + week; ['recipes'] covers favorites.
-      void queryClient.invalidateQueries({ queryKey: ['diary'] });
-      void queryClient.invalidateQueries({ queryKey: ['recipes'] });
+      void queryClient.invalidateQueries({ queryKey: ["diary"] });
+      void queryClient.invalidateQueries({ queryKey: ["recipes"] });
     });
     return off;
   }, [queryClient]);

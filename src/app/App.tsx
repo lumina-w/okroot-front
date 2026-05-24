@@ -1,20 +1,20 @@
-import { Suspense, useEffect } from 'react';
-import { Navigate, useRoutes, type RouteObject } from 'react-router-dom';
+import { Suspense, useEffect } from "react";
+import { Navigate, useRoutes, type RouteObject } from "react-router-dom";
 
-import { Spinner } from '@/shared/ui';
-import { PhoneFrame } from '@/shared/layout/PhoneFrame';
-import { syncService } from '@/shared/sync/syncService';
-import { useSyncReconciliation } from '@/shared/sync/useSyncReconciliation';
-import { useSubscription } from '@/features/payments/hooks/useSubscription';
+import { Spinner } from "@/shared/ui";
+import { PhoneFrame } from "@/shared/layout/PhoneFrame";
+import { syncService } from "@/shared/sync/syncService";
+import { useSyncReconciliation } from "@/shared/sync/useSyncReconciliation";
+import { useSubscription } from "@/features/payments/hooks/useSubscription";
 
-import { authRoutes } from '@/features/auth/routes';
-import { scannerRoutes } from '@/features/scanner/routes';
-import { diaryRoutes } from '@/features/diary/routes';
-import { recipesRoutes } from '@/features/recipes/routes';
-import { shoppingRoutes } from '@/features/shopping/routes';
-import { insightsRoutes } from '@/features/insights/routes';
-import { paymentsRoutes } from '@/features/payments/routes';
-import { sharedRoutes } from '@/shared/routes';
+import { authRoutes } from "@/features/auth/routes";
+import { scannerRoutes } from "@/features/scanner/routes";
+import { diaryRoutes } from "@/features/diary/routes";
+import { recipesRoutes } from "@/features/recipes/routes";
+import { shoppingRoutes } from "@/features/shopping/routes";
+import { insightsRoutes } from "@/features/insights/routes";
+import { paymentsRoutes } from "@/features/payments/routes";
+import { sharedRoutes } from "@/shared/routes";
 
 function FullPageSpinner() {
   return (
@@ -38,7 +38,7 @@ const routes: RouteObject[] = [
     element: <PhoneFrame />,
     children: [
       // Root → login (auth flow redirects to /scanner when authed)
-      { path: '/', element: <Navigate to="/login" replace /> },
+      { path: "/", element: <Navigate to="/login" replace /> },
 
       // Feature + shared routes
       ...authRoutes,
@@ -51,10 +51,10 @@ const routes: RouteObject[] = [
       ...sharedRoutes,
 
       // Back-compat: old /pro route now points at the upgrade flow
-      { path: '/pro', element: <Navigate to="/upgrade" replace /> },
+      { path: "/pro", element: <Navigate to="/upgrade" replace /> },
 
       // Fallback
-      { path: '*', element: <Navigate to="/login" replace /> },
+      { path: "*", element: <Navigate to="/login" replace /> },
     ],
   },
 ];
@@ -65,7 +65,9 @@ export default function App() {
 
   useEffect(() => {
     syncService.start();
-    return () => { syncService.stop(); };
+    return () => {
+      syncService.stop();
+    };
   }, []);
 
   const element = useRoutes(routes);

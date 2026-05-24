@@ -1,5 +1,5 @@
-import { request, apiRoutes, unwrapData } from '@/shared/api';
-import { mapUserProfileToUser } from '@/features/auth/mappers/userMapper';
+import { request, apiRoutes, unwrapData } from "@/shared/api";
+import { mapUserProfileToUser } from "@/features/auth/mappers/userMapper";
 import type {
   AddTriggerPayload,
   AuthResponse,
@@ -13,7 +13,7 @@ import type {
   User,
   UserProfile,
   UserTrigger,
-} from '@/features/auth/types/auth';
+} from "@/features/auth/types/auth";
 
 /* ── Auth API ─────────────────────────────────────────────────── */
 
@@ -24,13 +24,17 @@ interface AuthEnvelope {
 }
 
 function mapAuthEnvelope(r: AuthEnvelope): AuthResponse {
-  return { access: r.access, refresh: r.refresh, user: mapUserProfileToUser(r.user) };
+  return {
+    access: r.access,
+    refresh: r.refresh,
+    user: mapUserProfileToUser(r.user),
+  };
 }
 
 export const authApi = {
   register(payload: RegisterPayload): Promise<AuthResponse> {
     return request<AuthEnvelope>(apiRoutes.auth.register, {
-      method: 'POST',
+      method: "POST",
       body: payload,
       skipAuth: true,
     }).then(mapAuthEnvelope);
@@ -38,7 +42,7 @@ export const authApi = {
 
   login(payload: LoginPayload): Promise<AuthResponse> {
     return request<AuthEnvelope>(apiRoutes.auth.login, {
-      method: 'POST',
+      method: "POST",
       body: payload,
       skipAuth: true,
     }).then(mapAuthEnvelope);
@@ -46,7 +50,7 @@ export const authApi = {
 
   refresh(payload: RefreshPayload): Promise<RefreshResponse> {
     return request<RefreshResponse>(apiRoutes.auth.refresh, {
-      method: 'POST',
+      method: "POST",
       body: payload,
       skipAuth: true,
       skipRefresh: true,
@@ -55,14 +59,14 @@ export const authApi = {
 
   logout(payload: LogoutPayload): Promise<void> {
     return request<void>(apiRoutes.auth.logout, {
-      method: 'POST',
+      method: "POST",
       body: payload,
     });
   },
 
   /** GET /auth/me/ → canonical profile, mapped to the camelCase User shape. */
   me(): Promise<User> {
-    return request<unknown>(apiRoutes.auth.me, { method: 'GET' }).then((r) =>
+    return request<unknown>(apiRoutes.auth.me, { method: "GET" }).then((r) =>
       mapUserProfileToUser(unwrapData<UserProfile>(r)),
     );
   },
@@ -70,7 +74,7 @@ export const authApi = {
   /** PATCH /auth/profile/ — persist edits; backend recomputes TDEE. Re-fetch /me. */
   updateProfile(payload: ProfileUpdatePayload): Promise<User> {
     return request<unknown>(apiRoutes.auth.profile, {
-      method: 'PATCH',
+      method: "PATCH",
       body: payload,
     }).then(() => authApi.me());
   },
@@ -78,7 +82,7 @@ export const authApi = {
   /** POST /auth/onboarding/ — persist initial setup; backend computes TDEE. */
   onboarding(payload: OnboardingPayload): Promise<User> {
     return request<unknown>(apiRoutes.auth.onboarding, {
-      method: 'POST',
+      method: "POST",
       body: payload,
     }).then(() => authApi.me());
   },
@@ -95,25 +99,35 @@ interface UserTriggerBackend {
 }
 
 function mapTrigger(b: UserTriggerBackend): UserTrigger {
-  return { id: b.id, ingredientName: b.ingredient_name, condition: b.condition as UserTrigger['condition'] };
+  return {
+    id: b.id,
+    ingredientName: b.ingredient_name,
+    condition: b.condition as UserTrigger["condition"],
+  };
 }
 
 export const triggersApi = {
   list(): Promise<UserTrigger[]> {
     // Envelope-tolerant: accepts `[...]` or `{ data: [...] }`.
-    return request<unknown>(apiRoutes.triggers.list, { method: 'GET' }).then((r) => {
-      const arr = unwrapData<UserTriggerBackend[]>(r);
-      return Array.isArray(arr) ? arr.map(mapTrigger) : [];
-    });
+    return request<unknown>(apiRoutes.triggers.list, { method: "GET" }).then(
+      (r) => {
+        const arr = unwrapData<UserTriggerBackend[]>(r);
+        return Array.isArray(arr) ? arr.map(mapTrigger) : [];
+      },
+    );
   },
   add(payload: AddTriggerPayload): Promise<UserTrigger> {
     // Envelope-tolerant: accepts the trigger raw or wrapped in `{ data }`.
     return request<unknown>(apiRoutes.triggers.add, {
-      method: 'POST',
-      body: { ingredient_name: payload.ingredientName, condition: payload.condition, notes: payload.notes ?? '' },
+      method: "POST",
+      body: {
+        ingredient_name: payload.ingredientName,
+        condition: payload.condition,
+        notes: payload.notes ?? "",
+      },
     }).then((r) => mapTrigger(unwrapData<UserTriggerBackend>(r)));
   },
   remove(id: number): Promise<void> {
-    return request<void>(apiRoutes.triggers.detail(id), { method: 'DELETE' });
+    return request<void>(apiRoutes.triggers.detail(id), { method: "DELETE" });
   },
 };

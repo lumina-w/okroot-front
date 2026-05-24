@@ -1,31 +1,33 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { ChevronLeft, ChevronDown, Download, Plus } from 'lucide-react';
+import { useEffect, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
+import { ChevronLeft, ChevronDown, Download, Plus } from "lucide-react";
 
-import { Spinner, Button } from '@/shared/ui';
-import { AddItemForm } from '@/features/shopping/components/AddItemForm';
-import { useRecipes } from '@/features/recipes/hooks/useRecipes';
-import { isApiError } from '@/shared/api';
-import { usePageTitle } from '@/shared/lib/usePageTitle';
+import { Spinner, Button } from "@/shared/ui";
+import { AddItemForm } from "@/features/shopping/components/AddItemForm";
+import { useRecipes } from "@/features/recipes/hooks/useRecipes";
+import { isApiError } from "@/shared/api";
+import { usePageTitle } from "@/shared/lib/usePageTitle";
 
-const CHECK_STORAGE_KEY = 'root.shoppingList.checked';
+const CHECK_STORAGE_KEY = "root.shoppingList.checked";
 
 function loadChecks(): Record<string, boolean> {
-  if (typeof localStorage === 'undefined') return {};
+  if (typeof localStorage === "undefined") return {};
   try {
-    return JSON.parse(localStorage.getItem(CHECK_STORAGE_KEY) ?? '{}') as Record<string, boolean>;
+    return JSON.parse(
+      localStorage.getItem(CHECK_STORAGE_KEY) ?? "{}",
+    ) as Record<string, boolean>;
   } catch {
     return {};
   }
 }
 
 function saveChecks(map: Record<string, boolean>): void {
-  if (typeof localStorage === 'undefined') return;
+  if (typeof localStorage === "undefined") return;
   localStorage.setItem(CHECK_STORAGE_KEY, JSON.stringify(map));
 }
 
 export default function ShoppingListPage() {
-  usePageTitle('Lista de compras');
+  usePageTitle("Lista de compras");
   const { shoppingList, shoppingListError, shoppingListQuery } = useRecipes();
   const [checks, setChecks] = useState<Record<string, boolean>>(loadChecks);
   const [recipesOpen, setRecipesOpen] = useState(false);
@@ -34,20 +36,21 @@ export default function ShoppingListPage() {
 
   useEffect(() => saveChecks(checks), [checks]);
 
-  const toggle = (ing: string) =>
-    setChecks((c) => ({ ...c, [ing]: !c[ing] }));
+  const toggle = (ing: string) => setChecks((c) => ({ ...c, [ing]: !c[ing] }));
 
   const handleDownload = () => {
-    if (!shoppingList || typeof document === 'undefined') return;
+    if (!shoppingList || typeof document === "undefined") return;
     const csv =
-      'ingrediente\n' +
-      shoppingList.ingredients.map((i) => `"${i.replace(/"/g, '""')}"`).join('\n') +
-      '\n';
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+      "ingrediente\n" +
+      shoppingList.ingredients
+        .map((i) => `"${i.replace(/"/g, '""')}"`)
+        .join("\n") +
+      "\n";
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
     const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
+    const a = document.createElement("a");
     a.href = url;
-    a.download = 'lista-de-compras.csv';
+    a.download = "lista-de-compras.csv";
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -61,7 +64,10 @@ export default function ShoppingListPage() {
     [shoppingList, checks],
   );
 
-  const errMsg = shoppingListError && isApiError(shoppingListError) ? shoppingListError.message : null;
+  const errMsg =
+    shoppingListError && isApiError(shoppingListError)
+      ? shoppingListError.message
+      : null;
 
   return (
     <div className="screen min-h-dvh bg-cream pb-10 banner-pt">
@@ -71,10 +77,17 @@ export default function ShoppingListPage() {
           className="inline-flex items-center gap-1 font-sans text-body-sm font-medium text-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet rounded"
           aria-label="Volver a recetas"
         >
-          <ChevronLeft size={16} color="var(--color-deep)" strokeWidth={1.8} aria-hidden="true" />
+          <ChevronLeft
+            size={16}
+            color="var(--color-deep)"
+            strokeWidth={1.8}
+            aria-hidden="true"
+          />
           Recetas
         </Link>
-        <h1 className="font-display font-semibold text-display-sm text-deep m-0">Lista de compras</h1>
+        <h1 className="font-display font-semibold text-display-sm text-deep m-0">
+          Lista de compras
+        </h1>
         <div className="w-[60px]" aria-hidden="true" />
       </div>
 
@@ -94,11 +107,16 @@ export default function ShoppingListPage() {
         </div>
 
         {shoppingListQuery.isLoading && (
-          <div className="flex justify-center py-10"><Spinner size={32} /></div>
+          <div className="flex justify-center py-10">
+            <Spinner size={32} />
+          </div>
         )}
 
         {errMsg && (
-          <div role="alert" className="text-body-sm text-red-700 bg-red-50 border border-red-200 rounded-md px-3 py-2">
+          <div
+            role="alert"
+            className="text-body-sm text-red-700 bg-red-50 border border-red-200 rounded-md px-3 py-2"
+          >
             {errMsg}
           </div>
         )}
@@ -129,9 +147,9 @@ export default function ShoppingListPage() {
                         />
                         <span
                           className={[
-                            'font-sans text-body-sm flex-1',
-                            isChecked ? 'line-through text-muted' : 'text-text',
-                          ].join(' ')}
+                            "font-sans text-body-sm flex-1",
+                            isChecked ? "line-through text-muted" : "text-text",
+                          ].join(" ")}
                         >
                           {ing}
                         </span>
@@ -142,9 +160,17 @@ export default function ShoppingListPage() {
               </ul>
             )}
 
-            <Button onClick={handleDownload} aria-label="Descargar lista en CSV">
-              <Download size={16} strokeWidth={1.8} aria-hidden="true" className="mr-2 inline-block" />
-              {downloaded ? 'Descargada ✓' : 'Descargar lista'}
+            <Button
+              onClick={handleDownload}
+              aria-label="Descargar lista en CSV"
+            >
+              <Download
+                size={16}
+                strokeWidth={1.8}
+                aria-hidden="true"
+                className="mr-2 inline-block"
+              />
+              {downloaded ? "Descargada ✓" : "Descargar lista"}
             </Button>
 
             {shoppingList.recipesIncluded.length > 0 && (
@@ -163,13 +189,16 @@ export default function ShoppingListPage() {
                     color="var(--color-muted)"
                     strokeWidth={1.8}
                     aria-hidden="true"
-                    className={recipesOpen ? 'rotate-180' : ''}
+                    className={recipesOpen ? "rotate-180" : ""}
                   />
                 </button>
                 {recipesOpen && (
                   <ul className="border-t-hairline p-0 m-0 list-none">
                     {shoppingList.recipesIncluded.map((r) => (
-                      <li key={r.recipeId} className="px-4 py-3 border-b-hairline last:border-b-0">
+                      <li
+                        key={r.recipeId}
+                        className="px-4 py-3 border-b-hairline last:border-b-0"
+                      >
                         <Link
                           to={`/recetas/${r.recipeId}`}
                           className="font-sans font-semibold text-body-sm text-deep block mb-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet rounded"
@@ -177,7 +206,7 @@ export default function ShoppingListPage() {
                           {r.recipeName}
                         </Link>
                         <p className="font-sans text-caption text-muted m-0">
-                          {r.ingredientsFromRecipe.join(', ')}
+                          {r.ingredientsFromRecipe.join(", ")}
                         </p>
                       </li>
                     ))}

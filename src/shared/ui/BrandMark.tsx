@@ -14,7 +14,7 @@ export function BrandMark({ size = 56, className }: BrandMarkProps) {
       style={{
         width: size,
         height: size,
-        objectFit: 'contain',
+        objectFit: "contain",
         flexShrink: 0,
       }}
     />

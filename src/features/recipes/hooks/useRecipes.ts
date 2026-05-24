@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback } from "react";
 import {
   keepPreviousData,
   useMutation,
@@ -6,25 +6,25 @@ import {
   useQueryClient,
   type UseMutationResult,
   type UseQueryResult,
-} from '@tanstack/react-query';
+} from "@tanstack/react-query";
 
-import { recipesApi } from '@/features/recipes/api/recipesApi';
+import { recipesApi } from "@/features/recipes/api/recipesApi";
 import {
   removeFavoriteFromCache,
   saveFavoriteToCache,
   saveRecipesToCache,
-} from '@/shared/db/db';
-import type { ApiError } from '@/shared/types/http';
+} from "@/shared/db/db";
+import type { ApiError } from "@/shared/types/http";
 import type {
   Recipe,
   RecipeFavorite,
   RecipeFilters,
   RecipeListResponse,
   ShoppingList,
-} from '@/features/recipes/types/recipes';
+} from "@/features/recipes/types/recipes";
 
 const newKey = (): string =>
-  typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+  typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
     ? crypto.randomUUID()
     : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 
@@ -50,8 +50,8 @@ export interface UseRecipesResult {
 
 export function useRecipes(filters?: RecipeFilters): UseRecipesResult {
   const queryClient = useQueryClient();
-  const listKey = ['recipes', filters ?? {}] as const;
-  const shoppingKey = ['recipes', 'shopping'] as const;
+  const listKey = ["recipes", filters ?? {}] as const;
+  const shoppingKey = ["recipes", "shopping"] as const;
 
   const listQuery = useQuery<RecipeListResponse, ApiError>({
     queryKey: listKey,
@@ -68,7 +68,7 @@ export function useRecipes(filters?: RecipeFilters): UseRecipesResult {
     mutationFn: (recipeId) => recipesApi.addFavorite(recipeId, newKey()),
     onSuccess: (fav) => {
       void saveFavoriteToCache(fav).catch(() => {});
-      queryClient.invalidateQueries({ queryKey: ['recipes'] });
+      queryClient.invalidateQueries({ queryKey: ["recipes"] });
     },
   });
 
@@ -76,7 +76,7 @@ export function useRecipes(filters?: RecipeFilters): UseRecipesResult {
     mutationFn: (recipeId) => recipesApi.removeFavorite(recipeId),
     onSuccess: (_v, recipeId) => {
       void removeFavoriteFromCache(recipeId).catch(() => {});
-      queryClient.invalidateQueries({ queryKey: ['recipes'] });
+      queryClient.invalidateQueries({ queryKey: ["recipes"] });
     },
   });
 
@@ -107,7 +107,8 @@ export function useRecipes(filters?: RecipeFilters): UseRecipesResult {
     listQuery,
     addFavorite,
     removeFavorite,
-    isTogglingFavorite: addFavoriteMutation.isPending || removeFavoriteMutation.isPending,
+    isTogglingFavorite:
+      addFavoriteMutation.isPending || removeFavoriteMutation.isPending,
     shoppingList: shoppingListQuery.data,
     shoppingListError: shoppingListQuery.error ?? null,
     shoppingListQuery,

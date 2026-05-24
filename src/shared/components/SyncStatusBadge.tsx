@@ -1,10 +1,10 @@
-import { useEffect, useState } from 'react';
-import { CloudOff, RefreshCw, AlertCircle, Check, Loader2 } from 'lucide-react';
+import { useEffect, useState } from "react";
+import { CloudOff, RefreshCw, AlertCircle, Check, Loader2 } from "lucide-react";
 
-import { countPendingOps } from '@/shared/db/db';
-import { connectivityManager } from '@/shared/connectivity/connectivity';
-import { syncManager } from '@/shared/sync/SyncManager';
-import { useSyncStatus } from '@/shared/sync/store';
+import { countPendingOps } from "@/shared/db/db";
+import { connectivityManager } from "@/shared/connectivity/connectivity";
+import { syncManager } from "@/shared/sync/SyncManager";
+import { useSyncStatus } from "@/shared/sync/store";
 
 interface Counts {
   pending: number;
@@ -16,8 +16,13 @@ const POLL_MS = 2000;
 const SYNCED_FLASH_MS = 4000;
 
 export function SyncStatusBadge() {
-  const [{ pending, failed }, setCounts] = useState<Counts>({ pending: 0, failed: 0 });
-  const [online, setOnline] = useState<boolean>(() => connectivityManager.isOnline());
+  const [{ pending, failed }, setCounts] = useState<Counts>({
+    pending: 0,
+    failed: 0,
+  });
+  const [online, setOnline] = useState<boolean>(() =>
+    connectivityManager.isOnline(),
+  );
   const { syncing, last_synced } = useSyncStatus();
 
   useEffect(() => {
@@ -25,8 +30,8 @@ export function SyncStatusBadge() {
     const refresh = async () => {
       try {
         const [p, f] = await Promise.all([
-          countPendingOps('pending'),
-          countPendingOps('failed'),
+          countPendingOps("pending"),
+          countPendingOps("failed"),
         ]);
         if (!cancelled) setCounts({ pending: p, failed: f });
       } catch {
@@ -77,7 +82,12 @@ export function SyncStatusBadge() {
           className="inline-flex items-center gap-1 font-sans text-caption font-medium text-cream"
           aria-label="Sincronizando"
         >
-          <Loader2 size={12} strokeWidth={1.8} aria-hidden="true" className="animate-spin" />
+          <Loader2
+            size={12}
+            strokeWidth={1.8}
+            aria-hidden="true"
+            className="animate-spin"
+          />
           Sincronizando…
         </span>
       )}

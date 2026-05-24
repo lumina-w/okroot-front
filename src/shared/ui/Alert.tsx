@@ -1,11 +1,11 @@
-import { cn } from '@/shared/lib/utils';
+import { cn } from "@/shared/lib/utils";
 
-export type AlertVariant = 'destructive' | 'info' | 'success';
+export type AlertVariant = "destructive" | "info" | "success";
 
 const VARIANT_CLASSES: Record<AlertVariant, string> = {
-  destructive: 'bg-no-bg text-no-text',
-  info:        'bg-lavender text-violet',
-  success:     'bg-ok-bg text-ok-text',
+  destructive: "bg-no-bg text-no-text",
+  info: "bg-lavender text-violet",
+  success: "bg-ok-bg text-ok-text",
 };
 
 interface AlertProps {
@@ -16,7 +16,7 @@ interface AlertProps {
 
 export function Alert({
   children,
-  variant = 'destructive',
+  variant = "destructive",
   className,
 }: AlertProps) {
   return (
@@ -24,8 +24,8 @@ export function Alert({
       role="alert"
       aria-live="polite"
       className={cn(
-        'rounded-lg px-[14px] py-3',
-        'font-sans font-medium text-body-sm leading-snug',
+        "rounded-lg px-[14px] py-3",
+        "font-sans font-medium text-body-sm leading-snug",
         VARIANT_CLASSES[variant],
         className,
       )}

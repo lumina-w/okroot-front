@@ -1,16 +1,25 @@
-import { create } from 'zustand';
-import type { Condition, OnboardingData } from '@/shared/types';
-import type { AuthResponse, PersistedAuth, User } from '@/features/auth/types/auth';
+import { create } from "zustand";
+import type { Condition, OnboardingData } from "@/shared/types";
+import type {
+  AuthResponse,
+  PersistedAuth,
+  User,
+} from "@/features/auth/types/auth";
 
 const CONDITION_LABELS: Record<Condition, string> = {
-  celiaca:   'Celíaca',
-  diabetica: 'Diabética T2',
-  lactosa:   'Sin lactosa',
+  celiaca: "Celíaca",
+  diabetica: "Diabética T2",
+  lactosa: "Sin lactosa",
 };
 
-const STORAGE_KEY: string = import.meta.env.VITE_AUTH_STORAGE_KEY ?? 'root.auth';
+const STORAGE_KEY: string =
+  import.meta.env.VITE_AUTH_STORAGE_KEY ?? "root.auth";
 
-export type AuthStatus = 'idle' | 'loading' | 'authenticated' | 'unauthenticated';
+export type AuthStatus =
+  | "idle"
+  | "loading"
+  | "authenticated"
+  | "unauthenticated";
 
 interface AuthState {
   user: User | null;
@@ -37,13 +46,13 @@ interface AuthActions {
   /** Merge onboarding fields into the current user. */
   setUserFromOnboarding: (data: OnboardingData) => void;
   /** Local-only patch of the current user (NOT persisted to backend). */
-  updateUser: (patch: Partial<Omit<User, 'id' | 'email'>>) => void;
+  updateUser: (patch: Partial<Omit<User, "id" | "email">>) => void;
 }
 
 type Store = AuthState & AuthActions;
 
 function readPersisted(): PersistedAuth | null {
-  if (typeof localStorage === 'undefined') return null;
+  if (typeof localStorage === "undefined") return null;
   const raw = localStorage.getItem(STORAGE_KEY);
   if (!raw) return null;
   try {
@@ -56,7 +65,7 @@ function readPersisted(): PersistedAuth | null {
 }
 
 function writePersisted(data: PersistedAuth | null): void {
-  if (typeof localStorage === 'undefined') return;
+  if (typeof localStorage === "undefined") return;
   if (data === null) {
     localStorage.removeItem(STORAGE_KEY);
     return;
@@ -68,19 +77,23 @@ const initial: AuthState = {
   user: null,
   access: null,
   refresh: null,
-  status: 'unauthenticated',
+  status: "unauthenticated",
 };
 
 export const useAuthStore = create<Store>((set, get) => ({
   ...initial,
 
   setSession: (res) => {
-    writePersisted({ access: res.access, refresh: res.refresh, user: res.user });
+    writePersisted({
+      access: res.access,
+      refresh: res.refresh,
+      user: res.user,
+    });
     set({
       access: res.access,
       refresh: res.refresh,
       user: res.user,
-      status: 'authenticated',
+      status: "authenticated",
     });
   },
 
@@ -105,7 +118,7 @@ export const useAuthStore = create<Store>((set, get) => ({
     if (access && refresh) {
       writePersisted({ access, refresh, user });
     }
-    set({ user, status: 'authenticated' });
+    set({ user, status: "authenticated" });
   },
 
   clearAuth: () => {
@@ -125,7 +138,7 @@ export const useAuthStore = create<Store>((set, get) => ({
         access: persisted.access,
         refresh: persisted.refresh,
         user: persisted.user,
-        status: 'authenticated',
+        status: "authenticated",
       });
     }
   },
@@ -135,13 +148,13 @@ export const useAuthStore = create<Store>((set, get) => ({
     if (!current) return;
     const next: User = {
       ...current,
-      conditions:           data.conditions.map((c) => CONDITION_LABELS[c]),
+      conditions: data.conditions.map((c) => CONDITION_LABELS[c]),
       dietary_restrictions: data.conditions,
-      age:                  data.age,
-      weight:               data.weight,
-      height:               data.height,
-      activityLevel:        data.activityLevel,
-      goal:                 data.goal,
+      age: data.age,
+      weight: data.weight,
+      height: data.height,
+      activityLevel: data.activityLevel,
+      goal: data.goal,
     };
     const { access, refresh } = get();
     if (access && refresh) {
@@ -163,6 +176,6 @@ export const useAuthStore = create<Store>((set, get) => ({
 }));
 
 /* Eager hydration on module load (browser only) */
-if (typeof window !== 'undefined') {
+if (typeof window !== "undefined") {
   useAuthStore.getState().hydrate();
 }

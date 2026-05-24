@@ -1,26 +1,29 @@
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect } from "react";
 import {
   useMutation,
   useQuery,
   type UseMutationResult,
-} from '@tanstack/react-query';
+} from "@tanstack/react-query";
 
-import { paymentsApi } from '@/features/payments/api/paymentsApi';
-import { useAuthStore } from '@/features/auth/stores/auth';
-import { useSubscriptionState, useSubscriptionStore } from '@/features/payments/stores/subscription';
+import { paymentsApi } from "@/features/payments/api/paymentsApi";
+import { useAuthStore } from "@/features/auth/stores/auth";
+import {
+  useSubscriptionState,
+  useSubscriptionStore,
+} from "@/features/payments/stores/subscription";
 import type {
   CheckoutPayload,
   CheckoutProvider,
   CheckoutResponse,
   Plan,
   SubscriptionStatus,
-} from '@/features/payments/types/payments';
-import type { ApiError } from '@/shared/types/http';
+} from "@/features/payments/types/payments";
+import type { ApiError } from "@/shared/types/http";
 
-/** Daily scan cap for the free plan. Pro is unlimited. */
-export const FREE_DAILY_SCAN_LIMIT = 10;
+/** Fallback monthly scan cap for the free plan (backend is the source of truth). */
+export const FREE_MONTHLY_SCAN_LIMIT = 30;
 
-const SUBSCRIPTION_QUERY_KEY = ['subscription'] as const;
+const SUBSCRIPTION_QUERY_KEY = ["subscription"] as const;
 
 export interface UseSubscriptionResult {
   plan: Plan;
@@ -29,17 +32,25 @@ export interface UseSubscriptionResult {
   loading: boolean;
   error: string | null;
   isPro: boolean;
-  /** Free → 10, Pro → Infinity. */
+  /** Free → monthly cap (e.g. 30), Pro → Infinity. */
   scanLimit: number;
+  /** Monthly quota from the backend. remaining is Infinity for Pro. */
+  scansUsed: number;
+  scansRemaining: number;
+  /** ISO 8601 date the free quota resets (1st of next month), or null. */
+  resetsAt: string | null;
   refetch: () => void;
   /** Create a checkout session and redirect the browser to the hosted page. */
-  checkout: (provider: CheckoutProvider, payload?: CheckoutPayload) => Promise<CheckoutResponse>;
+  checkout: (
+    provider: CheckoutProvider,
+    payload?: CheckoutPayload,
+  ) => Promise<CheckoutResponse>;
   isCheckingOut: boolean;
   checkoutError: ApiError | null;
 }
 
 /**
- * Global subscription hook. Fetches GET /users/subscription/ (cached/shared via
+ * Global subscription hook. Fetches GET /payments/subscription/ (cached/shared via
  * React Query), mirrors the result into the Zustand store, keeps `user.isPro`
  * in sync, and exposes the checkout action. Mount once in App for the initial
  * load; every other caller reuses the same query + store.
@@ -49,7 +60,18 @@ export function useSubscription(): UseSubscriptionResult {
   const setSubscription = useSubscriptionStore((s) => s.setSubscription);
   const setLoading = useSubscriptionStore((s) => s.setLoading);
   const setError = useSubscriptionStore((s) => s.setError);
-  const { plan, status, period_end, loading, error } = useSubscriptionState();
+  const {
+    plan,
+    status,
+    period_end,
+    loading,
+    error,
+    isPro: isProState,
+    scansUsed,
+    scansLimit,
+    scansRemaining,
+    resetsAt,
+  } = useSubscriptionState();
 
   const query = useQuery({
     queryKey: SUBSCRIPTION_QUERY_KEY,
@@ -69,7 +91,10 @@ export function useSubscription(): UseSubscriptionResult {
 
   useEffect(() => {
     if (query.error) {
-      const msg = query.error instanceof Error ? query.error.message : 'No se pudo cargar tu plan.';
+      const msg =
+        query.error instanceof Error
+          ? query.error.message
+          : "No se pudo cargar tu plan.";
       setError(msg);
     }
   }, [query.error, setError]);
@@ -78,7 +103,7 @@ export function useSubscription(): UseSubscriptionResult {
   // nav/banner react. Only write when it actually changed (avoid update loops).
   useEffect(() => {
     if (!query.data) return;
-    const nextIsPro = query.data.plan === 'pro';
+    const nextIsPro = query.data.isPro;
     const store = useAuthStore.getState();
     if (store.user && store.user.isPro !== nextIsPro) {
       store.updateUser({ isPro: nextIsPro });
@@ -90,7 +115,8 @@ export function useSubscription(): UseSubscriptionResult {
     ApiError,
     { provider: CheckoutProvider; payload?: CheckoutPayload }
   > = useMutation({
-    mutationFn: ({ provider, payload }) => paymentsApi.createCheckout(provider, payload),
+    mutationFn: ({ provider, payload }) =>
+      paymentsApi.createCheckout(provider, payload),
     onSuccess: (res) => {
       if (res.checkoutUrl) {
         // External hosted checkout — leave the SPA entirely.
@@ -105,7 +131,11 @@ export function useSubscription(): UseSubscriptionResult {
     [checkoutMutation],
   );
 
-  const isPro = plan === 'pro';
+  const isPro = isProState || plan === "pro";
+  const limit = scansLimit ?? FREE_MONTHLY_SCAN_LIMIT;
+  const remaining = isPro
+    ? Infinity
+    : (scansRemaining ?? Math.max(0, limit - scansUsed));
 
   return {
     plan,
@@ -114,7 +144,10 @@ export function useSubscription(): UseSubscriptionResult {
     loading,
     error,
     isPro,
-    scanLimit: isPro ? Infinity : FREE_DAILY_SCAN_LIMIT,
+    scanLimit: isPro ? Infinity : limit,
+    scansUsed,
+    scansRemaining: remaining,
+    resetsAt,
     refetch: () => void query.refetch(),
     checkout,
     isCheckingOut: checkoutMutation.isPending,

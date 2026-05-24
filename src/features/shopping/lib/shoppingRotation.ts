@@ -1,5 +1,8 @@
-import type { ShoppingCsvRow, ShoppingItem } from '@/features/shopping/types/shopping';
-import { generateIdempotencyKey } from '@/shared/db/db';
+import type {
+  ShoppingCsvRow,
+  ShoppingItem,
+} from "@/features/shopping/types/shopping";
+import { generateIdempotencyKey } from "@/shared/db/db";
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 /** Reference Monday (2024-01-01 was a Monday, UTC) for week counting. */

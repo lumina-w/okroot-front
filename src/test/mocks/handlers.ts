@@ -1,12 +1,12 @@
-import { http, HttpResponse } from 'msw';
+import { http, HttpResponse } from "msw";
 
-import { API_BASE_URL } from '@/shared/api';
-import type { User, UserProfile } from '@/features/auth/types/auth';
+import { API_BASE_URL } from "@/shared/api";
+import type { User, UserProfile } from "@/features/auth/types/auth";
 
 export const fakeUser: User = {
-  id: 'u_1',
-  email: 'ana@test.com',
-  name: 'Ana',
+  id: "u_1",
+  email: "ana@test.com",
+  name: "Ana",
   conditions: [],
   dietary_restrictions: [],
   tdee_override: null,
@@ -14,39 +14,44 @@ export const fakeUser: User = {
 
 export const fakeProfile: UserProfile = {
   id: 1,
-  email: 'ana@test.com',
-  name: 'Ana',
+  email: "ana@test.com",
+  name: "Ana",
   is_celiaca: false,
   is_diabetica: false,
   is_lactosa: false,
-  fit_goal: 'none',
+  fit_goal: "none",
   weight_kg: null,
   height_cm: null,
   age: null,
-  activity_level: 'sedentary',
+  activity_level: "sedentary",
   tdee_kcal: null,
   daily_calorie_target: null,
   is_pro: false,
   prefer_local_ingredients: false,
   onboarding_complete: true,
-  date_joined: '2024-01-01T00:00:00Z',
+  date_joined: "2024-01-01T00:00:00Z",
 };
 
 function makeAccess(): string {
-  const header  = Buffer.from('{"alg":"HS256","typ":"JWT"}').toString('base64url');
+  const header = Buffer.from('{"alg":"HS256","typ":"JWT"}').toString(
+    "base64url",
+  );
   const payload = Buffer.from(
-    JSON.stringify({ exp: Math.floor(Date.now() / 1000) + 3600, user_id: 'u_1' }),
-  ).toString('base64url');
+    JSON.stringify({
+      exp: Math.floor(Date.now() / 1000) + 3600,
+      user_id: "u_1",
+    }),
+  ).toString("base64url");
   return `${header}.${payload}.sig`;
 }
 
-export const fakeAccess  = makeAccess();
-export const fakeRefresh = 'refresh.token.test';
+export const fakeAccess = makeAccess();
+export const fakeRefresh = "refresh.token.test";
 
 function requireAuth(request: Request): Response | null {
-  const auth = request.headers.get('authorization') ?? '';
-  if (!auth.startsWith('Bearer ')) {
-    return HttpResponse.json({ detail: 'Unauthenticated' }, { status: 401 });
+  const auth = request.headers.get("authorization") ?? "";
+  if (!auth.startsWith("Bearer ")) {
+    return HttpResponse.json({ detail: "Unauthenticated" }, { status: 401 });
   }
   return null;
 }
@@ -55,11 +60,11 @@ function requireAuth(request: Request): Response | null {
 
 const fakeDayEntry = {
   id: 1,
-  date: '2026-05-19',
-  meal_type: 'breakfast',
-  food_name: 'Galletas',
+  date: "2026-05-19",
+  meal_type: "breakfast",
+  food_name: "Galletas",
   estimated_calories: 120,
-  protein_g: '3.0',
+  protein_g: "3.0",
   carbs_g: null,
   fat_g: null,
   fiber_g: null,
@@ -71,50 +76,50 @@ const fakeDayEntry = {
 
 const fakeHealthLog = {
   id: 1,
-  date: '2026-05-19',
-  skin_status: 'clear',
-  glucose_mg_dl: '95.0',
+  date: "2026-05-19",
+  skin_status: "clear",
+  glucose_mg_dl: "95.0",
   energy_level: 4,
   notes: null,
-  created_at: '2026-05-19T00:00:00Z',
-  updated_at: '2026-05-19T12:00:00Z',
+  created_at: "2026-05-19T00:00:00Z",
+  updated_at: "2026-05-19T12:00:00Z",
 };
 
 const fakeRecipe = {
   id: 1,
-  name: 'Avena nocturna con cacao',
-  description: 'Desayuno saludable',
-  meal_type: 'breakfast',
+  name: "Avena nocturna con cacao",
+  description: "Desayuno saludable",
+  meal_type: "breakfast",
   prep_time_min: 10,
-  difficulty: 'easy',
+  difficulty: "easy",
   calories: 350,
-  protein_g: '14.0',
-  carbs_g: '50.0',
-  fat_g: '8.0',
-  fiber_g: '6.0',
+  protein_g: "14.0",
+  carbs_g: "50.0",
+  fat_g: "8.0",
+  fiber_g: "6.0",
   is_sin_tacc: true,
   is_sin_lactosa: false,
   is_sin_azucar: false,
   is_bajo_ig: false,
-  ingredients: ['80g avena'],
-  steps: ['Mezclar ingredientes'],
+  ingredients: ["80g avena"],
+  steps: ["Mezclar ingredientes"],
   image_url: null,
   requires_specialty_ingredients: false,
   is_favorited: false,
 };
 
 const fakeWeeklyDays = Array.from({ length: 7 }, (_, i) => ({
-  date: `2026-05-${String(13 + i).padStart(2, '0')}`,
+  date: `2026-05-${String(13 + i).padStart(2, "0")}`,
   total_calories: 1700,
-  total_protein: '85.0',
+  total_protein: "85.0",
   skin_status: null,
   glucose_mg_dl: null,
 }));
 
 const fakeGlycemicDays = Array.from({ length: 7 }, (_, i) => ({
-  date: `2026-05-${String(13 + i).padStart(2, '0')}`,
+  date: `2026-05-${String(13 + i).padStart(2, "0")}`,
   estimated_gl: 17.1,
-  classification: 'medium',
+  classification: "medium",
   total_carbs_g: 50.0,
   has_recipe_data: true,
 }));
@@ -125,24 +130,41 @@ export const handlers = [
   /* ── Auth ────────────────────────────────────────────────── */
 
   http.post(`${API_BASE_URL}/auth/login/`, async ({ request }) => {
-    const body = (await request.json()) as { email?: string; password?: string };
-    if (body?.email === 'ana@test.com' && body?.password === 'good-pass') {
-      return HttpResponse.json({ access: fakeAccess, refresh: fakeRefresh, user: fakeProfile });
+    const body = (await request.json()) as {
+      email?: string;
+      password?: string;
+    };
+    if (body?.email === "ana@test.com" && body?.password === "good-pass") {
+      return HttpResponse.json({
+        access: fakeAccess,
+        refresh: fakeRefresh,
+        user: fakeProfile,
+      });
     }
-    return HttpResponse.json({ detail: 'Credenciales inválidas.' }, { status: 401 });
+    return HttpResponse.json(
+      { detail: "Credenciales inválidas." },
+      { status: 401 },
+    );
   }),
 
   http.post(`${API_BASE_URL}/auth/register/`, async ({ request }) => {
-    const body = (await request.json()) as { email?: string; name?: string; password?: string };
-    if (body?.email === 'dup@test.com') {
+    const body = (await request.json()) as {
+      email?: string;
+      name?: string;
+      password?: string;
+    };
+    if (body?.email === "dup@test.com") {
       return HttpResponse.json(
-        { error: 'Email ya existe', detail: { email: ['Already in use'] } },
+        { error: "Email ya existe", detail: { email: ["Already in use"] } },
         { status: 400 },
       );
     }
     if (body?.password && body.password.length < 8) {
       return HttpResponse.json(
-        { error: 'Contraseña muy corta', detail: { password: ['Mínimo 8 caracteres'] } },
+        {
+          error: "Contraseña muy corta",
+          detail: { password: ["Mínimo 8 caracteres"] },
+        },
         { status: 400 },
       );
     }
@@ -166,10 +188,16 @@ export const handlers = [
     if (body?.refresh === fakeRefresh) {
       return HttpResponse.json({ access: makeAccess(), refresh: fakeRefresh });
     }
-    return HttpResponse.json({ detail: 'Token invalid', code: 'token_not_valid' }, { status: 401 });
+    return HttpResponse.json(
+      { detail: "Token invalid", code: "token_not_valid" },
+      { status: 401 },
+    );
   }),
 
-  http.post(`${API_BASE_URL}/auth/logout/`, () => new HttpResponse(null, { status: 204 })),
+  http.post(
+    `${API_BASE_URL}/auth/logout/`,
+    () => new HttpResponse(null, { status: 204 }),
+  ),
 
   http.get(`${API_BASE_URL}/auth/me/`, ({ request }) => {
     const unauth = requireAuth(request);
@@ -180,15 +208,22 @@ export const handlers = [
   http.post(`${API_BASE_URL}/auth/onboarding/`, async ({ request }) => {
     const unauth = requireAuth(request);
     if (unauth) return unauth;
-    return HttpResponse.json({ data: { ...fakeProfile, onboarding_complete: true } });
+    return HttpResponse.json({
+      data: { ...fakeProfile, onboarding_complete: true },
+    });
   }),
 
   /* ── Triggers ─────────────────────────────────────────────── */
 
   http.get(`${API_BASE_URL}/auth/triggers/`, () =>
     HttpResponse.json([
-      { id: 1, ingredient_name: 'Maní',  condition: 'celiac',  confirmed: true },
-      { id: 2, ingredient_name: 'Leche', condition: 'lactose', confirmed: true },
+      { id: 1, ingredient_name: "Maní", condition: "celiac", confirmed: true },
+      {
+        id: 2,
+        ingredient_name: "Leche",
+        condition: "lactose",
+        confirmed: true,
+      },
     ]),
   ),
 
@@ -197,17 +232,17 @@ export const handlers = [
   http.get(`${API_BASE_URL}/diary/day/`, ({ request }) => {
     const unauth = requireAuth(request);
     if (unauth) return unauth;
-    const url  = new URL(request.url);
-    const date = url.searchParams.get('date') ?? '2026-05-19';
+    const url = new URL(request.url);
+    const date = url.searchParams.get("date") ?? "2026-05-19";
     return HttpResponse.json({
       id: 1,
       date,
       entries: [{ ...fakeDayEntry, date }],
       total_calories: 120,
-      total_protein: '3.0',
-      total_carbs: '0.0',
-      total_fat: '0.0',
-      total_fiber: '0.0',
+      total_protein: "3.0",
+      total_carbs: "0.0",
+      total_fat: "0.0",
+      total_fiber: "0.0",
     });
   }),
 
@@ -215,7 +250,7 @@ export const handlers = [
     const body = (await request.json()) as Record<string, unknown>;
     if (!body.meal_type || !body.food_name) {
       return HttpResponse.json(
-        { error: 'meal_type and food_name required' },
+        { error: "meal_type and food_name required" },
         { status: 400 },
       );
     }
@@ -223,7 +258,7 @@ export const handlers = [
       {
         data: {
           id: 1,
-          date: body.date ?? '2026-05-19',
+          date: body.date ?? "2026-05-19",
           meal_type: body.meal_type,
           food_name: body.food_name,
           estimated_calories: body.estimated_calories ?? null,
@@ -241,45 +276,50 @@ export const handlers = [
     );
   }),
 
-  http.patch(`${API_BASE_URL}/diary/entries/:id/`, async ({ params, request }) => {
-    const body = (await request.json()) as Record<string, unknown>;
-    return HttpResponse.json({
-      data: {
-        id: Number(params.id),
-        date: '2026-05-19',
-        meal_type: body.meal_type ?? 'lunch',
-        food_name: body.food_name ?? '',
-        estimated_calories: body.estimated_calories ?? null,
-        protein_g: body.protein_g ?? null,
-        carbs_g: body.carbs_g ?? null,
-        fat_g: body.fat_g ?? null,
-        fiber_g: null,
-        recipe: null,
-        notes: null,
-        idempotency_key: null,
-        synced_at: null,
-      },
-    });
-  }),
+  http.patch(
+    `${API_BASE_URL}/diary/entries/:id/`,
+    async ({ params, request }) => {
+      const body = (await request.json()) as Record<string, unknown>;
+      return HttpResponse.json({
+        data: {
+          id: Number(params.id),
+          date: "2026-05-19",
+          meal_type: body.meal_type ?? "lunch",
+          food_name: body.food_name ?? "",
+          estimated_calories: body.estimated_calories ?? null,
+          protein_g: body.protein_g ?? null,
+          carbs_g: body.carbs_g ?? null,
+          fat_g: body.fat_g ?? null,
+          fiber_g: null,
+          recipe: null,
+          notes: null,
+          idempotency_key: null,
+          synced_at: null,
+        },
+      });
+    },
+  ),
 
   http.delete(`${API_BASE_URL}/diary/entries/:id/`, ({ params }) => {
-    if (String(params.id) === '666') {
-      return HttpResponse.json({ detail: 'Forbidden' }, { status: 403 });
+    if (String(params.id) === "666") {
+      return HttpResponse.json({ detail: "Forbidden" }, { status: 403 });
     }
     return new HttpResponse(null, { status: 204 });
   }),
 
   http.get(`${API_BASE_URL}/diary/week/`, () =>
     HttpResponse.json({
-      days: [{
-        date: '2026-05-19',
-        total_calories: 1200,
-        total_protein: '90.0',
-        total_carbs: '0.0',
-        total_fat: '0.0',
-        total_fiber: '0.0',
-        entries_count: 3,
-      }],
+      days: [
+        {
+          date: "2026-05-19",
+          total_calories: 1200,
+          total_protein: "90.0",
+          total_carbs: "0.0",
+          total_fat: "0.0",
+          total_fiber: "0.0",
+          entries_count: 3,
+        },
+      ],
     }),
   ),
 
@@ -293,13 +333,13 @@ export const handlers = [
       {
         data: {
           id: 5,
-          date: body.date ?? '2026-05-19',
+          date: body.date ?? "2026-05-19",
           skin_status: body.skin_status ?? null,
           glucose_mg_dl: body.glucose_mg_dl ?? null,
           energy_level: body.energy_level ?? null,
           notes: body.notes ?? null,
-          created_at: '2026-05-19T00:00:00Z',
-          updated_at: '2026-05-19T12:00:00Z',
+          created_at: "2026-05-19T00:00:00Z",
+          updated_at: "2026-05-19T12:00:00Z",
         },
       },
       { status: 201 },
@@ -314,10 +354,18 @@ export const handlers = [
 
   http.get(`${API_BASE_URL}/recipes/shopping-list/`, () =>
     HttpResponse.json({
-      ingredients: ['80g avena', '1 taza leche'],
+      ingredients: ["80g avena", "1 taza leche"],
       recipes_included: [
-        { recipe_id: 1, recipe_name: 'Avena nocturna',  ingredients_from_recipe: ['80g avena'] },
-        { recipe_id: 2, recipe_name: 'Otra receta',     ingredients_from_recipe: ['1 taza leche'] },
+        {
+          recipe_id: 1,
+          recipe_name: "Avena nocturna",
+          ingredients_from_recipe: ["80g avena"],
+        },
+        {
+          recipe_id: 2,
+          recipe_name: "Otra receta",
+          ingredients_from_recipe: ["1 taza leche"],
+        },
       ],
     }),
   ),
@@ -328,19 +376,20 @@ export const handlers = [
       next: `${API_BASE_URL}/recipes/?page=2`,
       previous: null,
       results: [fakeRecipe],
-      glycemic_note: 'Atención: receta moderada en azúcar',
+      glycemic_note: "Atención: receta moderada en azúcar",
     }),
   ),
 
   http.get(`${API_BASE_URL}/recipes/:id/`, ({ params }) => {
-    if (String(params.id) === '999') {
-      return HttpResponse.json({ detail: 'Not found' }, { status: 404 });
+    if (String(params.id) === "999") {
+      return HttpResponse.json({ detail: "Not found" }, { status: 404 });
     }
     return HttpResponse.json({ ...fakeRecipe, id: Number(params.id) });
   }),
 
-  http.delete(`${API_BASE_URL}/recipes/:id/favorite/`, () =>
-    new HttpResponse(null, { status: 204 }),
+  http.delete(
+    `${API_BASE_URL}/recipes/:id/favorite/`,
+    () => new HttpResponse(null, { status: 204 }),
   ),
 
   /* ── Scanner ──────────────────────────────────────────────── */
@@ -349,10 +398,10 @@ export const handlers = [
     HttpResponse.json({
       data: {
         id: 1,
-        verdict: 'no',
-        risk_level: 'contains',
-        analysis_text: 'Contiene gluten.',
-        triggered_conditions: ['celiac'],
+        verdict: "no",
+        risk_level: "contains",
+        analysis_text: "Contiene gluten.",
+        triggered_conditions: ["celiac"],
         scanned_at: new Date().toISOString(),
       },
       scans_remaining: 9,
@@ -360,12 +409,47 @@ export const handlers = [
     }),
   ),
 
+  http.get(`${API_BASE_URL}/scanner/history/`, () =>
+    HttpResponse.json({
+      count: 2,
+      next: null,
+      previous: null,
+      results: [
+        {
+          id: 7,
+          product_name: "Galletas de arroz",
+          brand: "Marca X",
+          verdict: "ok",
+          risk_level: "safe",
+          analysis_text: "Sin TACC.",
+          triggered_conditions: [],
+          created_at: "2026-05-24T14:03:11Z",
+        },
+        {
+          id: 6,
+          product_name: "Pan lactal",
+          brand: "",
+          verdict: "no",
+          risk_level: "contains",
+          analysis_text: "Contiene gluten.",
+          triggered_conditions: ["celiac"],
+          created_at: "2026-05-23T10:00:00Z",
+        },
+      ],
+    }),
+  ),
+
+  http.delete(
+    `${API_BASE_URL}/scanner/history/:id/`,
+    () => new HttpResponse(null, { status: 204 }),
+  ),
+
   /* ── Insights ─────────────────────────────────────────────── */
 
   http.get(`${API_BASE_URL}/insights/weekly/`, () =>
     HttpResponse.json({
-      date_from: '2026-05-13',
-      date_to: '2026-05-19',
+      date_from: "2026-05-13",
+      date_to: "2026-05-19",
       days: fakeWeeklyDays,
       avg_calories: 1700,
       avg_protein: 85.7,
@@ -376,11 +460,11 @@ export const handlers = [
       days_on_target_protein: 7,
       days_logged: 7,
       current_streak: 7,
-      alerts: ['Proteína baja ayer', 'Hidratación deficiente'],
+      alerts: ["Proteína baja ayer", "Hidratación deficiente"],
       skin_alert: {
         days_count: 2,
-        top_foods: ['Pan', 'Galletas'],
-        message: 'Posibles alimentos que irritan la piel',
+        top_foods: ["Pan", "Galletas"],
+        message: "Posibles alimentos que irritan la piel",
       },
       avg_glucose: 99,
     }),
@@ -390,7 +474,7 @@ export const handlers = [
     HttpResponse.json({
       current_streak: 7,
       longest_streak: 14,
-      last_logged: '2026-05-19',
+      last_logged: "2026-05-19",
     }),
   ),
 
@@ -398,15 +482,15 @@ export const handlers = [
     HttpResponse.json({
       days: fakeGlycemicDays,
       weekly_avg_gl: 17.1,
-      weekly_classification: 'medium',
-      alert: 'Dos días con carga alta esta semana',
+      weekly_classification: "medium",
+      alert: "Dos días con carga alta esta semana",
     }),
   ),
 
   http.get(`${API_BASE_URL}/insights/water/`, () =>
     HttpResponse.json({
       id: 1,
-      date: '2026-05-19',
+      date: "2026-05-19",
       glasses: 4,
       goal_reached: false,
       percentage: 50,
@@ -415,31 +499,52 @@ export const handlers = [
 
   /* ── Payments / subscription ──────────────────────────────── */
 
-  http.get(`${API_BASE_URL}/users/subscription/`, () =>
-    HttpResponse.json({ plan: 'free', status: 'none', current_period_end: null }),
+  http.get(`${API_BASE_URL}/payments/subscription/`, () =>
+    HttpResponse.json({
+      data: {
+        plan: "free",
+        status: "active",
+        is_pro: false,
+        current_period_end: null,
+        period_end: null,
+        scans_used: 3,
+        scans_limit: 30,
+        scans_remaining: 27,
+        period: "monthly",
+        resets_at: "2026-06-01T00:00:00Z",
+      },
+      message: "Suscripción obtenida.",
+    }),
   ),
 
   http.get(`${API_BASE_URL}/payments/plans/`, () =>
     HttpResponse.json({
       plans: [
-        { id: 'free', name: 'Free', price_amount: 0, price_currency: 'USD', interval: null, features: [] },
         {
-          id: 'pro',
-          name: 'Pro',
+          id: "free",
+          name: "Free",
+          price_amount: 0,
+          price_currency: "USD",
+          interval: null,
+          features: [],
+        },
+        {
+          id: "pro",
+          name: "Pro",
           price_amount: 4.99,
-          price_currency: 'USD',
-          interval: 'month',
-          features: ['Escaneos ilimitados'],
+          price_currency: "USD",
+          interval: "month",
+          features: ["Escaneos ilimitados"],
         },
       ],
     }),
   ),
 
   http.post(`${API_BASE_URL}/payments/checkout/mercadopago/`, () =>
-    HttpResponse.json({ checkout_url: 'https://mp.example/checkout/abc' }),
+    HttpResponse.json({ checkout_url: "https://mp.example/checkout/abc" }),
   ),
 
   http.post(`${API_BASE_URL}/payments/checkout/stripe/`, () =>
-    HttpResponse.json({ checkout_url: 'https://stripe.example/cs_test_123' }),
+    HttpResponse.json({ checkout_url: "https://stripe.example/cs_test_123" }),
   ),
 ];

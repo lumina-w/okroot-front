@@ -1,6 +1,6 @@
-import { cn } from '@/shared/lib/utils';
+import { cn } from "@/shared/lib/utils";
 
-export type ProgressVariant = 'normal' | 'caution' | 'exceeded';
+export type ProgressVariant = "normal" | "caution" | "exceeded";
 
 interface ProgressProps {
   value: number; // 0–100
@@ -11,14 +11,14 @@ interface ProgressProps {
 }
 
 const FILL_COLORS: Record<ProgressVariant, string> = {
-  normal:   'var(--color-violet)',
-  caution:  'var(--color-honey)',
-  exceeded: '#f87171',
+  normal: "var(--color-violet)",
+  caution: "var(--color-honey)",
+  exceeded: "#f87171",
 };
 
 export function Progress({
   value,
-  variant = 'normal',
+  variant = "normal",
   height = 8,
   label,
   className,
@@ -32,16 +32,16 @@ export function Progress({
       aria-valuemin={0}
       aria-valuemax={100}
       aria-label={label}
-      className={cn('rounded-full overflow-hidden', className)}
-      style={{ height, background: 'var(--color-lavender)' }}
+      className={cn("rounded-full overflow-hidden", className)}
+      style={{ height, background: "var(--color-lavender)" }}
     >
       <div
         style={{
-          height: '100%',
+          height: "100%",
           width: `${clamped}%`,
           background: FILL_COLORS[variant],
           borderRadius: 9999,
-          transition: 'width 500ms ease',
+          transition: "width 500ms ease",
         }}
       />
     </div>

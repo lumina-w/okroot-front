@@ -1,41 +1,45 @@
-import { useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
-import { Heart, Clock, ChefHat, Check } from 'lucide-react';
+import { useState } from "react";
+import { useParams, useNavigate } from "react-router-dom";
+import { Heart, Clock, ChefHat, Check } from "lucide-react";
 
-import { BackButton, Button, Sheet, Pill, Spinner } from '@/shared/ui';
-import { MEAL_TYPE_LABEL } from '@/shared/lib/constants';
-import { useRecipeDetail } from '@/features/recipes/hooks/useRecipeDetail';
-import { useDiary } from '@/features/diary/hooks/useDiary';
-import { mealSlotFromType, todayIsoDate } from '@/features/diary/mappers/diaryMapper';
-import { isApiError } from '@/shared/api';
-import { usePageTitle } from '@/shared/lib/usePageTitle';
-import type { MealSlot } from '@/shared/types';
-import { cn } from '@/shared/lib/utils';
+import { BackButton, Button, Sheet, Pill, Spinner } from "@/shared/ui";
+import { MEAL_TYPE_LABEL } from "@/shared/lib/constants";
+import { useRecipeDetail } from "@/features/recipes/hooks/useRecipeDetail";
+import { useDiary } from "@/features/diary/hooks/useDiary";
+import {
+  mealSlotFromType,
+  todayIsoDate,
+} from "@/features/diary/mappers/diaryMapper";
+import { isApiError } from "@/shared/api";
+import { usePageTitle } from "@/shared/lib/usePageTitle";
+import type { MealSlot } from "@/shared/types";
+import { cn } from "@/shared/lib/utils";
 
 const MEAL_SLOTS: { slot: MealSlot; emoji: string; label: string }[] = [
-  { slot: 'desayuno', emoji: '☀️', label: MEAL_TYPE_LABEL.breakfast },
-  { slot: 'almuerzo', emoji: '🌤️', label: MEAL_TYPE_LABEL.lunch     },
-  { slot: 'cena',     emoji: '🌙', label: MEAL_TYPE_LABEL.dinner    },
-  { slot: 'snack',    emoji: '🍎', label: MEAL_TYPE_LABEL.snack     },
+  { slot: "desayuno", emoji: "☀️", label: MEAL_TYPE_LABEL.breakfast },
+  { slot: "almuerzo", emoji: "🌤️", label: MEAL_TYPE_LABEL.lunch },
+  { slot: "cena", emoji: "🌙", label: MEAL_TYPE_LABEL.dinner },
+  { slot: "snack", emoji: "🍎", label: MEAL_TYPE_LABEL.snack },
 ];
 
-const DIFFICULTY_LABEL = { easy: 'Fácil', medium: 'Media' } as const;
+const DIFFICULTY_LABEL = { easy: "Fácil", medium: "Media" } as const;
 
 const SLOT_TO_TYPE = {
-  desayuno: 'breakfast',
-  almuerzo: 'lunch',
-  cena:     'dinner',
-  snack:    'snack',
+  desayuno: "breakfast",
+  almuerzo: "lunch",
+  cena: "dinner",
+  snack: "snack",
 } as const;
 
 export default function RecetaDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
 
-  const { recipe, isLoading, error, toggleFavorite, isTogglingFavorite } = useRecipeDetail(id);
+  const { recipe, isLoading, error, toggleFavorite, isTogglingFavorite } =
+    useRecipeDetail(id);
   const { addMeal } = useDiary(todayIsoDate());
 
-  usePageTitle(recipe?.name ?? 'Receta');
+  usePageTitle(recipe?.name ?? "Receta");
 
   const [mealPickerOpen, setMealPickerOpen] = useState(false);
   const [addedSlot, setAddedSlot] = useState<MealSlot | null>(null);
@@ -50,11 +54,14 @@ export default function RecetaDetailPage() {
   }
 
   if (error || !recipe) {
-    const msg = error && isApiError(error) ? error.message : 'Receta no encontrada';
+    const msg =
+      error && isApiError(error) ? error.message : "Receta no encontrada";
     return (
       <div className="screen min-h-dvh flex flex-col items-center justify-center gap-4 px-6">
-        <p className="font-display font-semibold text-display-md text-deep m-0">{msg}</p>
-        <Button onClick={() => navigate('/recetas')} fullWidth={false}>
+        <p className="font-display font-semibold text-display-md text-deep m-0">
+          {msg}
+        </p>
+        <Button onClick={() => navigate("/recetas")} fullWidth={false}>
           Ver todas las recetas
         </Button>
       </div>
@@ -62,10 +69,10 @@ export default function RecetaDetailPage() {
   }
 
   const tags: string[] = [];
-  if (recipe.isSinTacc) tags.push('Sin TACC');
-  if (recipe.isSinLactosa) tags.push('Sin lactosa');
-  if (recipe.isSinAzucar) tags.push('Sin azúcar');
-  if (recipe.isBajoIg) tags.push('Bajo IG');
+  if (recipe.isSinTacc) tags.push("Sin TACC");
+  if (recipe.isSinLactosa) tags.push("Sin lactosa");
+  if (recipe.isSinAzucar) tags.push("Sin azúcar");
+  if (recipe.isBajoIg) tags.push("Bajo IG");
 
   const handleAddToMeal = async (slot: MealSlot) => {
     setAddError(null);
@@ -84,7 +91,7 @@ export default function RecetaDetailPage() {
       setMealPickerOpen(false);
     } catch (err) {
       if (isApiError(err)) setAddError(err.message);
-      else setAddError('Error al guardar en el diario.');
+      else setAddError("Error al guardar en el diario.");
     }
   };
 
@@ -97,7 +104,11 @@ export default function RecetaDetailPage() {
             type="button"
             onClick={() => void toggleFavorite()}
             disabled={isTogglingFavorite}
-            aria-label={recipe.isFavorited ? 'Quitar de favoritos' : 'Guardar en favoritos'}
+            aria-label={
+              recipe.isFavorited
+                ? "Quitar de favoritos"
+                : "Guardar en favoritos"
+            }
             aria-pressed={recipe.isFavorited}
             className="p-1.5 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet disabled:opacity-50"
           >
@@ -105,13 +116,20 @@ export default function RecetaDetailPage() {
               size={22}
               strokeWidth={1.8}
               aria-hidden="true"
-              fill={recipe.isFavorited ? 'var(--color-violet)' : 'none'}
-              color={recipe.isFavorited ? 'var(--color-violet)' : 'var(--color-muted)'}
+              fill={recipe.isFavorited ? "var(--color-violet)" : "none"}
+              color={
+                recipe.isFavorited
+                  ? "var(--color-violet)"
+                  : "var(--color-muted)"
+              }
             />
           </button>
         </div>
 
-        <article aria-labelledby="recipe-title" className="px-6 pt-6 flex flex-col gap-5">
+        <article
+          aria-labelledby="recipe-title"
+          className="px-6 pt-6 flex flex-col gap-5"
+        >
           <div className="flex flex-col gap-3">
             {recipe.imageUrl ? (
               <img
@@ -122,14 +140,17 @@ export default function RecetaDetailPage() {
             ) : (
               <div
                 className="w-20 h-20 rounded-xl grid place-items-center text-[44px] border-hairline"
-                style={{ background: 'rgba(237, 232, 248, 0.55)' }}
+                style={{ background: "rgba(237, 232, 248, 0.55)" }}
                 aria-hidden="true"
               >
                 🍽️
               </div>
             )}
             <div>
-              <h1 id="recipe-title" className="font-display font-semibold text-display-lg text-deep m-0 mb-1.5 leading-[1.15]">
+              <h1
+                id="recipe-title"
+                className="font-display font-semibold text-display-lg text-deep m-0 mb-1.5 leading-[1.15]"
+              >
                 {recipe.name}
               </h1>
               {recipe.description && (
@@ -137,7 +158,10 @@ export default function RecetaDetailPage() {
                   {recipe.description}
                 </p>
               )}
-              <ul className="flex flex-wrap gap-[5px] p-0 m-0 list-none" aria-label="Etiquetas">
+              <ul
+                className="flex flex-wrap gap-[5px] p-0 m-0 list-none"
+                aria-label="Etiquetas"
+              >
                 {tags.map((tag) => (
                   <li key={tag}>
                     <Pill variant="condition">{tag}</Pill>
@@ -152,30 +176,54 @@ export default function RecetaDetailPage() {
             </div>
           </div>
 
-          <div className="grid grid-cols-3 gap-2" role="list" aria-label="Información rápida">
+          <div
+            className="grid grid-cols-3 gap-2"
+            role="list"
+            aria-label="Información rápida"
+          >
             {[
-              { icon: <Clock size={16} strokeWidth={1.8} aria-hidden="true" />, value: `${recipe.prepTimeMin} min`, label: 'Tiempo' },
-              { icon: <ChefHat size={16} strokeWidth={1.8} aria-hidden="true" />, value: DIFFICULTY_LABEL[recipe.difficulty], label: 'Dificultad' },
-              { icon: null, value: `${recipe.calories}`, label: 'Kcal' },
+              {
+                icon: <Clock size={16} strokeWidth={1.8} aria-hidden="true" />,
+                value: `${recipe.prepTimeMin} min`,
+                label: "Tiempo",
+              },
+              {
+                icon: (
+                  <ChefHat size={16} strokeWidth={1.8} aria-hidden="true" />
+                ),
+                value: DIFFICULTY_LABEL[recipe.difficulty],
+                label: "Dificultad",
+              },
+              { icon: null, value: `${recipe.calories}`, label: "Kcal" },
             ].map(({ icon, value, label }) => (
-              <div key={label} role="listitem" className="bg-white rounded-xl border-hairline py-3 px-2 flex flex-col items-center gap-1">
+              <div
+                key={label}
+                role="listitem"
+                className="bg-white rounded-xl border-hairline py-3 px-2 flex flex-col items-center gap-1"
+              >
                 {icon && <span className="text-muted">{icon}</span>}
-                <span className="font-display font-semibold text-[14px] text-deep leading-tight">{value}</span>
+                <span className="font-display font-semibold text-[14px] text-deep leading-tight">
+                  {value}
+                </span>
                 <span className="t-micro">{label}</span>
               </div>
             ))}
           </div>
 
-          <div className="bg-white rounded-xl border-hairline p-4 grid grid-cols-4 gap-3" aria-label="Macros por porción">
+          <div
+            className="bg-white rounded-xl border-hairline p-4 grid grid-cols-4 gap-3"
+            aria-label="Macros por porción"
+          >
             {[
-              { v: recipe.proteinG, l: 'Proteína', u: 'g' },
-              { v: recipe.carbsG, l: 'Carbos', u: 'g' },
-              { v: recipe.fatG, l: 'Grasa', u: 'g' },
-              { v: recipe.fiberG, l: 'Fibra', u: 'g' },
+              { v: recipe.proteinG, l: "Proteína", u: "g" },
+              { v: recipe.carbsG, l: "Carbos", u: "g" },
+              { v: recipe.fatG, l: "Grasa", u: "g" },
+              { v: recipe.fiberG, l: "Fibra", u: "g" },
             ].map(({ v, l, u }) => (
               <div key={l} className="flex flex-col items-center gap-0.5">
                 <span className="font-display font-semibold text-data-md text-deep leading-tight">
-                  {Math.round(parseFloat(v))}{u}
+                  {Math.round(parseFloat(v))}
+                  {u}
                 </span>
                 <span className="t-micro">{l}</span>
               </div>
@@ -184,16 +232,27 @@ export default function RecetaDetailPage() {
 
           {recipe.ingredients.length > 0 && (
             <section aria-labelledby="ingredients-title">
-              <h2 id="ingredients-title" className="font-display font-semibold text-display-sm text-deep m-0 mb-3">
+              <h2
+                id="ingredients-title"
+                className="font-display font-semibold text-display-sm text-deep m-0 mb-3"
+              >
                 Ingredientes
               </h2>
               <ul className="flex flex-col gap-2 p-0 m-0 list-none">
                 {recipe.ingredients.map((ing, i) => (
-                  <li key={i} className="flex items-start gap-3 bg-white rounded-xl border-hairline px-4 py-3">
-                    <div className="w-5 h-5 rounded-full bg-lavender grid place-items-center shrink-0 mt-0.5" aria-hidden="true">
+                  <li
+                    key={i}
+                    className="flex items-start gap-3 bg-white rounded-xl border-hairline px-4 py-3"
+                  >
+                    <div
+                      className="w-5 h-5 rounded-full bg-lavender grid place-items-center shrink-0 mt-0.5"
+                      aria-hidden="true"
+                    >
                       <div className="w-1.5 h-1.5 rounded-full bg-violet" />
                     </div>
-                    <span className="font-sans text-body-sm text-text leading-[1.5]">{ing}</span>
+                    <span className="font-sans text-body-sm text-text leading-[1.5]">
+                      {ing}
+                    </span>
                   </li>
                 ))}
               </ul>
@@ -202,19 +261,27 @@ export default function RecetaDetailPage() {
 
           {recipe.steps.length > 0 && (
             <section aria-labelledby="steps-title">
-              <h2 id="steps-title" className="font-display font-semibold text-display-sm text-deep m-0 mb-3">
+              <h2
+                id="steps-title"
+                className="font-display font-semibold text-display-sm text-deep m-0 mb-3"
+              >
                 Preparación
               </h2>
               <ol className="flex flex-col gap-3 p-0 m-0 list-none">
                 {recipe.steps.map((step, i) => (
-                  <li key={i} className="flex items-start gap-3 bg-white rounded-xl border-hairline px-4 py-3">
+                  <li
+                    key={i}
+                    className="flex items-start gap-3 bg-white rounded-xl border-hairline px-4 py-3"
+                  >
                     <div
                       className="w-6 h-6 rounded-full bg-deep grid place-items-center shrink-0 mt-0.5 font-display font-semibold text-[11px] text-cream"
                       aria-label={`Paso ${i + 1}`}
                     >
                       {i + 1}
                     </div>
-                    <span className="font-sans text-body-sm text-text leading-[1.5] flex-1">{step}</span>
+                    <span className="font-sans text-body-sm text-text leading-[1.5] flex-1">
+                      {step}
+                    </span>
                   </li>
                 ))}
               </ol>
@@ -222,7 +289,10 @@ export default function RecetaDetailPage() {
           )}
 
           {addError && (
-            <div role="alert" className="text-body-sm text-red-700 bg-red-50 border border-red-200 rounded-md px-3 py-2">
+            <div
+              role="alert"
+              className="text-body-sm text-red-700 bg-red-50 border border-red-200 rounded-md px-3 py-2"
+            >
               {addError}
             </div>
           )}
@@ -232,17 +302,25 @@ export default function RecetaDetailPage() {
       <div className="px-6 pt-4 pb-8 border-t-hairline">
         {addedSlot ? (
           <div className="flex items-center justify-center gap-2 py-[14px] rounded-lg bg-ok-bg">
-            <Check size={18} color="var(--color-ok)" strokeWidth={2} aria-hidden="true" />
+            <Check
+              size={18}
+              color="var(--color-ok)"
+              strokeWidth={2}
+              aria-hidden="true"
+            />
             <span className="font-sans font-semibold text-body-sm text-ok-text">
-              Agregado a {MEAL_SLOTS.find((m) => m.slot === addedSlot)?.label ?? addedSlot}
+              Agregado a{" "}
+              {MEAL_SLOTS.find((m) => m.slot === addedSlot)?.label ?? addedSlot}
             </span>
           </div>
         ) : (
-          <Button onClick={() => {
-            setAddedSlot(null);
-            setAddError(null);
-            setMealPickerOpen(true);
-          }}>
+          <Button
+            onClick={() => {
+              setAddedSlot(null);
+              setAddError(null);
+              setMealPickerOpen(true);
+            }}
+          >
             Usar esta receta
           </Button>
         )}
@@ -266,15 +344,19 @@ export default function RecetaDetailPage() {
                 type="button"
                 onClick={() => void handleAddToMeal(slot)}
                 className={cn(
-                  'flex items-center gap-3 w-full bg-white rounded-xl border-hairline px-4 py-3.5',
-                  'text-left transition-colors duration-[150ms] hover:bg-mist',
-                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet',
-                  'active:scale-[0.99]',
-                  suggested && 'ring-2 ring-violet',
+                  "flex items-center gap-3 w-full bg-white rounded-xl border-hairline px-4 py-3.5",
+                  "text-left transition-colors duration-[150ms] hover:bg-mist",
+                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet",
+                  "active:scale-[0.99]",
+                  suggested && "ring-2 ring-violet",
                 )}
               >
-                <span className="text-[20px] leading-none" aria-hidden="true">{emoji}</span>
-                <span className="font-display font-semibold text-display-sm text-text">{label}</span>
+                <span className="text-[20px] leading-none" aria-hidden="true">
+                  {emoji}
+                </span>
+                <span className="font-display font-semibold text-display-sm text-text">
+                  {label}
+                </span>
                 {suggested && <span className="ml-auto t-micro">sugerido</span>}
               </button>
             );

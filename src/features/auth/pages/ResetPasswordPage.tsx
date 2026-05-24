@@ -1,23 +1,23 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
-import { CheckCircle } from 'lucide-react';
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { CheckCircle } from "lucide-react";
 
-import { BrandMark, Button, Input, BackButton } from '@/shared/ui';
-import { usePageTitle } from '@/shared/lib/usePageTitle';
+import { BrandMark, Button, Input, BackButton } from "@/shared/ui";
+import { usePageTitle } from "@/shared/lib/usePageTitle";
 
 const schema = z.object({
-  email: z.string().email('Ingresá un email válido'),
+  email: z.string().email("Ingresá un email válido"),
 });
 
 type FormData = z.infer<typeof schema>;
 
 export default function ResetPasswordPage() {
-  usePageTitle('Recuperar contraseña');
+  usePageTitle("Recuperar contraseña");
   const [sent, setSent] = useState(false);
-  const [sentEmail, setSentEmail] = useState('');
+  const [sentEmail, setSentEmail] = useState("");
 
   const {
     register,
@@ -46,7 +46,8 @@ export default function ResetPasswordPage() {
               Recuperar contraseña
             </h1>
             <p className="font-sans text-body-md text-muted m-0">
-              Ingresá tu email y te enviamos un enlace para restablecer tu contraseña.
+              Ingresá tu email y te enviamos un enlace para restablecer tu
+              contraseña.
             </p>
           </div>
 
@@ -63,7 +64,7 @@ export default function ResetPasswordPage() {
               autoComplete="email"
               placeholder="vos@ejemplo.com"
               error={errors.email?.message}
-              {...register('email')}
+              {...register("email")}
             />
 
             <Button
@@ -71,7 +72,7 @@ export default function ResetPasswordPage() {
               disabled={isSubmitting}
               aria-busy={isSubmitting}
             >
-              {isSubmitting ? 'Enviando…' : 'Enviar enlace'}
+              {isSubmitting ? "Enviando…" : "Enviar enlace"}
             </Button>
           </form>
         </>
@@ -92,7 +93,7 @@ export default function ResetPasswordPage() {
               Revisá tu email
             </h1>
             <p className="font-sans text-body-md text-muted m-0">
-              Enviamos un enlace a{' '}
+              Enviamos un enlace a{" "}
               <strong className="font-semibold text-text">{sentEmail}</strong>.
               Si no lo encontrás, revisá la carpeta de spam.
             </p>

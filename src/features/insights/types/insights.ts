@@ -1,5 +1,5 @@
-export type Classification = 'low' | 'medium' | 'high';
-export type SkinStatusValue = 'clear' | 'mild' | 'moderate' | 'severe';
+export type Classification = "low" | "medium" | "high";
+export type SkinStatusValue = "clear" | "mild" | "moderate" | "severe";
 
 /* ── Backend snake_case ─────────────────────────────────────── */
 
@@ -127,18 +127,25 @@ export interface WaterLog {
 
 /* ── UI helpers ──────────────────────────────────────────────── */
 
-export type AlertSeverity = 'red' | 'yellow' | 'orange' | 'blue';
+export type AlertSeverity = "red" | "yellow" | "orange" | "blue";
 
 export function getAlertColor(alert: string): AlertSeverity {
   const a = alert.toLowerCase();
-  if (a.includes('proteína') || a.includes('protein')) return 'red';
-  if (a.includes('glucémica') || a.includes('glucemic') || a.includes('glucose')) return 'yellow';
-  if (a.includes('consistencia') || a.includes('streak')) return 'orange';
-  return 'blue';
+  if (a.includes("proteína") || a.includes("protein")) return "red";
+  if (
+    a.includes("glucémica") ||
+    a.includes("glucemic") ||
+    a.includes("glucose")
+  )
+    return "yellow";
+  if (a.includes("consistencia") || a.includes("streak")) return "orange";
+  return "blue";
 }
 
-export function getClassificationColor(c: Classification): 'green' | 'yellow' | 'red' {
-  if (c === 'low') return 'green';
-  if (c === 'medium') return 'yellow';
-  return 'red';
+export function getClassificationColor(
+  c: Classification,
+): "green" | "yellow" | "red" {
+  if (c === "low") return "green";
+  if (c === "medium") return "yellow";
+  return "red";
 }

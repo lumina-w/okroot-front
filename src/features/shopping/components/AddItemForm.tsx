@@ -1,34 +1,37 @@
-import { useState } from 'react';
+import { useState } from "react";
 
-import { Button, Input } from '@/shared/ui';
-import { useShoppingStore } from '@/features/shopping/stores/shoppingStore';
-import { SHOPPING_CATEGORIES, type ShoppingCategory } from '@/features/shopping/types/shopping';
+import { Button, Input } from "@/shared/ui";
+import { useShoppingStore } from "@/features/shopping/stores/shoppingStore";
+import {
+  SHOPPING_CATEGORIES,
+  type ShoppingCategory,
+} from "@/features/shopping/types/shopping";
 
 // Common food measures (covers solids, liquids, packaged + countable items).
 const UNITS = [
-  'unidad',
-  'docena',
-  'kg',
-  'g',
-  'mg',
-  'l',
-  'ml',
-  'taza',
-  'cucharada',
-  'cucharadita',
-  'paquete',
-  'lata',
-  'botella',
-  'sobre',
-  'rebanada',
-  'porción',
-  'pizca',
-  'manojo',
-  'diente',
+  "unidad",
+  "docena",
+  "kg",
+  "g",
+  "mg",
+  "l",
+  "ml",
+  "taza",
+  "cucharada",
+  "cucharadita",
+  "paquete",
+  "lata",
+  "botella",
+  "sobre",
+  "rebanada",
+  "porción",
+  "pizca",
+  "manojo",
+  "diente",
 ] as const;
 
 const SELECT_CLASS =
-  'rounded-md border-hairline bg-white px-2 py-2 font-sans text-body-sm capitalize outline-none focus-visible:ring-2 focus-visible:ring-violet';
+  "rounded-md border-hairline bg-white px-2 py-2 font-sans text-body-sm capitalize outline-none focus-visible:ring-2 focus-visible:ring-violet";
 
 /**
  * Add a single item to the shopping list (offline-first, via the store).
@@ -36,10 +39,10 @@ const SELECT_CLASS =
  */
 export function AddItemForm({ onAdded }: { onAdded?: () => void }) {
   const importRows = useShoppingStore((s) => s.importRows);
-  const [name, setName] = useState('');
-  const [quantity, setQuantity] = useState('1');
-  const [unit, setUnit] = useState('unidad');
-  const [category, setCategory] = useState<ShoppingCategory>('otros');
+  const [name, setName] = useState("");
+  const [quantity, setQuantity] = useState("1");
+  const [unit, setUnit] = useState("unidad");
+  const [category, setCategory] = useState<ShoppingCategory>("otros");
   const [busy, setBusy] = useState(false);
 
   const submit = async () => {
@@ -47,11 +50,13 @@ export function AddItemForm({ onAdded }: { onAdded?: () => void }) {
     if (!name.trim() || Number.isNaN(q) || q <= 0 || !unit.trim()) return;
     setBusy(true);
     try {
-      await importRows([{ name: name.trim(), quantity: q, unit: unit.trim(), category }]);
-      setName('');
-      setQuantity('1');
-      setUnit('unidad');
-      setCategory('otros');
+      await importRows([
+        { name: name.trim(), quantity: q, unit: unit.trim(), category },
+      ]);
+      setName("");
+      setQuantity("1");
+      setUnit("unidad");
+      setCategory("otros");
       onAdded?.();
     } finally {
       setBusy(false);
@@ -108,7 +113,7 @@ export function AddItemForm({ onAdded }: { onAdded?: () => void }) {
         </select>
       </label>
       <Button onClick={submit} disabled={busy || !name.trim()} aria-busy={busy}>
-        {busy ? 'Agregando…' : 'Agregar a la lista'}
+        {busy ? "Agregando…" : "Agregar a la lista"}
       </Button>
     </div>
   );

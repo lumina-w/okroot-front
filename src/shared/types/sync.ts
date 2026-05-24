@@ -1,5 +1,5 @@
-export type SyncOpType = 'scan' | 'meal' | 'favorite' | 'shopping';
-export type SyncOpStatus = 'pending' | 'synced' | 'failed';
+export type SyncOpType = "scan" | "meal" | "favorite" | "shopping";
+export type SyncOpStatus = "pending" | "synced" | "failed";
 
 export interface PendingOp {
   id?: number;

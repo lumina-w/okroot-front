@@ -1,6 +1,6 @@
-import { Trash2, RotateCw } from 'lucide-react';
+import { Trash2, RotateCw } from "lucide-react";
 
-import type { ShoppingItem } from '@/features/shopping/types/shopping';
+import type { ShoppingItem } from "@/features/shopping/types/shopping";
 
 interface ShoppingListItemProps {
   item: ShoppingItem;
@@ -32,9 +32,9 @@ export function ShoppingListItem({
         <div className="flex items-center gap-1.5">
           <span
             className={[
-              'font-sans text-body-sm font-medium truncate',
-              item.bought ? 'text-muted line-through' : 'text-text',
-            ].join(' ')}
+              "font-sans text-body-sm font-medium truncate",
+              item.bought ? "text-muted line-through" : "text-text",
+            ].join(" ")}
           >
             {item.name}
           </span>
@@ -47,7 +47,9 @@ export function ShoppingListItem({
             />
           )}
         </div>
-        <span className="font-sans text-caption text-muted">{item.category}</span>
+        <span className="font-sans text-caption text-muted">
+          {item.category}
+        </span>
       </div>
 
       <div className="flex items-center gap-1.5 shrink-0">
@@ -64,7 +66,9 @@ export function ShoppingListItem({
           aria-label={`Cantidad de ${item.name}`}
           className="w-14 rounded-md border-hairline bg-cream px-2 py-1 text-right font-sans text-body-sm text-text outline-none focus-visible:ring-2 focus-visible:ring-violet"
         />
-        <span className="font-sans text-caption text-muted w-10 truncate">{item.unit}</span>
+        <span className="font-sans text-caption text-muted w-10 truncate">
+          {item.unit}
+        </span>
       </div>
 
       <button

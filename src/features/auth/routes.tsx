@@ -1,23 +1,23 @@
-import { lazy } from 'react';
-import type { RouteObject } from 'react-router-dom';
+import { lazy } from "react";
+import type { RouteObject } from "react-router-dom";
 
-import { ProtectedRoute } from '@/shared/components/ProtectedRoute';
+import { ProtectedRoute } from "@/shared/components/ProtectedRoute";
 
-const LoginPage         = lazy(() => import('./pages/LoginPage'));
-const RegisterPage      = lazy(() => import('./pages/RegisterPage'));
-const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage'));
-const OnboardingPage    = lazy(() => import('./pages/OnboardingPage'));
-const ProfilePage       = lazy(() => import('./pages/ProfilePage'));
+const LoginPage = lazy(() => import("./pages/LoginPage"));
+const RegisterPage = lazy(() => import("./pages/RegisterPage"));
+const ResetPasswordPage = lazy(() => import("./pages/ResetPasswordPage"));
+const OnboardingPage = lazy(() => import("./pages/OnboardingPage"));
+const ProfilePage = lazy(() => import("./pages/ProfilePage"));
 
 export const authRoutes: RouteObject[] = [
   // Public
-  { path: '/login', element: <LoginPage /> },
-  { path: '/register', element: <RegisterPage /> },
-  { path: '/reset-password', element: <ResetPasswordPage /> },
+  { path: "/login", element: <LoginPage /> },
+  { path: "/register", element: <RegisterPage /> },
+  { path: "/reset-password", element: <ResetPasswordPage /> },
 
   // Post-register only
   {
-    path: '/onboarding',
+    path: "/onboarding",
     element: (
       <ProtectedRoute>
         <OnboardingPage />
@@ -27,7 +27,7 @@ export const authRoutes: RouteObject[] = [
 
   // Authenticated
   {
-    path: '/perfil',
+    path: "/perfil",
     element: (
       <ProtectedRoute>
         <ProfilePage />

@@ -1,4 +1,4 @@
-import { cn } from '@/shared/lib/utils';
+import { cn } from "@/shared/lib/utils";
 
 interface SpinnerProps {
   size?: number;
@@ -6,13 +6,22 @@ interface SpinnerProps {
   label?: string;
 }
 
-export function Spinner({ size = 32, className, label = 'Cargando…' }: SpinnerProps) {
+export function Spinner({
+  size = 32,
+  className,
+  label = "Cargando…",
+}: SpinnerProps) {
   return (
     <div
       role="status"
       aria-label={label}
-      className={cn('animate-spin', className)}
-      style={{ width: size, height: size, display: 'grid', placeItems: 'center' }}
+      className={cn("animate-spin", className)}
+      style={{
+        width: size,
+        height: size,
+        display: "grid",
+        placeItems: "center",
+      }}
     >
       <svg
         width={size}

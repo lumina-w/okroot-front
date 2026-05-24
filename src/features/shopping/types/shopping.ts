@@ -5,15 +5,15 @@
  * NOTE: must match the backend's allowed set — confirm with backend.
  */
 export const SHOPPING_CATEGORIES = [
-  'granos',
-  'proteinas',
-  'verduras',
-  'frutas',
-  'lacteos',
-  'condimentos',
-  'bebidas',
-  'snacks',
-  'otros',
+  "granos",
+  "proteinas",
+  "verduras",
+  "frutas",
+  "lacteos",
+  "condimentos",
+  "bebidas",
+  "snacks",
+  "otros",
 ] as const;
 
 export type ShoppingCategory = (typeof SHOPPING_CATEGORIES)[number];

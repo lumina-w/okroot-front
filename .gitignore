@@ -2,6 +2,9 @@
 node_modules/
 .pnpm-store/
 .pnp.*
+# This repo uses pnpm — keep other package managers' lockfiles out.
+package-lock.json
+yarn.lock
 
 # Build output
 dist/
@@ -53,6 +56,9 @@ postcss.config.d.ts
 .eslintcache
 .parcel-cache/
 .turbo/
+
+# Netlify
+.netlify/
 
 # Misc
 *.pem

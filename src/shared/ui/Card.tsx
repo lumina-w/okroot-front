@@ -1,4 +1,4 @@
-import { cn } from '@/shared/lib/utils';
+import { cn } from "@/shared/lib/utils";
 
 interface CardProps {
   children: React.ReactNode;
@@ -6,19 +6,19 @@ interface CardProps {
   padding?: string;
   onClick?: () => void;
   as?: React.ElementType;
-  'aria-label'?: string;
-  'aria-labelledby'?: string;
+  "aria-label"?: string;
+  "aria-labelledby"?: string;
   role?: string;
 }
 
 export function Card({
   children,
   className,
-  padding = 'p-4',
+  padding = "p-4",
   onClick,
-  as: Tag = 'div',
-  'aria-label': ariaLabel,
-  'aria-labelledby': ariaLabelledBy,
+  as: Tag = "div",
+  "aria-label": ariaLabel,
+  "aria-labelledby": ariaLabelledBy,
   role,
 }: CardProps) {
   return (
@@ -28,9 +28,10 @@ export function Card({
       aria-labelledby={ariaLabelledBy}
       role={role}
       className={cn(
-        'bg-white rounded-xl border-hairline',
+        "bg-white rounded-xl border-hairline",
         padding,
-        onClick && 'cursor-pointer active:scale-[0.99] transition-transform duration-[150ms]',
+        onClick &&
+          "cursor-pointer active:scale-[0.99] transition-transform duration-[150ms]",
         className,
       )}
     >

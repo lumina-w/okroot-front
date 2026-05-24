@@ -1,16 +1,16 @@
 /* ── HTTP / API errors (cross-cutting) ───────────────────────── */
 
 export type ApiErrorCode =
-  | 'bad_request'
-  | 'unauthorized'
-  | 'forbidden'
-  | 'not_found'
-  | 'rate_limited'
-  | 'server_error'
-  | 'network_error'
-  | 'validation_error'
-  | 'unknown_error'
-  | 'unknown';
+  | "bad_request"
+  | "unauthorized"
+  | "forbidden"
+  | "not_found"
+  | "rate_limited"
+  | "server_error"
+  | "network_error"
+  | "validation_error"
+  | "unknown_error"
+  | "unknown";
 
 export interface ApiError {
   status: number;

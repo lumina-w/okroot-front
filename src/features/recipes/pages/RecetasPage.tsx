@@ -1,54 +1,65 @@
-import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { Search, Heart, ShoppingCart, ListChecks, Info, ChevronLeft, ChevronRight } from 'lucide-react';
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import {
+  Search,
+  Heart,
+  ShoppingCart,
+  ListChecks,
+  Info,
+  ChevronLeft,
+  ChevronRight,
+} from "lucide-react";
 
-import { MainLayout } from '@/shared/layout/MainLayout';
-import { Header, Pill, Skeleton } from '@/shared/ui';
-import { useRecipes } from '@/features/recipes/hooks/useRecipes';
-import { isApiError } from '@/shared/api';
-import { usePageTitle } from '@/shared/lib/usePageTitle';
-import { cn } from '@/shared/lib/utils';
-import type { MealType } from '@/features/diary/types/diary';
-import type { RecipeDifficulty, RecipeFilters } from '@/features/recipes/types/recipes';
+import { MainLayout } from "@/shared/layout/MainLayout";
+import { Header, Pill, Skeleton } from "@/shared/ui";
+import { useRecipes } from "@/features/recipes/hooks/useRecipes";
+import { isApiError } from "@/shared/api";
+import { usePageTitle } from "@/shared/lib/usePageTitle";
+import { cn } from "@/shared/lib/utils";
+import type { MealType } from "@/features/diary/types/diary";
+import type {
+  RecipeDifficulty,
+  RecipeFilters,
+} from "@/features/recipes/types/recipes";
 
-const MEAL_OPTIONS: { value: MealType | ''; label: string }[] = [
-  { value: '',          label: 'Todas' },
-  { value: 'breakfast', label: 'Desayuno' },
-  { value: 'lunch',     label: 'Almuerzo' },
-  { value: 'dinner',    label: 'Cena' },
-  { value: 'snack',     label: 'Snack' },
+const MEAL_OPTIONS: { value: MealType | ""; label: string }[] = [
+  { value: "", label: "Todas" },
+  { value: "breakfast", label: "Desayuno" },
+  { value: "lunch", label: "Almuerzo" },
+  { value: "dinner", label: "Cena" },
+  { value: "snack", label: "Snack" },
 ];
 
-const DIFFICULTY_OPTIONS: { value: RecipeDifficulty | ''; label: string }[] = [
-  { value: '',       label: 'Cualquiera' },
-  { value: 'easy',   label: 'Fácil' },
-  { value: 'medium', label: 'Media' },
+const DIFFICULTY_OPTIONS: { value: RecipeDifficulty | ""; label: string }[] = [
+  { value: "", label: "Cualquiera" },
+  { value: "easy", label: "Fácil" },
+  { value: "medium", label: "Media" },
 ];
 
 const PREP_OPTIONS: { value: number; label: string }[] = [
-  { value: 60, label: 'Cualquiera' },
-  { value: 15, label: 'Hasta 15 min' },
-  { value: 30, label: 'Hasta 30 min' },
-  { value: 45, label: 'Hasta 45 min' },
+  { value: 60, label: "Cualquiera" },
+  { value: 15, label: "Hasta 15 min" },
+  { value: 30, label: "Hasta 30 min" },
+  { value: 45, label: "Hasta 45 min" },
 ];
 
 const PROTEIN_OPTIONS: { value: number; label: string }[] = [
-  { value: 0,  label: 'Cualquiera' },
-  { value: 20, label: '≥ 20g' },
-  { value: 35, label: '≥ 35g' },
-  { value: 50, label: '≥ 50g' },
+  { value: 0, label: "Cualquiera" },
+  { value: 20, label: "≥ 20g" },
+  { value: 35, label: "≥ 35g" },
+  { value: 50, label: "≥ 50g" },
 ];
 
 const DIFFICULTY_LABEL: Record<RecipeDifficulty, string> = {
-  easy: 'Fácil',
-  medium: 'Media',
+  easy: "Fácil",
+  medium: "Media",
 };
 
 const MEAL_LABEL: Record<MealType, string> = {
-  breakfast: 'Desayuno',
-  lunch: 'Almuerzo',
-  dinner: 'Cena',
-  snack: 'Snack',
+  breakfast: "Desayuno",
+  lunch: "Almuerzo",
+  dinner: "Cena",
+  snack: "Snack",
 };
 
 interface ChipOption<T extends string | number> {
@@ -63,9 +74,18 @@ interface ChipGroupProps<T extends string | number> {
   label: string;
 }
 
-function ChipGroup<T extends string | number>({ options, value, onChange, label }: ChipGroupProps<T>) {
+function ChipGroup<T extends string | number>({
+  options,
+  value,
+  onChange,
+  label,
+}: ChipGroupProps<T>) {
   return (
-    <div role="radiogroup" aria-label={label} className="flex flex-wrap gap-1.5">
+    <div
+      role="radiogroup"
+      aria-label={label}
+      className="flex flex-wrap gap-1.5"
+    >
       {options.map((o) => {
         const active = o.value === value;
         return (
@@ -76,14 +96,14 @@ function ChipGroup<T extends string | number>({ options, value, onChange, label 
             aria-checked={active}
             onClick={() => onChange(o.value)}
             className={cn(
-              'py-[7px] px-[14px] rounded-full font-sans font-medium text-caption',
-              'transition-[background,color,border] duration-200',
-              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet',
+              "py-[7px] px-[14px] rounded-full font-sans font-medium text-caption",
+              "transition-[background,color,border] duration-200",
+              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet",
             )}
             style={{
-              border: active ? 'none' : '0.5px solid var(--color-border)',
-              background: active ? 'var(--color-deep)' : 'var(--color-white)',
-              color: active ? 'var(--color-cream)' : 'var(--color-text)',
+              border: active ? "none" : "0.5px solid var(--color-border)",
+              background: active ? "var(--color-deep)" : "var(--color-white)",
+              color: active ? "var(--color-cream)" : "var(--color-text)",
             }}
           >
             {o.label}
@@ -108,14 +128,14 @@ function PillToggle({ pressed, onChange, label }: PillToggleProps) {
       aria-checked={pressed}
       onClick={() => onChange(!pressed)}
       className={cn(
-        'py-[7px] px-[14px] rounded-full font-sans font-medium text-caption',
-        'transition-[background,color,border] duration-200',
-        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet',
+        "py-[7px] px-[14px] rounded-full font-sans font-medium text-caption",
+        "transition-[background,color,border] duration-200",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet",
       )}
       style={{
-        border: pressed ? 'none' : '0.5px solid var(--color-border)',
-        background: pressed ? 'var(--color-violet)' : 'var(--color-white)',
-        color: pressed ? 'var(--color-cream)' : 'var(--color-text)',
+        border: pressed ? "none" : "0.5px solid var(--color-border)",
+        background: pressed ? "var(--color-violet)" : "var(--color-white)",
+        color: pressed ? "var(--color-cream)" : "var(--color-text)",
       }}
     >
       {label}
@@ -124,18 +144,18 @@ function PillToggle({ pressed, onChange, label }: PillToggleProps) {
 }
 
 export default function RecetasPage() {
-  usePageTitle('Recetas');
+  usePageTitle("Recetas");
   const navigate = useNavigate();
 
-  const [mealType, setMealType] = useState<MealType | ''>('');
-  const [difficulty, setDifficulty] = useState<RecipeDifficulty | ''>('');
+  const [mealType, setMealType] = useState<MealType | "">("");
+  const [difficulty, setDifficulty] = useState<RecipeDifficulty | "">("");
   const [minProtein, setMinProtein] = useState(0);
   const [maxPrep, setMaxPrep] = useState(60);
   const [bajoIg, setBajoIg] = useState(false);
   const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [localOnly, setLocalOnly] = useState(false);
   const [page, setPage] = useState(1);
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState("");
   const [filtersOpen, setFiltersOpen] = useState(false);
 
   const filters: RecipeFilters = {
@@ -184,7 +204,12 @@ export default function RecetasPage() {
           role="status"
           className="mx-6 mt-3 bg-amber-50 border border-amber-200 text-amber-900 rounded-lg px-3 py-2 flex items-start gap-2"
         >
-          <Info size={16} strokeWidth={1.8} className="mt-0.5 shrink-0" aria-hidden="true" />
+          <Info
+            size={16}
+            strokeWidth={1.8}
+            className="mt-0.5 shrink-0"
+            aria-hidden="true"
+          />
           <p className="font-sans text-body-sm m-0">{glycemicNote}</p>
         </div>
       )}
@@ -196,9 +221,12 @@ export default function RecetasPage() {
             size={16}
             aria-hidden="true"
             style={{
-              position: 'absolute', left: 14, top: '50%',
-              transform: 'translateY(-50%)',
-              color: 'var(--color-muted)', flexShrink: 0,
+              position: "absolute",
+              left: 14,
+              top: "50%",
+              transform: "translateY(-50%)",
+              color: "var(--color-muted)",
+              flexShrink: 0,
             }}
           />
           <input
@@ -218,7 +246,10 @@ export default function RecetasPage() {
           label="Filtrar por tipo de comida"
           options={MEAL_OPTIONS}
           value={mealType}
-          onChange={(v) => { setMealType(v); setPage(1); }}
+          onChange={(v) => {
+            setMealType(v);
+            setPage(1);
+          }}
         />
 
         <button
@@ -227,7 +258,7 @@ export default function RecetasPage() {
           aria-expanded={filtersOpen}
           className="self-start font-sans font-medium text-body-sm text-violet focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet rounded-md px-1"
         >
-          {filtersOpen ? 'Ocultar filtros' : 'Más filtros'}
+          {filtersOpen ? "Ocultar filtros" : "Más filtros"}
         </button>
 
         {filtersOpen && (
@@ -238,7 +269,10 @@ export default function RecetasPage() {
                 label="Dificultad"
                 options={DIFFICULTY_OPTIONS}
                 value={difficulty}
-                onChange={(v) => { setDifficulty(v); setPage(1); }}
+                onChange={(v) => {
+                  setDifficulty(v);
+                  setPage(1);
+                }}
               />
             </div>
 
@@ -248,7 +282,10 @@ export default function RecetasPage() {
                 label="Tiempo máximo de preparación"
                 options={PREP_OPTIONS}
                 value={maxPrep}
-                onChange={(v) => { setMaxPrep(v); setPage(1); }}
+                onChange={(v) => {
+                  setMaxPrep(v);
+                  setPage(1);
+                }}
               />
             </div>
 
@@ -258,16 +295,40 @@ export default function RecetasPage() {
                 label="Proteína mínima"
                 options={PROTEIN_OPTIONS}
                 value={minProtein}
-                onChange={(v) => { setMinProtein(v); setPage(1); }}
+                onChange={(v) => {
+                  setMinProtein(v);
+                  setPage(1);
+                }}
               />
             </div>
 
             <div className="flex flex-col gap-2">
               <span className="t-micro">Preferencias</span>
               <div className="flex flex-wrap gap-1.5">
-                <PillToggle pressed={bajoIg}        onChange={(v) => { setBajoIg(v); setPage(1); }}        label="Bajo IG" />
-                <PillToggle pressed={localOnly}     onChange={(v) => { setLocalOnly(v); setPage(1); }}     label="Solo locales" />
-                <PillToggle pressed={favoritesOnly} onChange={(v) => { setFavoritesOnly(v); setPage(1); }} label="Solo favoritos" />
+                <PillToggle
+                  pressed={bajoIg}
+                  onChange={(v) => {
+                    setBajoIg(v);
+                    setPage(1);
+                  }}
+                  label="Bajo IG"
+                />
+                <PillToggle
+                  pressed={localOnly}
+                  onChange={(v) => {
+                    setLocalOnly(v);
+                    setPage(1);
+                  }}
+                  label="Solo locales"
+                />
+                <PillToggle
+                  pressed={favoritesOnly}
+                  onChange={(v) => {
+                    setFavoritesOnly(v);
+                    setPage(1);
+                  }}
+                  label="Solo favoritos"
+                />
               </div>
             </div>
           </div>
@@ -291,21 +352,37 @@ export default function RecetasPage() {
         </div>
       </div>
 
-      <p className="font-sans text-caption text-muted px-6 py-[10px] m-0" aria-live="polite">
-        {count} receta{count !== 1 ? 's' : ''} {isFetching && '· actualizando…'}
+      <p
+        className="font-sans text-caption text-muted px-6 py-[10px] m-0"
+        aria-live="polite"
+      >
+        {count} receta{count !== 1 ? "s" : ""} {isFetching && "· actualizando…"}
       </p>
 
       {errMsg && (
-        <div role="alert" className="mx-6 text-body-sm text-red-700 bg-red-50 border border-red-200 rounded-md px-3 py-2 mb-3">
+        <div
+          role="alert"
+          className="mx-6 text-body-sm text-red-700 bg-red-50 border border-red-200 rounded-md px-3 py-2 mb-3"
+        >
           {errMsg}
         </div>
       )}
 
       {isLoading ? (
-        <ul className="flex flex-col gap-3 px-6 pb-4 p-0 m-0 list-none" role="status" aria-label="Cargando recetas">
+        <ul
+          className="flex flex-col gap-3 px-6 pb-4 p-0 m-0 list-none"
+          role="status"
+          aria-label="Cargando recetas"
+        >
           {Array.from({ length: 4 }).map((_, i) => (
-            <li key={i} className="bg-white rounded-xl border-hairline overflow-hidden">
-              <div className="flex items-center gap-3 px-4 py-[14px] border-b-hairline" style={{ background: 'rgba(237,232,248,0.55)' }}>
+            <li
+              key={i}
+              className="bg-white rounded-xl border-hairline overflow-hidden"
+            >
+              <div
+                className="flex items-center gap-3 px-4 py-[14px] border-b-hairline"
+                style={{ background: "rgba(237,232,248,0.55)" }}
+              >
                 <Skeleton className="w-12 h-12 rounded-xl shrink-0" />
                 <div className="flex-1 min-w-0">
                   <Skeleton className="h-4 w-2/3 mb-2" />
@@ -323,16 +400,19 @@ export default function RecetasPage() {
         <ul className="flex flex-col gap-3 px-6 pb-4 p-0 m-0 list-none">
           {filtered.map((recipe) => {
             const tags: string[] = [];
-            if (recipe.isSinTacc) tags.push('Sin TACC');
-            if (recipe.isSinLactosa) tags.push('Sin lactosa');
-            if (recipe.isSinAzucar) tags.push('Sin azúcar');
-            if (recipe.isBajoIg) tags.push('Bajo IG');
+            if (recipe.isSinTacc) tags.push("Sin TACC");
+            if (recipe.isSinLactosa) tags.push("Sin lactosa");
+            if (recipe.isSinAzucar) tags.push("Sin azúcar");
+            if (recipe.isBajoIg) tags.push("Bajo IG");
 
             return (
-              <li key={recipe.id} className="bg-white rounded-xl border-hairline overflow-hidden">
+              <li
+                key={recipe.id}
+                className="bg-white rounded-xl border-hairline overflow-hidden"
+              >
                 <div
                   className="flex items-center gap-3 px-4 py-[14px] border-b-hairline"
-                  style={{ background: 'rgba(237,232,248,0.55)' }}
+                  style={{ background: "rgba(237,232,248,0.55)" }}
                 >
                   {recipe.imageUrl ? (
                     <img
@@ -358,7 +438,9 @@ export default function RecetasPage() {
                         {recipe.name}
                       </h2>
                       <p className="font-sans text-[11px] text-muted m-0">
-                        {MEAL_LABEL[recipe.mealType]} · {DIFFICULTY_LABEL[recipe.difficulty]} · {recipe.prepTimeMin} min
+                        {MEAL_LABEL[recipe.mealType]} ·{" "}
+                        {DIFFICULTY_LABEL[recipe.difficulty]} ·{" "}
+                        {recipe.prepTimeMin} min
                       </p>
                     </button>
                   </div>
@@ -366,7 +448,11 @@ export default function RecetasPage() {
                     type="button"
                     onClick={() => toggleFav(recipe.id, recipe.isFavorited)}
                     disabled={isTogglingFavorite}
-                    aria-label={recipe.isFavorited ? `Quitar ${recipe.name} de favoritos` : `Guardar ${recipe.name} en favoritos`}
+                    aria-label={
+                      recipe.isFavorited
+                        ? `Quitar ${recipe.name} de favoritos`
+                        : `Guardar ${recipe.name} en favoritos`
+                    }
                     aria-pressed={recipe.isFavorited}
                     className="p-1 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet disabled:opacity-50"
                   >
@@ -374,27 +460,46 @@ export default function RecetasPage() {
                       size={20}
                       strokeWidth={1.8}
                       aria-hidden="true"
-                      fill={recipe.isFavorited ? 'var(--color-violet)' : 'none'}
-                      color={recipe.isFavorited ? 'var(--color-violet)' : 'var(--color-muted)'}
+                      fill={recipe.isFavorited ? "var(--color-violet)" : "none"}
+                      color={
+                        recipe.isFavorited
+                          ? "var(--color-violet)"
+                          : "var(--color-muted)"
+                      }
                     />
                   </button>
                 </div>
 
                 <div className="px-4 py-3 flex flex-col gap-[10px]">
-                  <div className="flex gap-3.5 font-sans text-[11px] text-muted" aria-label="Información nutricional">
+                  <div
+                    className="flex gap-3.5 font-sans text-[11px] text-muted"
+                    aria-label="Información nutricional"
+                  >
                     <span>
-                      <strong className="font-display font-semibold text-[14px] text-deep">{recipe.calories}</strong> kcal
+                      <strong className="font-display font-semibold text-[14px] text-deep">
+                        {recipe.calories}
+                      </strong>{" "}
+                      kcal
                     </span>
                     <span>
-                      <strong className="font-display font-semibold text-[14px] text-deep">{Math.round(parseFloat(recipe.proteinG))}</strong>g prot
+                      <strong className="font-display font-semibold text-[14px] text-deep">
+                        {Math.round(parseFloat(recipe.proteinG))}
+                      </strong>
+                      g prot
                     </span>
                     <span>
-                      <strong className="font-display font-semibold text-[14px] text-deep">{Math.round(parseFloat(recipe.carbsG))}</strong>g carbs
+                      <strong className="font-display font-semibold text-[14px] text-deep">
+                        {Math.round(parseFloat(recipe.carbsG))}
+                      </strong>
+                      g carbs
                     </span>
                   </div>
 
                   {tags.length > 0 && (
-                    <ul className="flex flex-wrap gap-[5px] p-0 m-0 list-none" aria-label="Etiquetas">
+                    <ul
+                      className="flex flex-wrap gap-[5px] p-0 m-0 list-none"
+                      aria-label="Etiquetas"
+                    >
                       {tags.map((tag) => (
                         <li key={tag}>
                           <Pill variant="condition">{tag}</Pill>
@@ -433,7 +538,9 @@ export default function RecetasPage() {
             <ChevronLeft size={14} strokeWidth={1.8} aria-hidden="true" />
             Anterior
           </button>
-          <span className="font-sans text-caption text-muted">Página {page}</span>
+          <span className="font-sans text-caption text-muted">
+            Página {page}
+          </span>
           <button
             type="button"
             disabled={!hasNextPage || isFetching}
@@ -448,4 +555,3 @@ export default function RecetasPage() {
     </MainLayout>
   );
 }
-

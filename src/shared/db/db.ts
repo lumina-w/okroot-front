@@ -1,10 +1,10 @@
-import Dexie, { type Table } from 'dexie';
+import Dexie, { type Table } from "dexie";
 
-import type { ScanEntry } from '@/features/scanner/types/scanner';
-import type { DailyHealthLog, MealEntry } from '@/features/diary/types/diary';
-import type { Recipe, RecipeFavorite } from '@/features/recipes/types/recipes';
-import type { ShoppingItem } from '@/features/shopping/types/shopping';
-import type { PendingOp, SyncOpStatus } from '@/shared/types/sync';
+import type { ScanEntry } from "@/features/scanner/types/scanner";
+import type { DailyHealthLog, MealEntry } from "@/features/diary/types/diary";
+import type { Recipe, RecipeFavorite } from "@/features/recipes/types/recipes";
+import type { ShoppingItem } from "@/features/shopping/types/shopping";
+import type { PendingOp, SyncOpStatus } from "@/shared/types/sync";
 
 export interface CachedScan extends ScanEntry {
   cached_at: string;
@@ -36,38 +36,39 @@ export class RootDatabase extends Dexie {
   pending_ops!: Table<PendingOp, number>;
 
   constructor() {
-    super('root');
+    super("root");
     this.version(1).stores({
-      scans: 'id, scanned_at, verdict',
+      scans: "id, scanned_at, verdict",
     });
     this.version(2).stores({
-      scans:      'id, scanned_at, verdict',
-      meals:      'id, date, mealType',
-      healthLogs: 'id, date',
+      scans: "id, scanned_at, verdict",
+      meals: "id, date, mealType",
+      healthLogs: "id, date",
     });
     this.version(3).stores({
-      scans:      'id, scanned_at, verdict',
-      meals:      'id, date, mealType',
-      healthLogs: 'id, date',
-      recipes:    'id, mealType, isFavorited',
-      favorites:  'id, recipe',
+      scans: "id, scanned_at, verdict",
+      meals: "id, date, mealType",
+      healthLogs: "id, date",
+      recipes: "id, mealType, isFavorited",
+      favorites: "id, recipe",
     });
     this.version(4).stores({
-      scans:       'id, scanned_at, verdict',
-      meals:       'id, date, mealType',
-      healthLogs:  'id, date',
-      recipes:     'id, mealType, isFavorited',
-      favorites:   'id, recipe',
-      pending_ops: '++id, idempotencyKey, status, type, [status+createdAt]',
+      scans: "id, scanned_at, verdict",
+      meals: "id, date, mealType",
+      healthLogs: "id, date",
+      recipes: "id, mealType, isFavorited",
+      favorites: "id, recipe",
+      pending_ops: "++id, idempotencyKey, status, type, [status+createdAt]",
     });
     this.version(5).stores({
-      scans:          'id, scanned_at, verdict',
-      meals:          'id, date, mealType',
-      healthLogs:     'id, date',
-      recipes:        'id, mealType, isFavorited',
-      favorites:      'id, recipe',
-      shopping_items: '++id, category, bought, isRotative, rotationGroup, idempotencyKey, synced',
-      pending_ops:    '++id, idempotencyKey, status, type, [status+createdAt]',
+      scans: "id, scanned_at, verdict",
+      meals: "id, date, mealType",
+      healthLogs: "id, date",
+      recipes: "id, mealType, isFavorited",
+      favorites: "id, recipe",
+      shopping_items:
+        "++id, category, bought, isRotative, rotationGroup, idempotencyKey, synced",
+      pending_ops: "++id, idempotencyKey, status, type, [status+createdAt]",
     });
   }
 }
@@ -78,8 +79,17 @@ export async function saveScanToCache(entry: ScanEntry): Promise<void> {
   await db.scans.put({ ...entry, cached_at: new Date().toISOString() });
 }
 
-export async function listCachedScans(limit = 20): Promise<CachedScan[]> {
-  return db.scans.orderBy('scanned_at').reverse().limit(limit).toArray();
+export async function saveScansToCache(entries: ScanEntry[]): Promise<void> {
+  const now = new Date().toISOString();
+  await db.scans.bulkPut(entries.map((e) => ({ ...e, cached_at: now })));
+}
+
+export async function deleteScanFromCache(id: number | string): Promise<void> {
+  await db.scans.delete(id);
+}
+
+export async function listCachedScans(limit = 50): Promise<CachedScan[]> {
+  return db.scans.orderBy("scanned_at").reverse().limit(limit).toArray();
 }
 
 export async function clearScanCache(): Promise<void> {
@@ -94,8 +104,10 @@ export async function deleteMealFromCache(id: number): Promise<void> {
   await db.meals.delete(id);
 }
 
-export async function listCachedMealsForDate(date: string): Promise<CachedMeal[]> {
-  return db.meals.where('date').equals(date).toArray();
+export async function listCachedMealsForDate(
+  date: string,
+): Promise<CachedMeal[]> {
+  return db.meals.where("date").equals(date).toArray();
 }
 
 export async function saveHealthLogToCache(log: DailyHealthLog): Promise<void> {
@@ -105,7 +117,7 @@ export async function saveHealthLogToCache(log: DailyHealthLog): Promise<void> {
 export async function getCachedHealthLogForDate(
   date: string,
 ): Promise<CachedHealthLog | undefined> {
-  return db.healthLogs.where('date').equals(date).first();
+  return db.healthLogs.where("date").equals(date).first();
 }
 
 export async function saveRecipesToCache(recipes: Recipe[]): Promise<void> {
@@ -117,7 +129,9 @@ export async function saveRecipeToCache(recipe: Recipe): Promise<void> {
   await db.recipes.put({ ...recipe, cached_at: new Date().toISOString() });
 }
 
-export async function getCachedRecipe(id: number): Promise<CachedRecipe | undefined> {
+export async function getCachedRecipe(
+  id: number,
+): Promise<CachedRecipe | undefined> {
   return db.recipes.get(id);
 }
 
@@ -126,24 +140,31 @@ export async function saveFavoriteToCache(fav: RecipeFavorite): Promise<void> {
 }
 
 export async function removeFavoriteFromCache(recipeId: number): Promise<void> {
-  await db.favorites.where('recipe').equals(recipeId).delete();
+  await db.favorites.where("recipe").equals(recipeId).delete();
 }
 
 /* ── Shopping list (offline-first source of truth) ──────────── */
 
-export async function bulkAddShoppingItems(items: ShoppingItem[]): Promise<number[]> {
-  return (await db.shopping_items.bulkAdd(items, { allKeys: true })) as number[];
+export async function bulkAddShoppingItems(
+  items: ShoppingItem[],
+): Promise<number[]> {
+  return (await db.shopping_items.bulkAdd(items, {
+    allKeys: true,
+  })) as number[];
 }
 
 export async function listShoppingItems(): Promise<ShoppingItem[]> {
-  return db.shopping_items.orderBy('id').toArray();
+  return db.shopping_items.orderBy("id").toArray();
 }
 
 export async function updateShoppingItem(
   id: number,
   updates: Partial<ShoppingItem>,
 ): Promise<number> {
-  return db.shopping_items.update(id, { ...updates, updatedAt: new Date().toISOString() });
+  return db.shopping_items.update(id, {
+    ...updates,
+    updatedAt: new Date().toISOString(),
+  });
 }
 
 export async function deleteShoppingItem(id: number): Promise<void> {
@@ -157,15 +178,15 @@ export async function clearShoppingItems(): Promise<void> {
 /* ── Pending ops queue (offline sync) ───────────────────────── */
 
 export async function savePendingOp(
-  op: Omit<PendingOp, 'id' | 'createdAt' | 'status' | 'retryCount'> &
-    Partial<Pick<PendingOp, 'status' | 'retryCount'>>,
+  op: Omit<PendingOp, "id" | "createdAt" | "status" | "retryCount"> &
+    Partial<Pick<PendingOp, "status" | "retryCount">>,
 ): Promise<number> {
   const row: PendingOp = {
     idempotencyKey: op.idempotencyKey,
     type: op.type,
     endpoint: op.endpoint,
     payload: op.payload,
-    status: op.status ?? 'pending',
+    status: op.status ?? "pending",
     retryCount: op.retryCount ?? 0,
     createdAt: new Date(),
     syncedAt: null,
@@ -175,13 +196,15 @@ export async function savePendingOp(
   return (await db.pending_ops.add(row)) as number;
 }
 
-export async function getPendingOps(status?: SyncOpStatus): Promise<PendingOp[]> {
-  if (status) return db.pending_ops.where('status').equals(status).toArray();
+export async function getPendingOps(
+  status?: SyncOpStatus,
+): Promise<PendingOp[]> {
+  if (status) return db.pending_ops.where("status").equals(status).toArray();
   return db.pending_ops.toArray();
 }
 
 export async function countPendingOps(status: SyncOpStatus): Promise<number> {
-  return db.pending_ops.where('status').equals(status).count();
+  return db.pending_ops.where("status").equals(status).count();
 }
 
 export async function updatePendingOp(
@@ -192,7 +215,7 @@ export async function updatePendingOp(
 }
 
 export async function deletePendingOp(idempotencyKey: string): Promise<number> {
-  return db.pending_ops.where('idempotencyKey').equals(idempotencyKey).delete();
+  return db.pending_ops.where("idempotencyKey").equals(idempotencyKey).delete();
 }
 
 export async function clearPendingOps(): Promise<void> {
@@ -206,14 +229,14 @@ export async function clearPendingOps(): Promise<void> {
  */
 export async function clearOldSyncedOps(olderThanMinutes = 5): Promise<number> {
   const cutoff = Date.now() - olderThanMinutes * 60_000;
-  const stale = await db.pending_ops.where('status').equals('synced').toArray();
+  const stale = await db.pending_ops.where("status").equals("synced").toArray();
   const ids = stale
     .filter((op) => {
       const at = op.syncedAt instanceof Date ? op.syncedAt.getTime() : 0;
       return at > 0 && at < cutoff;
     })
     .map((op) => op.id)
-    .filter((id): id is number => typeof id === 'number');
+    .filter((id): id is number => typeof id === "number");
   if (ids.length > 0) await db.pending_ops.bulkDelete(ids);
   return ids.length;
 }
@@ -242,11 +265,16 @@ export type { Table };
 /* ── Helpers ──────────────────────────────────────────────── */
 
 export const generateIdempotencyKey = (): string => {
-  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+  if (
+    typeof crypto !== "undefined" &&
+    typeof crypto.randomUUID === "function"
+  ) {
     return crypto.randomUUID();
   }
   const rnd = (n: number) =>
-    Array.from({ length: n }, () => Math.floor(Math.random() * 16).toString(16)).join('');
+    Array.from({ length: n }, () =>
+      Math.floor(Math.random() * 16).toString(16),
+    ).join("");
   const variant = (8 + Math.floor(Math.random() * 4)).toString(16);
   return `${rnd(8)}-${rnd(4)}-4${rnd(3)}-${variant}${rnd(3)}-${rnd(12)}`;
 };

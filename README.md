@@ -1,106 +1,228 @@
-# Root — Frontend
+<h1 align="left">
+  <img src="assets/icon.png" width="32px" valign="middle">
+  Root • UI
+</h1>
 
-PWA de nutrición personalizada para **Lúmina W**.
+![Main banner](assets/banner-main.png)
+
+> Root is a production-grade React PWA for personalized nutrition, built for people with celiac disease, diabetes, and lactose intolerance in LATAM. Scan any food label for an instant, profile-aware verdict, keep an offline-first food diary, browse recipes you can actually eat, and track weekly insights, all behind JWT authentication. Deploys to Netlify in one push.
+
+[![Live Demo](https://img.shields.io/badge/Live_Demo-wavival.dev/root/login-407bff?style=for-the-badge&logo=netlify&logoColor=white)](https://wavival.dev/root/login)
+[![API Docs](https://img.shields.io/badge/API_Docs-root--api.wavival.dev-407bff?style=for-the-badge&logo=swagger&logoColor=white)](https://root-api.wavival.dev/api/docs/)
+[![Backend Repo](https://img.shields.io/badge/Backend_Repo-root--api-407bff?style=for-the-badge&logo=github&logoColor=white)](https://github.com/wavival/root-api)
+
+## Table of contents
+
+- [Stack](#stack)
+- [Local setup](#local-setup)
+  - [pnpm scripts](#pnpm-scripts)
+- [Environment variables](#environment-variables)
+- [Architecture](#architecture)
+  - [Auth flow](#auth-flow)
+  - [Offline & sync](#offline--sync)
+  - [Code splitting](#code-splitting)
+- [Testing](#testing)
+- [Deploying to Netlify](#deploying-to-netlify)
+  - [One-time setup](#one-time-setup)
+  - [What's already in the repo](#whats-already-in-the-repo)
+  - [CSP](#csp)
+  - [Backend CORS](#backend-cors)
+- [Troubleshooting](#troubleshooting)
+- [Roadmap / known gaps](#roadmap--known-gaps)
+- [License](#license)
+- [Contact](#contact)
+
+Related docs: [AGENTS.md](./AGENTS.md) · [docs/REPO-STATUS.md](./docs/REPO-STATUS.md) · design system in [.claude/skills/root-design](./.claude/skills/root-design)
 
 ## Stack
 
-- React 18 + TypeScript
-- Vite 5
-- Tailwind CSS v4
-- shadcn/ui primitives (Radix)
-- TanStack Query v5
-- Zustand
-- React Router v7
-- Dexie.js (IndexedDB)
-- Lucide React (iconos stroke 1.8)
+| Layer       | Choice                                                       |
+| ----------- | ----------------------------------------------------------- |
+| Build       | Vite 5, TypeScript 5 (strict)                               |
+| UI          | React 18, React Router 7, Tailwind 4, Radix primitives      |
+| State       | Zustand (client) + TanStack Query 5 (server)               |
+| Forms       | react-hook-form + zod                                       |
+| HTTP        | custom `fetch` wrapper (interceptor-style JWT refresh)      |
+| Offline     | Dexie (IndexedDB) + background sync queue                   |
+| Animation   | GSAP (`@gsap/react`)                                        |
+| Icons       | lucide-react (stroke 1.8)                                   |
+| Tests       | Vitest + Testing Library + MSW (happy-dom)                  |
+| CI          | GitHub Actions: lint → typecheck → test → build             |
+| Hosting     | Netlify (SPA fallback + immutable asset cache + CSP)        |
 
-## Requisitos
-
-- Node ≥ 20
-- pnpm ≥ 9
-
-## Setup
+## Local setup
 
 ```bash
+git clone git@github.com:wavival/root-web.git
+cd root-web
 pnpm install
-pnpm dev
+cp .env.example .env.local       # point VITE_API_BASE_URL at your backend
+pnpm dev                         # http://localhost:5173/root/
 ```
 
-## Scripts
+Node ≥ 20, pnpm ≥ 9. `vite.config.ts` pins `base: "/root/"`, so dev and prod both serve the SPA under the `/root/` subpath (matches `wavival.dev/root`).
 
-| Comando | Descripción |
-| --- | --- |
-| `pnpm dev` | Inicia Vite en `localhost:5173` |
-| `pnpm build` | Type-check + build de producción |
-| `pnpm preview` | Sirve el build local |
-| `pnpm typecheck` | `tsc --noEmit -p tsconfig.app.json` |
-| `pnpm lint` | ESLint |
-| `pnpm format` | Prettier |
-| `pnpm prerelease` | Type-check + lint + build + bundle-size sanity check |
+The backend must be running and CORS-permissive to the dev origin.
 
-## Variables de entorno
+### pnpm scripts
 
-Copiar `.env.example` → `.env.local`:
+| Script               | What it does                                          |
+| -------------------- | ----------------------------------------------------- |
+| `pnpm dev`           | Vite dev server with HMR                              |
+| `pnpm build`         | `tsc --noEmit` (app project) + `vite build` → `dist/` |
+| `pnpm preview`       | Serve the production build locally                    |
+| `pnpm lint`          | ESLint, zero-warnings target                          |
+| `pnpm typecheck`     | `tsc --noEmit -p tsconfig.app.json`                   |
+| `pnpm test`          | Vitest one-shot run                                   |
+| `pnpm test:watch`    | Vitest watch mode                                     |
+| `pnpm test:cov`      | Vitest + v8 coverage (`coverage/`)                    |
+| `pnpm format`        | Prettier write over `src/**`                          |
+| `pnpm prerelease`    | typecheck → lint → test → build + bundle-size check   |
 
-| Variable | Obligatoria | Descripción |
-| --- | --- | --- |
-| `VITE_API_BASE_URL` | sí | Base URL del backend Django (sin slash final) |
-| `VITE_APP_ENV` | no | `development` \| `staging` \| `production` (solo diagnóstico) |
-| `VITE_SENTRY_DSN` | no | Activa el reporting al `ErrorBoundary` cuando esté wired |
-| `VITE_GA_ID` | no | Reservado para analytics futuros |
+## Environment variables
 
-```
-VITE_API_BASE_URL=https://root-api.wavival.dev/api
-VITE_APP_ENV=development
-```
+All client-exposed vars must be `VITE_`-prefixed (Vite-enforced). `VITE_API_BASE_URL` already includes the `/api` suffix; the API client appends paths like `/auth/login/` and `/scanner/analyze/` directly to it. In dev it falls back to `http://localhost:8000/api`; in production it's set by Netlify.
 
-## Deploy
+| Variable                        | Required | Example                              | Notes                                                          |
+| ------------------------------- | -------- | ------------------------------------ | -------------------------------------------------------------- |
+| `VITE_API_BASE_URL`             | Prod     | `https://root-api.wavival.dev/api`   | Backend base URL (with `/api`). Dev falls back to localhost.   |
+| `VITE_AUTH_STORAGE_KEY`         | No       | `root.auth`                          | Storage namespace for the persisted session. Default baked in. |
+| `VITE_TOKEN_REFRESH_BUFFER_SEC` | No       | `300`                                | Seconds before token expiry to trigger a silent refresh.       |
+| `VITE_APP_ENV`                  | No       | `production`                         | Build-context label set by Netlify; not read by app code.      |
 
-Auto-deploy desde `main` vía Netlify. La configuración vive en
-`netlify.toml`:
+Copy `.env.example` to `.env.local` for local overrides.
 
-- `pnpm install --frozen-lockfile && pnpm build` como build command
-- `dist/` como publish dir
-- Headers de seguridad (`X-Frame-Options`, `X-Content-Type-Options`,
-  `Referrer-Policy`, `HSTS`, `Permissions-Policy`)
-- Cache inmutable para `/assets/*`, `no-cache` para `index.html`
-- SPA fallback `/* → /index.html`
+## Architecture
 
-Antes de promover a producción:
-
-```bash
-pnpm prerelease   # tsc + (lint cuando esté configurado) + build + size
-```
-
-## Offline & sync
-
-La app persiste mutaciones en IndexedDB (Dexie) cuando no hay red y
-sincroniza vía `POST /api/sync/batch/` cuando vuelve la conectividad.
-Detalles en `src/lib/db.ts`, `src/lib/connectivity.ts` y `src/lib/sync.ts`.
-
-## Estructura
+Feature-based: each domain owns its pages, hooks, stores, API, mappers, types, components, and routes. Cross-cutting code lives in `shared/`. A feature never imports another feature.
 
 ```
 src/
-├── components/     ProtectedRoute, diary/AddFoodSheet, layout/MainLayout, ui/* (14 componentes)
-├── pages/          11 pantallas (Login, Register, Onboarding, Scanner, Diario, Recetas, RecetaDetail, Profile, ResetPassword, Terms, Privacy)
-├── hooks/          Custom hooks (vacío)
-├── stores/         Zustand stores (auth.ts, diary.ts, scanner.ts, recipes.ts)
-├── styles/         globals.css con tokens + fuentes
-├── lib/            db.ts (Dexie), api.ts, utils.ts
-├── types/          Tipos base (User, Meal, Recipe)
-├── App.tsx         Router shell
-└── main.tsx        Entry + providers
+├── app/            App.tsx (useRoutes) · main.tsx (BrowserRouter + ErrorBoundary)
+├── features/
+│   ├── auth/       login, register, onboarding, profile, reset, triggers
+│   ├── scanner/    label analysis, scan history, quality gate
+│   ├── diary/      meals + health log (offline-first)
+│   ├── recipes/    library, detail, favorites, recipe shopping list
+│   ├── shopping/   CSV upload + weekly rotation (offline-first)
+│   ├── insights/   weekly chart, streak, water, glycemic
+│   └── payments/   subscription, monthly quota, checkout (MercadoPago + Stripe)
+│       └── <each>/ pages/ hooks/ stores/ api/ mappers/ types/ components/ routes.tsx
+├── shared/
+│   ├── api/        request() wrapper, apiRoutes, isApiError, authBridge
+│   ├── db/         single Dexie instance + cache helpers
+│   ├── sync/       SyncManager, syncService, sync store + hooks, syncApi
+│   ├── connectivity/ ConnectivityManager
+│   ├── components/ ErrorBoundary, ProtectedRoute, AppHeader, SyncStatusBadge
+│   ├── layout/     MainLayout, PhoneFrame, NavigationProgress, RouteTransition
+│   ├── ui/         design-system primitives (Button, Card, Pill, …)
+│   └── hooks/ lib/ types/ pages/ routes.tsx
+├── styles/         globals.css (design tokens + fonts)
+└── test/           Vitest setup + MSW server/handlers
 ```
 
-## Design tokens
+Path alias: `@/*` → `src/*`.
 
-Definidos en `tailwind.config.ts` y `src/styles/globals.css`.
+### Auth flow
 
-- **Colores:** Deep `#2A1650`, Violet `#7B4FD8`, Cream `#FAF8F4`, Lavender `#EDE8F8`, Stone `#F5EDE4`, Mist `#F3EFF9`, Honey `#B8863A`, Text `#1A1228`, Muted `#7A6E8A`, Border `#DDD6E8`.
-- **Tipografía:** Bricolage Grotesque (display), Plus Jakarta Sans (body/UI).
-- **Spacing:** múltiplos de 4 (6, 8, 12, 16, 20, 24, 32).
-- **Radios:** 8, 12, 16, full.
-- **Sombras:** `elevated` (0 2px 12px rgba(42,22,80,0.08)) · `floating` (0 4px 20px rgba(42,22,80,0.10)).
+1. `POST /auth/login/` returns `{ access, refresh, user }`.
+2. Tokens are persisted under `VITE_AUTH_STORAGE_KEY`; the `request()` wrapper injects `Authorization: Bearer` on every call.
+3. On `401`, the wrapper calls `POST /auth/refresh/` **once** (deduped via an in-flight promise) and retries the original request. A configurable buffer (`VITE_TOKEN_REFRESH_BUFFER_SEC`) also triggers a silent refresh before expiry.
+4. Refresh failure clears the session, which drives `ProtectedRoute` to redirect to `/login`.
 
-> Violet es el único acento vívido. Deep ancla headers y botones primarios. Cream es el fondo base universal. Sin gradientes, glassmorphism ni sombras dramáticas.
+### Offline & sync
+
+Mutations made without connectivity are queued in IndexedDB (Dexie, single instance) and flushed via `POST /sync/batch/` when the network returns. `ConnectivityManager` tracks online/offline; `SyncManager` drains the pending-ops queue. Read models (recipes, scans, etc.) cache locally so screens degrade gracefully offline.
+
+### Code splitting
+
+Each feature `React.lazy`-loads its pages inside its `routes.tsx`; `app/App.tsx` composes the route arrays with the `useRoutes` hook, all under a single `<Suspense>`. Vite splits vendor code automatically, so a route's first paint only pulls the chunks it needs.
+
+## Testing
+
+Vitest + happy-dom + Testing Library + MSW. Tests live next to source as `*.test.ts(x)`.
+
+```bash
+pnpm test          # 160 tests across 26 files
+pnpm test:cov      # writes coverage/ HTML report
+```
+
+MSW intercepts the network — `src/test/mocks/handlers.ts` is the default fixture; individual suites override via `server.use(...)`. happy-dom has limited browser APIs, so image/quality code is written fail-open.
+
+## Deploying to Netlify
+
+### One-time setup
+
+1. **Create site**: Netlify dashboard → _Add new site_ → _Import from Git_ → select the repo.
+2. **Build settings** (auto-detected from `netlify.toml`):
+   - Build command: `pnpm install --frozen-lockfile && pnpm build`
+   - Publish directory: `dist`
+   - Node `20` / pnpm `9.12.0` (pinned in `netlify.toml`)
+3. **Environment variables** → _Site settings → Environment variables_:
+   - `VITE_API_BASE_URL = https://root-api.wavival.dev/api`
+   - (`VITE_APP_ENV` is set in `netlify.toml`; override per context if needed)
+4. **Custom domain**: _Domain settings_ → add domain; SSL auto-provisions via Let's Encrypt. The app serves under `/root/` (apex `/` 301-redirects to `/root/`).
+5. **Deploy**: push to `main`. GitHub Actions runs the CI gates; on green, Netlify builds and publishes.
+
+### What's already in the repo
+
+- `netlify.toml` — build config, apex → `/root/` redirect, SPA fallback, security headers, CSP, and cache rules (immutable `/root/assets/*`, no-store `index.html`).
+- `public/manifest.json` + `public/images/logo.webp` — PWA manifest and icon.
+- `.github/workflows/ci.yml` — lint → typecheck → test → build, gating PRs before Netlify deploys.
+
+### CSP
+
+`netlify.toml` sets a strict `Content-Security-Policy`. `connect-src` whitelists `https://root-api.wavival.dev`. Update that line if the API origin changes or you add third-party endpoints (Sentry, analytics, etc.).
+
+### Backend CORS
+
+The Django backend must allow the Netlify origin:
+
+```python
+# settings.py
+CORS_ALLOWED_ORIGINS = [
+    "https://wavival.dev",
+    # plus any Netlify preview / staging origins
+]
+CORS_ALLOW_CREDENTIALS = False  # we use bearer tokens, not cookies
+```
+
+## Troubleshooting
+
+| Symptom                                   | Fix                                                                                                     |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Blank screen after a deploy               | A stale lazy chunk 404'd; the app auto-reloads once via `vite:preloadError`. A manual refresh fixes it. |
+| Login redirect loop                       | Backend not returning a valid `access` token, or CORS blocking the response. Check the Network tab.     |
+| 404 on a direct deep link (`/recetas/12`) | SPA fallback missing — verify the `/root/*` redirect in `netlify.toml` is published.                    |
+| Calls hit the wrong host / 404            | `VITE_API_BASE_URL` already includes `/api`; don't double it in route paths.                            |
+| "Sin conexión" while online               | `ConnectivityManager` saw a failed request; confirm the backend is reachable and CORS-permissive.      |
+
+## Roadmap / known gaps
+
+Full, current detail in [docs/REPO-STATUS.md](./docs/REPO-STATUS.md). Highlights:
+
+- Backend must exclude recipes containing a user's trigger ingredients from recommendations (frontend ready).
+- `ScanMacros` field names are assumed; confirm them with the backend serializer.
+- `ErrorBoundary` observability is console-only; wire Sentry or an alternative.
+- No end-to-end tests; most pages lack component-level render tests.
+
+## License
+
+**Proprietary, © 2026 Lúmina W S.A.S. All rights reserved.**
+
+Root is **not** open source. It is proprietary software owned by Lúmina W S.A.S and licensed to end users on a subscription basis. No permission is granted to copy, modify, redistribute, sublicense, or contribute to this codebase without explicit written authorization from Lúmina W S.A.S. See the [LICENSE](./LICENSE) file for the full notice.
+
+## Contact
+
+![Footer banner](assets/banner-footer.png)
+
+<h3 align="left">
+  <img src="assets/logo-w.png" width="48px" valign="middle">
+  Valentina Ramírez • @wavival
+</h3>
+
+> Thanks for getting here. Let's build great things.
+
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-wavival-407bff?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/wavival)
+[![Instagram](https://img.shields.io/badge/Instagram-@wavival-407bff?style=for-the-badge&logo=instagram&logoColor=white)](https://www.instagram.com/wavival)
+[![Email](https://img.shields.io/badge/Email-wavival.dev@luminaw.co-407bff?style=for-the-badge&logo=gmail&logoColor=white)](mailto:wavival.dev@luminaw.co)

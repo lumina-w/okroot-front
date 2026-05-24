@@ -1,5 +1,5 @@
-import { useRef } from 'react';
-import { gsap, useGSAP } from '@/shared/lib/gsap';
+import { useRef } from "react";
+import { gsap, useGSAP } from "@/shared/lib/gsap";
 
 /**
  * Subtle staggered entrance for the direct children of the returned ref.
@@ -20,12 +20,12 @@ export function useStaggerReveal<T extends HTMLElement>(deps: unknown[] = []) {
       if (!el || el.children.length === 0) return;
 
       const mm = gsap.matchMedia();
-      mm.add('(prefers-reduced-motion: no-preference)', () => {
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
         gsap.from(el.children, {
           y: 10,
           opacity: 0,
           duration: 0.24,
-          ease: 'power2.out',
+          ease: "power2.out",
           stagger: 0.04,
         });
       });

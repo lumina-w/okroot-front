@@ -1,6 +1,6 @@
-import type { MealType } from '@/features/diary/types/diary';
+import type { MealType } from "@/features/diary/types/diary";
 
-export type RecipeDifficulty = 'easy' | 'medium';
+export type RecipeDifficulty = "easy" | "medium";
 
 /* ── Backend shapes (snake_case) ────────────────────────────── */
 

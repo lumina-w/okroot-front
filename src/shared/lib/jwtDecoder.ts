@@ -1,5 +1,5 @@
 export interface JWTPayload {
-  token_type: 'access' | 'refresh';
+  token_type: "access" | "refresh";
   exp: number;
   iat: number;
   jti: string;
@@ -7,20 +7,23 @@ export interface JWTPayload {
 }
 
 function base64UrlDecode(input: string): string {
-  const base64 = input.replace(/-/g, '+').replace(/_/g, '/');
-  const padded = base64 + '='.repeat((4 - (base64.length % 4)) % 4);
-  if (typeof atob === 'function') return atob(padded);
-  return Buffer.from(padded, 'base64').toString('binary');
+  const base64 = input.replace(/-/g, "+").replace(/_/g, "/");
+  const padded = base64 + "=".repeat((4 - (base64.length % 4)) % 4);
+  if (typeof atob === "function") return atob(padded);
+  return Buffer.from(padded, "base64").toString("binary");
 }
 
 export function decodeJWT(token: string): JWTPayload | null {
   try {
-    const parts = token.split('.');
+    const parts = token.split(".");
     if (parts.length !== 3) return null;
 
     const decoded = JSON.parse(base64UrlDecode(parts[1]));
 
-    if (typeof decoded?.exp !== 'number' || typeof decoded?.user_id !== 'number') {
+    if (
+      typeof decoded?.exp !== "number" ||
+      typeof decoded?.user_id !== "number"
+    ) {
       return null;
     }
 

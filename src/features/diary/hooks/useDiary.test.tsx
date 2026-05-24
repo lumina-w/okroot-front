@@ -1,16 +1,16 @@
-import { describe, expect, it, beforeEach } from 'vitest';
-import { renderHook, waitFor, act } from '@testing-library/react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { http, HttpResponse } from 'msw';
-import type { PropsWithChildren } from 'react';
+import { describe, expect, it, beforeEach } from "vitest";
+import { renderHook, waitFor, act } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { http, HttpResponse } from "msw";
+import type { PropsWithChildren } from "react";
 
-import { useDiary } from './useDiary';
-import { initAuthBridge } from '@/shared/api';
-import { useAuthStore } from '@/features/auth/stores/auth';
-import { mapUserProfileToUser } from '@/features/auth/mappers/userMapper';
-import { server } from '@/test/mocks/server';
-import { API_BASE_URL } from '@/shared/api';
-import { fakeProfile } from '@/test/mocks/handlers';
+import { useDiary } from "./useDiary";
+import { initAuthBridge } from "@/shared/api";
+import { useAuthStore } from "@/features/auth/stores/auth";
+import { mapUserProfileToUser } from "@/features/auth/mappers/userMapper";
+import { server } from "@/test/mocks/server";
+import { API_BASE_URL } from "@/shared/api";
+import { fakeProfile } from "@/test/mocks/handlers";
 
 initAuthBridge();
 
@@ -23,36 +23,38 @@ function wrapper() {
   );
 }
 
-describe('useDiary', () => {
+describe("useDiary", () => {
   beforeEach(() => {
     localStorage.clear();
     useAuthStore.getState().clearAuth();
     useAuthStore.getState().setSession({
-      access: 'access.tok',
-      refresh: 'refresh.tok',
+      access: "access.tok",
+      refresh: "refresh.tok",
       user: mapUserProfileToUser(fakeProfile),
     });
   });
 
-  it('loads dayLog + entries + totals', async () => {
-    const { result } = renderHook(() => useDiary('2026-05-19'), { wrapper: wrapper() });
+  it("loads dayLog + entries + totals", async () => {
+    const { result } = renderHook(() => useDiary("2026-05-19"), {
+      wrapper: wrapper(),
+    });
 
     await waitFor(() => {
-      expect(result.current.dayLog?.date).toBe('2026-05-19');
+      expect(result.current.dayLog?.date).toBe("2026-05-19");
     });
     expect(result.current.entries).toHaveLength(1);
     expect(result.current.totals.calories).toBe(120);
-    expect(result.current.totals.protein).toBe('3.0');
+    expect(result.current.totals.protein).toBe("3.0");
   });
 
-  it('addMeal includes idempotency_key and refetches', async () => {
+  it("addMeal includes idempotency_key and refetches", async () => {
     let createCalls = 0;
-    let lastIdempotencyKey = '';
+    let lastIdempotencyKey = "";
     server.use(
       http.post(`${API_BASE_URL}/diary/entries/`, async ({ request }) => {
         createCalls += 1;
         const body = (await request.json()) as Record<string, unknown>;
-        lastIdempotencyKey = (body.idempotency_key as string) ?? '';
+        lastIdempotencyKey = (body.idempotency_key as string) ?? "";
         return HttpResponse.json(
           {
             data: {
@@ -76,14 +78,16 @@ describe('useDiary', () => {
       }),
     );
 
-    const { result } = renderHook(() => useDiary('2026-05-19'), { wrapper: wrapper() });
+    const { result } = renderHook(() => useDiary("2026-05-19"), {
+      wrapper: wrapper(),
+    });
 
     await waitFor(() => expect(result.current.dayLog).toBeDefined());
 
     await act(async () => {
       await result.current.addMeal({
-        mealType: 'snack',
-        foodName: 'Banana',
+        mealType: "snack",
+        foodName: "Banana",
         estimatedCalories: 90,
       });
     });
@@ -93,7 +97,7 @@ describe('useDiary', () => {
     expect(lastIdempotencyKey.length).toBeGreaterThan(8);
   });
 
-  it('deleteMeal calls DELETE then refetches', async () => {
+  it("deleteMeal calls DELETE then refetches", async () => {
     let deleteCalls = 0;
     server.use(
       http.delete(`${API_BASE_URL}/diary/entries/:id/`, () => {
@@ -102,7 +106,9 @@ describe('useDiary', () => {
       }),
     );
 
-    const { result } = renderHook(() => useDiary('2026-05-19'), { wrapper: wrapper() });
+    const { result } = renderHook(() => useDiary("2026-05-19"), {
+      wrapper: wrapper(),
+    });
     await waitFor(() => expect(result.current.dayLog).toBeDefined());
 
     await act(async () => {
@@ -111,20 +117,22 @@ describe('useDiary', () => {
     expect(deleteCalls).toBe(1);
   });
 
-  it('surfaces 401 as error', async () => {
+  it("surfaces 401 as error", async () => {
     server.use(
       http.get(`${API_BASE_URL}/diary/day/`, () =>
-        HttpResponse.json({ detail: 'Unauthenticated' }, { status: 401 }),
+        HttpResponse.json({ detail: "Unauthenticated" }, { status: 401 }),
       ),
     );
     useAuthStore.getState().clearAuth();
     // Re-set tokens but force backend to 401
     useAuthStore.getState().setSession({
-      access: 'access.tok',
-      refresh: 'refresh.tok',
+      access: "access.tok",
+      refresh: "refresh.tok",
       user: mapUserProfileToUser(fakeProfile),
     });
-    const { result } = renderHook(() => useDiary('2026-05-19'), { wrapper: wrapper() });
+    const { result } = renderHook(() => useDiary("2026-05-19"), {
+      wrapper: wrapper(),
+    });
     await waitFor(() => {
       expect(result.current.error?.status).toBe(401);
     });

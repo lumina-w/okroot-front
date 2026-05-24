@@ -1,7 +1,7 @@
-import { useState } from 'react';
-import { ChevronDown, Trash2, Plus } from 'lucide-react';
-import { cn } from '@/shared/lib/utils';
-import type { DiaryEntry } from '@/shared/types';
+import { useState } from "react";
+import { ChevronDown, Trash2, Plus } from "lucide-react";
+import { cn } from "@/shared/lib/utils";
+import type { DiaryEntry } from "@/shared/types";
 
 type MealItem = DiaryEntry & { backendId: number };
 
@@ -16,10 +16,10 @@ interface MealAccordionProps {
 
 function entryMacroLine(item: MealItem): string {
   const parts: string[] = [];
-  if (item.macros.kcal)    parts.push(`${Math.round(item.macros.kcal)} kcal`);
+  if (item.macros.kcal) parts.push(`${Math.round(item.macros.kcal)} kcal`);
   if (item.macros.protein) parts.push(`P ${item.macros.protein}g`);
-  if (item.macros.carbs)   parts.push(`C ${item.macros.carbs}g`);
-  return parts.join(' · ');
+  if (item.macros.carbs) parts.push(`C ${item.macros.carbs}g`);
+  return parts.join(" · ");
 }
 
 export function MealAccordion({
@@ -32,7 +32,7 @@ export function MealAccordion({
 }: MealAccordionProps) {
   const [open, setOpen] = useState(items.length > 0);
   const totalKcal = items.reduce((sum, x) => sum + x.macros.kcal, 0);
-  const panelId  = `meal-${title.toLowerCase()}-panel`;
+  const panelId = `meal-${title.toLowerCase()}-panel`;
   const buttonId = `meal-${title.toLowerCase()}-btn`;
 
   return (
@@ -48,11 +48,16 @@ export function MealAccordion({
         aria-controls={panelId}
         className="w-full bg-transparent border-none cursor-pointer px-4 py-[14px] flex items-center gap-[10px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-violet"
       >
-        <span aria-hidden="true" className="text-[18px] leading-none">{emoji}</span>
+        <span aria-hidden="true" className="text-[18px] leading-none">
+          {emoji}
+        </span>
         <span className="flex-1 text-left font-display font-semibold text-display-sm text-text">
           {title}
         </span>
-        <span className="font-sans text-caption text-muted" aria-label={`${Math.round(totalKcal)} de ${kcalGoal} kcal consumidas`}>
+        <span
+          className="font-sans text-caption text-muted"
+          aria-label={`${Math.round(totalKcal)} de ${kcalGoal} kcal consumidas`}
+        >
           {Math.round(totalKcal)}/{kcalGoal} kcal
         </span>
         <ChevronDown
@@ -60,16 +65,15 @@ export function MealAccordion({
           color="var(--color-muted)"
           strokeWidth={1.8}
           aria-hidden="true"
-          className={cn('transition-transform duration-200', open && 'rotate-180')}
+          className={cn(
+            "transition-transform duration-200",
+            open && "rotate-180",
+          )}
         />
       </button>
 
       {open && (
-        <div
-          id={panelId}
-          role="region"
-          className="border-t-hairline px-4 pb-3"
-        >
+        <div id={panelId} role="region" className="border-t-hairline px-4 pb-3">
           {items.length === 0 ? (
             <p className="py-[10px] font-sans text-body-sm text-muted m-0">
               Sin registros todavía
@@ -82,8 +86,8 @@ export function MealAccordion({
                   <li
                     key={item.id}
                     className={cn(
-                      'flex items-center gap-[10px] py-2',
-                      index < items.length - 1 && 'border-b-hairline',
+                      "flex items-center gap-[10px] py-2",
+                      index < items.length - 1 && "border-b-hairline",
                     )}
                   >
                     <div
@@ -106,7 +110,12 @@ export function MealAccordion({
                       className="p-1 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet"
                       aria-label={`Eliminar ${item.name}`}
                     >
-                      <Trash2 size={16} color="var(--color-muted)" strokeWidth={1.8} aria-hidden="true" />
+                      <Trash2
+                        size={16}
+                        color="var(--color-muted)"
+                        strokeWidth={1.8}
+                        aria-hidden="true"
+                      />
                     </button>
                   </li>
                 );
@@ -120,7 +129,12 @@ export function MealAccordion({
             aria-label={`Agregar alimento a ${title}`}
             className="flex items-center gap-1.5 pt-2 font-sans font-semibold text-body-sm text-violet focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet rounded"
           >
-            <Plus size={14} color="var(--color-violet)" strokeWidth={1.8} aria-hidden="true" />
+            <Plus
+              size={14}
+              color="var(--color-violet)"
+              strokeWidth={1.8}
+              aria-hidden="true"
+            />
             <span aria-hidden="true">Agregar alimento</span>
           </button>
         </div>

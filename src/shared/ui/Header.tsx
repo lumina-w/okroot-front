@@ -9,7 +9,7 @@ export function Header({ eyebrow, title }: HeaderProps) {
       className="bg-deep text-cream flex flex-col justify-end"
       style={{
         minHeight: 132,
-        padding: '20px 24px',
+        padding: "20px 24px",
       }}
     >
       {eyebrow && (

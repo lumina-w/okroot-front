@@ -1,19 +1,19 @@
-import { useCallback } from 'react';
+import { useCallback } from "react";
 import {
   useMutation,
   useQuery,
   useQueryClient,
   type UseMutationResult,
   type UseQueryResult,
-} from '@tanstack/react-query';
+} from "@tanstack/react-query";
 
-import { triggersApi } from '@/features/auth/api/authApi';
-import { useAuthStore } from '@/features/auth/stores/auth';
-import type { ApiError } from '@/shared/types/http';
+import { triggersApi } from "@/features/auth/api/authApi";
+import { useAuthStore } from "@/features/auth/stores/auth";
+import type { ApiError } from "@/shared/types/http";
 import type {
   AddTriggerPayload,
   UserTrigger,
-} from '@/features/auth/types/auth';
+} from "@/features/auth/types/auth";
 
 export interface UseTriggersResult {
   triggers: UserTrigger[];
@@ -33,7 +33,7 @@ export function useTriggers(): UseTriggersResult {
   const access = useAuthStore((s) => s.access);
 
   const listQuery = useQuery<UserTrigger[], ApiError>({
-    queryKey: ['triggers'],
+    queryKey: ["triggers"],
     queryFn: () => triggersApi.list(),
     enabled: Boolean(access),
     staleTime: 60 * 1000,
@@ -42,14 +42,14 @@ export function useTriggers(): UseTriggersResult {
   const addMutation = useMutation<UserTrigger, ApiError, AddTriggerPayload>({
     mutationFn: (payload) => triggersApi.add(payload),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['triggers'] });
+      queryClient.invalidateQueries({ queryKey: ["triggers"] });
     },
   });
 
   const removeMutation = useMutation<void, ApiError, number>({
     mutationFn: (id) => triggersApi.remove(id),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['triggers'] });
+      queryClient.invalidateQueries({ queryKey: ["triggers"] });
     },
   });
 

@@ -10,7 +10,7 @@ export {
   tokenExpiresAtMs,
   tokenUserId,
   normalizeError,
-} from '@/shared/api/client';
-export type { JWTPayload, NormalizedError } from '@/shared/api/client';
+} from "@/shared/api/client";
+export type { JWTPayload, NormalizedError } from "@/shared/api/client";
 
-export { initAuthBridge } from '@/shared/api/authBridge';
+export { initAuthBridge } from "@/shared/api/authBridge";

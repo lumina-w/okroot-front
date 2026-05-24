@@ -1,24 +1,31 @@
-import { useState } from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { useState } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
-import { MainLayout } from '@/shared/layout/MainLayout';
-import { Header, Card, Skeleton, SkeletonCard } from '@/shared/ui';
-import { AlertBanner } from '@/features/insights/components/AlertBanner';
-import { WeeklyChart } from '@/features/insights/components/WeeklyChart';
-import { StreakWidget } from '@/features/insights/components/StreakWidget';
-import { WaterLogWidget } from '@/features/insights/components/WaterLogWidget';
-import { GlycemicWidget } from '@/features/insights/components/GlycemicWidget';
-import { useInsights } from '@/features/insights/hooks/useInsights';
-import { useStaggerReveal } from '@/shared/hooks/useStaggerReveal';
-import { useAuthStore } from '@/features/auth/stores/auth';
-import { isApiError } from '@/shared/api';
-import { addDaysIso, isCurrentWeek, mondayOfIso } from '@/features/diary/mappers/diaryMapper';
-import { usePageTitle } from '@/shared/lib/usePageTitle';
+import { MainLayout } from "@/shared/layout/MainLayout";
+import { Header, Card, Skeleton, SkeletonCard } from "@/shared/ui";
+import { AlertBanner } from "@/features/insights/components/AlertBanner";
+import { WeeklyChart } from "@/features/insights/components/WeeklyChart";
+import { StreakWidget } from "@/features/insights/components/StreakWidget";
+import { WaterLogWidget } from "@/features/insights/components/WaterLogWidget";
+import { GlycemicWidget } from "@/features/insights/components/GlycemicWidget";
+import { useInsights } from "@/features/insights/hooks/useInsights";
+import { useStaggerReveal } from "@/shared/hooks/useStaggerReveal";
+import { useAuthStore } from "@/features/auth/stores/auth";
+import { isApiError } from "@/shared/api";
+import {
+  addDaysIso,
+  isCurrentWeek,
+  mondayOfIso,
+} from "@/features/diary/mappers/diaryMapper";
+import { usePageTitle } from "@/shared/lib/usePageTitle";
 
 function formatRange(from?: string, to?: string): string {
-  if (!from || !to) return '';
+  if (!from || !to) return "";
   try {
-    const fmt = new Intl.DateTimeFormat('es-AR', { day: 'numeric', month: 'short' });
+    const fmt = new Intl.DateTimeFormat("es-AR", {
+      day: "numeric",
+      month: "short",
+    });
     return `${fmt.format(new Date(`${from}T00:00:00`))} – ${fmt.format(new Date(`${to}T00:00:00`))}`;
   } catch {
     return `${from} – ${to}`;
@@ -36,13 +43,13 @@ function relativeWeekLabel(anchor: string): string {
   const a = new Date(`${anchor}T00:00:00`).getTime();
   const t = new Date(`${todayMonday}T00:00:00`).getTime();
   const diffWeeks = Math.round((t - a) / (7 * 24 * 60 * 60 * 1000));
-  if (diffWeeks === 0) return 'Esta semana';
-  if (diffWeeks === 1) return 'Semana pasada';
+  if (diffWeeks === 0) return "Esta semana";
+  if (diffWeeks === 1) return "Semana pasada";
   return `Hace ${diffWeeks} semanas`;
 }
 
 export default function InsightsPage() {
-  usePageTitle('Insights');
+  usePageTitle("Insights");
   const user = useAuthStore((s) => s.user);
 
   const [weekAnchor, setWeekAnchor] = useState<string>(() => mondayOfIso());
@@ -79,14 +86,14 @@ export default function InsightsPage() {
   const errMsg = error && isApiError(error) ? error.message : null;
 
   // Subtle staggered entrance for the metric cards; re-runs per week change.
-  const metricsRef = useStaggerReveal<HTMLDivElement>([weekAnchor, Boolean(weekly)]);
+  const metricsRef = useStaggerReveal<HTMLDivElement>([
+    weekAnchor,
+    Boolean(weekly),
+  ]);
 
   return (
     <MainLayout>
-      <Header
-        eyebrow={relativeWeekLabel(weekAnchor)}
-        title="Insights"
-      />
+      <Header eyebrow={relativeWeekLabel(weekAnchor)} title="Insights" />
 
       <div className="px-6 pt-5 pb-24 flex flex-col gap-4">
         <div
@@ -105,7 +112,10 @@ export default function InsightsPage() {
               Anterior
             </button>
 
-            <div className="flex flex-col items-center text-center min-w-0" aria-live="polite">
+            <div
+              className="flex flex-col items-center text-center min-w-0"
+              aria-live="polite"
+            >
               <span className="font-display font-semibold text-display-sm text-deep leading-tight">
                 {weekLabel(weekAnchor)}
               </span>
@@ -138,7 +148,11 @@ export default function InsightsPage() {
         </div>
 
         {isLoading && (
-          <div className="flex flex-col gap-4" role="status" aria-label="Cargando insights">
+          <div
+            className="flex flex-col gap-4"
+            role="status"
+            aria-label="Cargando insights"
+          >
             <div className="grid grid-cols-2 gap-3">
               {Array.from({ length: 6 }).map((_, i) => (
                 <SkeletonCard key={i} />
@@ -149,7 +163,10 @@ export default function InsightsPage() {
         )}
 
         {errMsg && (
-          <div role="alert" className="text-body-sm text-red-700 bg-red-50 border border-red-200 rounded-md px-3 py-2">
+          <div
+            role="alert"
+            className="text-body-sm text-red-700 bg-red-50 border border-red-200 rounded-md px-3 py-2"
+          >
             {errMsg}
           </div>
         )}
@@ -177,7 +194,7 @@ export default function InsightsPage() {
                   {Math.round(weekly.avgProtein)}g
                 </p>
                 <p
-                  className={`font-sans text-caption m-0 mt-0.5 ${proteinPctOk ? 'text-emerald-700' : 'text-red-700'}`}
+                  className={`font-sans text-caption m-0 mt-0.5 ${proteinPctOk ? "text-emerald-700" : "text-red-700"}`}
                 >
                   {weekly.daysOnTargetProtein}/7 días ≥80g
                 </p>
@@ -187,21 +204,27 @@ export default function InsightsPage() {
                 <p className="font-display font-semibold text-data-md text-deep m-0 leading-tight">
                   {Math.round(weekly.avgCarbs)}g
                 </p>
-                <p className="font-sans text-caption text-muted m-0 mt-0.5">Promedio diario</p>
+                <p className="font-sans text-caption text-muted m-0 mt-0.5">
+                  Promedio diario
+                </p>
               </Card>
               <Card>
                 <p className="t-micro m-0 mb-1">Grasa</p>
                 <p className="font-display font-semibold text-data-md text-deep m-0 leading-tight">
                   {Math.round(weekly.avgFat)}g
                 </p>
-                <p className="font-sans text-caption text-muted m-0 mt-0.5">Promedio diario</p>
+                <p className="font-sans text-caption text-muted m-0 mt-0.5">
+                  Promedio diario
+                </p>
               </Card>
               <Card>
                 <p className="t-micro m-0 mb-1">Fibra</p>
                 <p className="font-display font-semibold text-data-md text-deep m-0 leading-tight">
                   {Math.round(weekly.avgFiber)}g
                 </p>
-                <p className="font-sans text-caption text-muted m-0 mt-0.5">Promedio diario</p>
+                <p className="font-sans text-caption text-muted m-0 mt-0.5">
+                  Promedio diario
+                </p>
               </Card>
               <Card>
                 <p className="t-micro m-0 mb-1">Días registrados</p>
