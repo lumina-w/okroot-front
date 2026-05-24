@@ -12,7 +12,7 @@ import { useInsights } from '@/hooks/useInsights';
 import { useStaggerReveal } from '@/shared/hooks/useStaggerReveal';
 import { useAuthStore } from '@/features/auth/stores/auth';
 import { isApiError } from '@/shared/api';
-import { addDaysIso, isCurrentWeek, mondayOfIso } from '@/lib/diaryMapper';
+import { addDaysIso, isCurrentWeek, mondayOfIso } from '@/features/diary/mappers/diaryMapper';
 import { usePageTitle } from '@/shared/lib/usePageTitle';
 
 function formatRange(from?: string, to?: string): string {

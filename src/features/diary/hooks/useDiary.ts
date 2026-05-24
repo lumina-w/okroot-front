@@ -14,7 +14,7 @@ import {
   saveMealToCache,
   savePendingOp,
 } from '@/shared/db/db';
-import { mealEntryToBackend, todayIsoDate } from '@/lib/diaryMapper';
+import { mealEntryToBackend, todayIsoDate } from '@/features/diary/mappers/diaryMapper';
 import { connectivityManager } from '@/shared/connectivity/ConnectivityManager';
 import type { ApiError } from '@/shared/types/http';
 import type {
@@ -23,7 +23,7 @@ import type {
   MealEntry,
   UpdateMealEntryPayload,
   WeekSummary,
-} from '@/types/diary';
+} from '@/features/diary/types/diary';
 
 const newIdempotencyKey = (): string =>
   typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'

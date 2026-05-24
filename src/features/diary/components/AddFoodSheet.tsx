@@ -5,8 +5,8 @@ import { z } from 'zod';
 
 import { Sheet, Button, Input } from '@/shared/ui';
 import { useScannerStore } from '@/features/scanner/stores/scanner';
-import { useDiary } from '@/hooks/useDiary';
-import { mealTypeFromSlot } from '@/lib/diaryMapper';
+import { useDiary } from '@/features/diary/hooks/useDiary';
+import { mealTypeFromSlot } from '@/features/diary/mappers/diaryMapper';
 import { isApiError } from '@/shared/api';
 import type { MealSlot } from '@/shared/types';
 import { cn } from '@/shared/lib/utils';

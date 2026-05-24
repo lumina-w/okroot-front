@@ -9,13 +9,13 @@ import {
 
 import { diaryApi } from '@/features/diary/api/diaryApi';
 import { saveHealthLogToCache } from '@/shared/db/db';
-import { todayIsoDate } from '@/lib/diaryMapper';
+import { todayIsoDate } from '@/features/diary/mappers/diaryMapper';
 import type { ApiError } from '@/shared/types/http';
 import type {
   DailyHealthLog,
   HealthWeek,
   SaveHealthLogPayload,
-} from '@/types/diary';
+} from '@/features/diary/types/diary';
 
 export interface UseHealthLogResult {
   date: string;

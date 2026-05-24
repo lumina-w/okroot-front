@@ -8,7 +8,7 @@ import { useRecipes } from '@/hooks/useRecipes';
 import { isApiError } from '@/shared/api';
 import { usePageTitle } from '@/shared/lib/usePageTitle';
 import { cn } from '@/shared/lib/utils';
-import type { MealType } from '@/types/diary';
+import type { MealType } from '@/features/diary/types/diary';
 import type { RecipeDifficulty, RecipeFilters } from '@/types/recipes';
 
 const MEAL_OPTIONS: { value: MealType | ''; label: string }[] = [

@@ -12,7 +12,7 @@ import type {
   UpdateMealEntryPayload,
   WeekSummary,
   WeekSummaryBackend,
-} from '@/types/diary';
+} from '@/features/diary/types/diary';
 
 export function mapMealEntry(b: MealEntryBackend): MealEntry {
   return {
@@ -108,7 +108,7 @@ export function healthLogPayloadToBackend(p: SaveHealthLogPayload): Record<strin
 
 /* ── UI ↔ backend meal type mapping ─────────────────────────── */
 
-import type { MealType } from '@/types/diary';
+import type { MealType } from '@/features/diary/types/diary';
 import type { MealSlot } from '@/shared/types';
 
 const MEAL_FROM_UI: Record<MealSlot, MealType> = {

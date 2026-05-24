@@ -7,7 +7,7 @@ import {
   mapWeekSummary,
   mealEntryToBackend,
   healthLogPayloadToBackend,
-} from '@/lib/diaryMapper';
+} from '@/features/diary/mappers/diaryMapper';
 import type {
   CreateMealEntryPayload,
   DailyHealthLog,
@@ -22,7 +22,7 @@ import type {
   UpdateMealEntryPayload,
   WeekSummary,
   WeekSummaryBackend,
-} from '@/types/diary';
+} from '@/features/diary/types/diary';
 
 export const diaryApi = {
   getDayLog(date: string): Promise<DayLog> {

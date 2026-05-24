@@ -3,13 +3,13 @@ import { Activity, Droplets, Sparkles } from 'lucide-react';
 
 import { MainLayout } from '@/shared/layout/MainLayout';
 import { Header, Card, Progress, MealAccordion, Button, Spinner, Input } from '@/shared/ui';
-import { AddFoodSheet } from '@/components/diary/AddFoodSheet';
-import { useDiary, useDiaryWeek } from '@/hooks/useDiary';
-import { useHealthLog } from '@/hooks/useHealthLog';
-import { mealSlotFromType, todayIsoDate } from '@/lib/diaryMapper';
+import { AddFoodSheet } from '@/features/diary/components/AddFoodSheet';
+import { useDiary, useDiaryWeek } from '@/features/diary/hooks/useDiary';
+import { useHealthLog } from '@/features/diary/hooks/useHealthLog';
+import { mealSlotFromType, todayIsoDate } from '@/features/diary/mappers/diaryMapper';
 import { isApiError } from '@/shared/api';
 import { usePageTitle } from '@/shared/lib/usePageTitle';
-import type { MealEntry, SkinStatus, EnergyLevel } from '@/types/diary';
+import type { MealEntry, SkinStatus, EnergyLevel } from '@/features/diary/types/diary';
 import type { DiaryEntry, MealSlot } from '@/shared/types';
 
 const WEEK_DAYS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
