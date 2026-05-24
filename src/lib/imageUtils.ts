@@ -41,3 +41,43 @@ export function validateImageFile(file: File): ImageValidation {
   }
   return { valid: true };
 }
+
+/**
+ * Decode the image to read its pixel dimensions via createImageBitmap (fast,
+ * promise-based, supported by all modern mobile browsers). Returns null when
+ * unavailable or on decode failure so callers fail-open instead of blocking a
+ * legitimate scan.
+ */
+export async function getImageDimensions(file: File): Promise<{ width: number; height: number } | null> {
+  if (typeof createImageBitmap !== 'function') return null;
+  try {
+    const bmp = await createImageBitmap(file);
+    const dims = { width: bmp.width, height: bmp.height };
+    bmp.close?.();
+    return dims;
+  } catch {
+    return null;
+  }
+}
+
+/** Min pixels on the shorter side to have a chance at reading a label. */
+export const MIN_QUALITY_DIMENSION = 500;
+
+/**
+ * Pre-flight quality gate. Catches the most common readability killer we can
+ * detect client-side — too-low resolution — and explains exactly why, so the
+ * user never burns a scan only to get an "unknown" verdict. Blur/glare/lighting
+ * can only be judged server-side; those come back in the verdict reason.
+ */
+export async function assessImageQuality(file: File): Promise<ImageValidation> {
+  const dims = await getImageDimensions(file);
+  if (!dims) return { valid: true }; // can't measure → don't block
+  const shorter = Math.min(dims.width, dims.height);
+  if (shorter < MIN_QUALITY_DIMENSION) {
+    return {
+      valid: false,
+      error: `La imagen tiene muy baja resolución (${dims.width}×${dims.height} px). Acercá la cámara a la etiqueta, enfocá la lista de ingredientes y asegurá buena luz.`,
+    };
+  }
+  return { valid: true };
+}

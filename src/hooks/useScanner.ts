@@ -4,7 +4,7 @@ import { useMutation, type UseMutationResult } from '@tanstack/react-query';
 import { isApiError, scannerApi } from '@/lib/api';
 import { connectivityManager } from '@/lib/ConnectivityManager';
 import { saveScanToCache, savePendingOp } from '@/lib/db';
-import { fileToBase64, getMediaType, validateImageFile } from '@/lib/imageUtils';
+import { assessImageQuality, fileToBase64, getMediaType, validateImageFile } from '@/lib/imageUtils';
 import type { ApiError } from '@/types/auth';
 import type { AnalyzeResponse, ScanEntry } from '@/types/scanner';
 
@@ -40,6 +40,9 @@ export function useScanner(): UseScannerResult {
     mutationFn: async (file: File) => {
       const v = validateImageFile(file);
       if (!v.valid) throw validationError(v.error ?? 'Imagen inválida');
+
+      const q = await assessImageQuality(file);
+      if (!q.valid) throw validationError(q.error ?? 'No se pudo leer la imagen');
 
       const image_base64 = await fileToBase64(file);
       const media_type = getMediaType(file);

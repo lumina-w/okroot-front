@@ -52,8 +52,15 @@ const RISK_LABEL: Record<ScanRiskLevel, string> = {
   safe:       'Seguro',
   trace_risk: 'Trazas posibles',
   contains:   'Contiene',
-  unknown:    'Desconocido',
+  unknown:    'Sin determinar',
 };
+
+/**
+ * Shown when the verdict is `unknown` but the backend didn't return a concrete
+ * reason. Always give the user actionable causes instead of a dead-end label.
+ */
+const UNKNOWN_FALLBACK =
+  'No pudimos leer la etiqueta con claridad. Suele pasar por foto borrosa, poca luz, reflejos sobre el envase o texto cortado. Volvé a intentar enfocando la lista de ingredientes con buena iluminación.';
 
 function errorMessage(err: unknown): string {
   if (isApiError(err)) {
@@ -275,7 +282,8 @@ export default function ScannerPage() {
                   <p className="font-sans text-caption text-muted m-0 mb-1.5">{result.brand}</p>
                 )}
                 <p className="font-sans text-body-sm text-muted leading-[1.5] m-0 whitespace-pre-line">
-                  {result.analysis_text}
+                  {result.analysis_text?.trim()
+                    || (result.verdict === 'unknown' ? UNKNOWN_FALLBACK : '')}
                 </p>
               </div>
 
