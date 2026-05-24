@@ -1,12 +1,12 @@
-import { SYNC_BATCH_MAX, syncApi } from '@/shared/sync/syncApi';
+import { SYNC_BATCH_MAX, syncApi } from "@/shared/sync/syncApi";
 import {
   clearOldSyncedOps,
   countPendingOps,
   getPendingOps,
   updatePendingOp,
-} from '@/shared/db/db';
-import { syncStatusActions } from '@/shared/sync/store';
-import type { PendingOp } from '@/shared/types/sync';
+} from "@/shared/db/db";
+import { syncStatusActions } from "@/shared/sync/store";
+import type { PendingOp } from "@/shared/types/sync";
 
 /** Drop synced ops older than this once a drain completes. */
 const SYNCED_TTL_MINUTES = 5;
@@ -43,10 +43,16 @@ export class SyncManager {
     }
     this.isRunning = true;
     syncStatusActions.setSyncing(true);
-    const summary: SyncSummary = { syncedCount: 0, failedCount: 0, retryScheduledCount: 0 };
+    const summary: SyncSummary = {
+      syncedCount: 0,
+      failedCount: 0,
+      retryScheduledCount: 0,
+    };
     try {
-      const pending = (await getPendingOps('pending'))
-        .filter((op): op is PendingOp & { id: number } => typeof op.id === 'number')
+      const pending = (await getPendingOps("pending"))
+        .filter(
+          (op): op is PendingOp & { id: number } => typeof op.id === "number",
+        )
         .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
 
       for (let i = 0; i < pending.length; i += SYNC_BATCH_MAX) {
@@ -59,7 +65,9 @@ export class SyncManager {
 
       if (summary.syncedCount > 0) syncStatusActions.markSynced();
       syncStatusActions.setError(
-        summary.failedCount > 0 ? `${summary.failedCount} operación(es) fallaron` : null,
+        summary.failedCount > 0
+          ? `${summary.failedCount} operación(es) fallaron`
+          : null,
       );
       try {
         await clearOldSyncedOps(SYNCED_TTL_MINUTES);
@@ -79,8 +87,8 @@ export class SyncManager {
   private async refreshStatusCounts(): Promise<void> {
     try {
       const [pending, failed] = await Promise.all([
-        countPendingOps('pending'),
-        countPendingOps('failed'),
+        countPendingOps("pending"),
+        countPendingOps("failed"),
       ]);
       syncStatusActions.setCounts(pending, failed);
     } catch {
@@ -107,18 +115,23 @@ export class SyncManager {
   private async processBatch(
     ops: (PendingOp & { id: number })[],
   ): Promise<SyncSummary> {
-    const summary: SyncSummary = { syncedCount: 0, failedCount: 0, retryScheduledCount: 0 };
+    const summary: SyncSummary = {
+      syncedCount: 0,
+      failedCount: 0,
+      retryScheduledCount: 0,
+    };
     try {
       const response = await syncApi.batchSync(ops);
 
       for (const item of response.synced) {
         const op = ops[item.index];
         if (!op) continue;
-        const rid = item.result && typeof item.result === 'object' && 'id' in item.result
-          ? (item.result.id ?? null)
-          : null;
+        const rid =
+          item.result && typeof item.result === "object" && "id" in item.result
+            ? (item.result.id ?? null)
+            : null;
         await updatePendingOp(op.id, {
-          status: 'synced',
+          status: "synced",
           resultId: rid,
           syncedAt: new Date(),
           error: null,
@@ -139,8 +152,8 @@ export class SyncManager {
           summary.retryScheduledCount += 1;
         } else {
           await updatePendingOp(op.id, {
-            status: 'failed',
-            error: item.error ?? 'Max retries exceeded',
+            status: "failed",
+            error: item.error ?? "Max retries exceeded",
             syncedAt: new Date(),
           });
           summary.failedCount += 1;
@@ -148,7 +161,7 @@ export class SyncManager {
       }
     } catch (err) {
       // Whole-batch failure (network / 5xx) — retry each op individually.
-      const message = err instanceof Error ? err.message : 'Network error';
+      const message = err instanceof Error ? err.message : "Network error";
       for (const op of ops) {
         const nextRetry = op.retryCount + 1;
         if (nextRetry < MAX_RETRIES) {
@@ -160,8 +173,8 @@ export class SyncManager {
           summary.retryScheduledCount += 1;
         } else {
           await updatePendingOp(op.id, {
-            status: 'failed',
-            error: 'Max retries exceeded',
+            status: "failed",
+            error: "Max retries exceeded",
             syncedAt: new Date(),
           });
           summary.failedCount += 1;
@@ -172,7 +185,8 @@ export class SyncManager {
   }
 
   private scheduleRetry(_opId: number, nextRetry: number): void {
-    const delay = RETRY_DELAYS_MS[Math.min(nextRetry - 1, RETRY_DELAYS_MS.length - 1)];
+    const delay =
+      RETRY_DELAYS_MS[Math.min(nextRetry - 1, RETRY_DELAYS_MS.length - 1)];
     const timer = setTimeout(() => {
       this.retryTimers.delete(timer);
       void this.syncAll();

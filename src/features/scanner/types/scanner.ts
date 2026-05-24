@@ -1,14 +1,14 @@
-export type ScanVerdict = 'ok' | 'caution' | 'no' | 'unknown';
-export type ScanRiskLevel = 'safe' | 'trace_risk' | 'contains' | 'unknown';
+export type ScanVerdict = "ok" | "caution" | "no" | "unknown";
+export type ScanRiskLevel = "safe" | "trace_risk" | "contains" | "unknown";
 
 /** Why an image couldn't be read (backend enum). null = legible / service error. */
 export type UnreadableReason =
-  | 'blurry'
-  | 'low_resolution'
-  | 'poor_lighting'
-  | 'glare'
-  | 'cropped_text'
-  | 'no_ingredients_list';
+  | "blurry"
+  | "low_resolution"
+  | "poor_lighting"
+  | "glare"
+  | "cropped_text"
+  | "no_ingredients_list";
 
 /**
  * Estimated macros for the scanned product. Keys mirror the backend serializer;
@@ -44,7 +44,7 @@ export interface ScanEntry {
 
 export interface AnalyzeRequest {
   image_base64: string;
-  media_type: 'image/jpeg' | 'image/png' | 'image/webp';
+  media_type: "image/jpeg" | "image/png" | "image/webp";
   idempotency_key?: string | null;
 }
 

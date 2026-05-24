@@ -1,4 +1,4 @@
-export type ConnectivityState = 'online' | 'offline';
+export type ConnectivityState = "online" | "offline";
 
 type StateListener = (state: ConnectivityState) => void;
 type OnlineListener = (online: boolean) => void;
@@ -16,12 +16,12 @@ class ConnectivityManager {
 
   constructor() {
     const initialOnline =
-      typeof navigator !== 'undefined' ? navigator.onLine !== false : true;
-    this.state = initialOnline ? 'online' : 'offline';
+      typeof navigator !== "undefined" ? navigator.onLine !== false : true;
+    this.state = initialOnline ? "online" : "offline";
 
-    if (typeof window !== 'undefined') {
-      window.addEventListener('online', () => this.setState('online'));
-      window.addEventListener('offline', () => this.setState('offline'));
+    if (typeof window !== "undefined") {
+      window.addEventListener("online", () => this.setState("online"));
+      window.addEventListener("offline", () => this.setState("offline"));
     }
   }
 
@@ -34,29 +34,45 @@ class ConnectivityManager {
   private setState(next: ConnectivityState): void {
     if (this.state === next) return;
     this.state = next;
-    const online = next === 'online';
+    const online = next === "online";
     this.stateListeners.forEach((l) => {
-      try { l(next); } catch { /* one listener must not block others */ }
+      try {
+        l(next);
+      } catch {
+        /* one listener must not block others */
+      }
     });
     this.onlineListeners.forEach((l) => {
-      try { l(online); } catch { /* one listener must not block others */ }
+      try {
+        l(online);
+      } catch {
+        /* one listener must not block others */
+      }
     });
   }
 
-  getState(): ConnectivityState { return this.state; }
+  getState(): ConnectivityState {
+    return this.state;
+  }
 
-  isOnline(): boolean { return this.state === 'online'; }
+  isOnline(): boolean {
+    return this.state === "online";
+  }
 
   /** Subscribe to the string state. Returns an unsubscribe fn. */
   subscribe(listener: StateListener): () => void {
     this.stateListeners.add(listener);
-    return () => { this.stateListeners.delete(listener); };
+    return () => {
+      this.stateListeners.delete(listener);
+    };
   }
 
   /** Subscribe to a boolean online flag. Returns an unsubscribe fn. */
   onChange(listener: OnlineListener): () => void {
     this.onlineListeners.add(listener);
-    return () => { this.onlineListeners.delete(listener); };
+    return () => {
+      this.onlineListeners.delete(listener);
+    };
   }
 }
 

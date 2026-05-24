@@ -1,7 +1,11 @@
-import { create } from 'zustand';
-import { useShallow } from 'zustand/react/shallow';
+import { create } from "zustand";
+import { useShallow } from "zustand/react/shallow";
 
-import type { Plan, Subscription, SubscriptionStatus } from '@/features/payments/types/payments';
+import type {
+  Plan,
+  Subscription,
+  SubscriptionStatus,
+} from "@/features/payments/types/payments";
 
 /**
  * Global subscription state, separate from auth. Source of truth for the
@@ -29,8 +33,8 @@ interface SubscriptionActions {
 }
 
 const initial: SubscriptionState = {
-  plan: 'free',
-  status: 'none',
+  plan: "free",
+  status: "none",
   isPro: false,
   period_end: null,
   scansUsed: 0,
@@ -41,7 +45,9 @@ const initial: SubscriptionState = {
   error: null,
 };
 
-export const useSubscriptionStore = create<SubscriptionState & SubscriptionActions>((set) => ({
+export const useSubscriptionStore = create<
+  SubscriptionState & SubscriptionActions
+>((set) => ({
   ...initial,
   setSubscription: (sub) =>
     set({

@@ -1,6 +1,6 @@
-import { Component, type ErrorInfo, type ReactNode } from 'react';
+import { Component, type ErrorInfo, type ReactNode } from "react";
 
-import { Alert, Button } from '@/shared/ui';
+import { Alert, Button } from "@/shared/ui";
 
 interface Props {
   children: ReactNode;
@@ -21,7 +21,7 @@ export class ErrorBoundary extends Component<Props, State> {
 
   override componentDidCatch(error: Error, info: ErrorInfo): void {
     // TODO: forward to Sentry once VITE_SENTRY_DSN is wired up.
-    console.error('[ErrorBoundary]', error, info);
+    console.error("[ErrorBoundary]", error, info);
   }
 
   private handleReload = (): void => {

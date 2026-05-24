@@ -1,6 +1,6 @@
-import { useRef } from 'react';
-import { useLocation } from 'react-router-dom';
-import { gsap, useGSAP } from '@/shared/lib/gsap';
+import { useRef } from "react";
+import { useLocation } from "react-router-dom";
+import { gsap, useGSAP } from "@/shared/lib/gsap";
 
 /**
  * Slim violet progress bar pinned to the top of the app shell. Runs a
@@ -17,13 +17,13 @@ export function NavigationProgress() {
       if (!el) return;
 
       const mm = gsap.matchMedia();
-      mm.add('(prefers-reduced-motion: no-preference)', () => {
-        gsap.set(el, { scaleX: 0, opacity: 1, transformOrigin: 'left center' });
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        gsap.set(el, { scaleX: 0, opacity: 1, transformOrigin: "left center" });
         gsap
           .timeline()
-          .to(el, { scaleX: 0.8, duration: 0.28, ease: 'power2.out' })
-          .to(el, { scaleX: 1, duration: 0.16, ease: 'power1.in' })
-          .to(el, { opacity: 0, duration: 0.15 }, '+=0.02');
+          .to(el, { scaleX: 0.8, duration: 0.28, ease: "power2.out" })
+          .to(el, { scaleX: 1, duration: 0.16, ease: "power1.in" })
+          .to(el, { opacity: 0, duration: 0.15 }, "+=0.02");
       });
     },
     { dependencies: [pathname], scope: bar },

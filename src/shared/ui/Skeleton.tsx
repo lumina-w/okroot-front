@@ -1,4 +1,4 @@
-import { cn } from '@/shared/lib/utils';
+import { cn } from "@/shared/lib/utils";
 
 type SkeletonProps = React.HTMLAttributes<HTMLDivElement>;
 
@@ -13,7 +13,7 @@ export function Skeleton({ className, ...props }: SkeletonProps) {
   return (
     <div
       aria-hidden="true"
-      className={cn('animate-skeleton bg-mist rounded-lg', className)}
+      className={cn("animate-skeleton bg-mist rounded-lg", className)}
       {...props}
     />
   );
@@ -28,11 +28,11 @@ export function SkeletonText({
   className?: string;
 }) {
   return (
-    <div className={cn('flex flex-col gap-2', className)} aria-hidden="true">
+    <div className={cn("flex flex-col gap-2", className)} aria-hidden="true">
       {Array.from({ length: lines }).map((_, i) => (
         <Skeleton
           key={i}
-          className={cn('h-3.5', i === lines - 1 ? 'w-2/3' : 'w-full')}
+          className={cn("h-3.5", i === lines - 1 ? "w-2/3" : "w-full")}
         />
       ))}
     </div>
@@ -42,7 +42,7 @@ export function SkeletonText({
 /** White card shell with skeleton content inside — matches Root's Card. */
 export function SkeletonCard({ className }: { className?: string }) {
   return (
-    <div className={cn('bg-white rounded-xl border-hairline p-4', className)}>
+    <div className={cn("bg-white rounded-xl border-hairline p-4", className)}>
       <Skeleton className="h-3 w-1/3 mb-3" />
       <Skeleton className="h-6 w-1/2 mb-2" />
       <Skeleton className="h-3 w-2/3" />

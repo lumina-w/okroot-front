@@ -1,5 +1,5 @@
-import { Navigate, useLocation } from 'react-router-dom';
-import { useAuthStore } from '@/features/auth/stores/auth';
+import { Navigate, useLocation } from "react-router-dom";
+import { useAuthStore } from "@/features/auth/stores/auth";
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
@@ -7,7 +7,7 @@ interface ProtectedRouteProps {
 
 export function ProtectedRoute({ children }: ProtectedRouteProps) {
   const access = useAuthStore((s) => s.access);
-  const user   = useAuthStore((s) => s.user);
+  const user = useAuthStore((s) => s.user);
   const location = useLocation();
 
   if (!access || !user) {

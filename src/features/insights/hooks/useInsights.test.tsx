@@ -1,16 +1,16 @@
-import { describe, expect, it, beforeEach } from 'vitest';
-import { renderHook, waitFor, act } from '@testing-library/react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { http, HttpResponse } from 'msw';
-import type { PropsWithChildren } from 'react';
+import { describe, expect, it, beforeEach } from "vitest";
+import { renderHook, waitFor, act } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { http, HttpResponse } from "msw";
+import type { PropsWithChildren } from "react";
 
-import { useInsights } from './useInsights';
-import { initAuthBridge } from '@/shared/api';
-import { useAuthStore } from '@/features/auth/stores/auth';
-import { mapUserProfileToUser } from '@/features/auth/mappers/userMapper';
-import { server } from '@/test/mocks/server';
-import { API_BASE_URL } from '@/shared/api';
-import { fakeProfile } from '@/test/mocks/handlers';
+import { useInsights } from "./useInsights";
+import { initAuthBridge } from "@/shared/api";
+import { useAuthStore } from "@/features/auth/stores/auth";
+import { mapUserProfileToUser } from "@/features/auth/mappers/userMapper";
+import { server } from "@/test/mocks/server";
+import { API_BASE_URL } from "@/shared/api";
+import { fakeProfile } from "@/test/mocks/handlers";
 
 initAuthBridge();
 
@@ -26,18 +26,18 @@ function wrapper() {
 function loginAs(isDiabetica: boolean): void {
   useAuthStore.getState().clearAuth();
   useAuthStore.getState().setSession({
-    access: 'access.tok',
-    refresh: 'refresh.tok',
+    access: "access.tok",
+    refresh: "refresh.tok",
     user: { ...mapUserProfileToUser(fakeProfile), isDiabetica },
   });
 }
 
-describe('useInsights', () => {
+describe("useInsights", () => {
   beforeEach(() => {
     localStorage.clear();
   });
 
-  it('loads weekly + streak + water (non-diabetic skips glycemic)', async () => {
+  it("loads weekly + streak + water (non-diabetic skips glycemic)", async () => {
     loginAs(false);
     const { result } = renderHook(() => useInsights(), { wrapper: wrapper() });
 
@@ -50,20 +50,20 @@ describe('useInsights', () => {
     expect(result.current.glycemicForbidden).toBe(false);
   });
 
-  it('diabetic user loads glycemic too', async () => {
+  it("diabetic user loads glycemic too", async () => {
     loginAs(true);
     const { result } = renderHook(() => useInsights(), { wrapper: wrapper() });
 
     await waitFor(() => {
-      expect(result.current.glycemic?.weeklyClassification).toBe('medium');
+      expect(result.current.glycemic?.weeklyClassification).toBe("medium");
     });
     expect(result.current.glycemic?.days).toHaveLength(7);
   });
 
-  it('glycemic 403 sets glycemicForbidden + does not surface as global error', async () => {
+  it("glycemic 403 sets glycemicForbidden + does not surface as global error", async () => {
     server.use(
       http.get(`${API_BASE_URL}/insights/glycemic/`, () =>
-        HttpResponse.json({ detail: 'No tenés acceso' }, { status: 403 }),
+        HttpResponse.json({ detail: "No tenés acceso" }, { status: 403 }),
       ),
     );
     loginAs(true);
@@ -75,13 +75,13 @@ describe('useInsights', () => {
     expect(result.current.error).toBeNull();
   });
 
-  it('updateWater PATCHes + invalidates query', async () => {
+  it("updateWater PATCHes + invalidates query", async () => {
     let serverGlasses = 4;
     server.use(
       http.get(`${API_BASE_URL}/insights/water/`, () =>
         HttpResponse.json({
           id: 1,
-          date: '2026-05-19',
+          date: "2026-05-19",
           glasses: serverGlasses,
           goal_reached: serverGlasses >= 8,
           percentage: Math.round((serverGlasses / 8) * 100),
@@ -92,7 +92,7 @@ describe('useInsights', () => {
         serverGlasses = Math.max(0, Math.min(8, body.glasses ?? 0));
         return HttpResponse.json({
           id: 1,
-          date: '2026-05-19',
+          date: "2026-05-19",
           glasses: serverGlasses,
           goal_reached: serverGlasses >= 8,
           percentage: Math.round((serverGlasses / 8) * 100),
@@ -113,10 +113,14 @@ describe('useInsights', () => {
     });
   });
 
-  it('streak with null last_logged still works', async () => {
+  it("streak with null last_logged still works", async () => {
     server.use(
       http.get(`${API_BASE_URL}/insights/streak/`, () =>
-        HttpResponse.json({ current_streak: 0, longest_streak: 0, last_logged: null }),
+        HttpResponse.json({
+          current_streak: 0,
+          longest_streak: 0,
+          last_logged: null,
+        }),
       ),
     );
     loginAs(false);

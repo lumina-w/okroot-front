@@ -1,13 +1,13 @@
 /* ── Subscription ─────────────────────────────────────────────── */
 
-export type Plan = 'free' | 'pro';
+export type Plan = "free" | "pro";
 
 /**
  * Backend subscription lifecycle. The API only emits active/cancelled/expired
  * (free plan defaults to active); 'none' is the pre-load client default.
  * Use {@link Subscription.isPro} or `plan` to tell free from pro — NOT status.
  */
-export type SubscriptionStatus = 'none' | 'active' | 'cancelled' | 'expired';
+export type SubscriptionStatus = "none" | "active" | "cancelled" | "expired";
 
 export interface Subscription {
   plan: Plan;
@@ -64,7 +64,7 @@ export interface PricingPlanBackend {
 
 /* ── Checkout ─────────────────────────────────────────────────── */
 
-export type CheckoutProvider = 'mercadopago' | 'stripe';
+export type CheckoutProvider = "mercadopago" | "stripe";
 
 /** Optional buyer fields some providers require; never card data. */
 export interface CheckoutPayload {

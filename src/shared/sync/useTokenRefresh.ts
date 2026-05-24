@@ -1,12 +1,14 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef } from "react";
 
-import { authApi } from '@/features/auth/api/authApi';
-import { tokenExpiresAtMs } from '@/shared/lib/jwtDecoder';
-import { connectivityManager } from '@/shared/connectivity/connectivity';
-import { useAuthStore } from '@/features/auth/stores/auth';
+import { authApi } from "@/features/auth/api/authApi";
+import { tokenExpiresAtMs } from "@/shared/lib/jwtDecoder";
+import { connectivityManager } from "@/shared/connectivity/connectivity";
+import { useAuthStore } from "@/features/auth/stores/auth";
 
 /** Refresh this many seconds before the access token expires. */
-const REFRESH_BUFFER_SEC = Number(import.meta.env.VITE_TOKEN_REFRESH_BUFFER_SEC ?? 300);
+const REFRESH_BUFFER_SEC = Number(
+  import.meta.env.VITE_TOKEN_REFRESH_BUFFER_SEC ?? 300,
+);
 
 /**
  * Proactively rotates the access token shortly before it expires (default 5 min

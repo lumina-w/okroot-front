@@ -1,12 +1,16 @@
-import { useCallback } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useCallback } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { scannerApi } from '@/features/scanner/api/scannerApi';
-import { deleteScanFromCache, listCachedScans, saveScansToCache } from '@/shared/db/db';
-import type { ApiError } from '@/shared/types/http';
-import type { ScanEntry } from '@/features/scanner/types/scanner';
+import { scannerApi } from "@/features/scanner/api/scannerApi";
+import {
+  deleteScanFromCache,
+  listCachedScans,
+  saveScansToCache,
+} from "@/shared/db/db";
+import type { ApiError } from "@/shared/types/http";
+import type { ScanEntry } from "@/features/scanner/types/scanner";
 
-const HISTORY_KEY = ['scans', 'history'] as const;
+const HISTORY_KEY = ["scans", "history"] as const;
 
 export interface UseScanHistoryResult {
   scans: ScanEntry[];

@@ -3,9 +3,9 @@ import {
   type ShoppingCategory,
   type ShoppingCsvParseResult,
   type ShoppingCsvRow,
-} from '@/features/shopping/types/shopping';
+} from "@/features/shopping/types/shopping";
 
-const REQUIRED_COLUMNS = ['name', 'quantity', 'unit', 'category'] as const;
+const REQUIRED_COLUMNS = ["name", "quantity", "unit", "category"] as const;
 
 /** Downloadable example showing how to fill the shopping-list CSV. */
 export const SHOPPING_CSV_TEMPLATE = `name, quantity, unit, category
@@ -17,12 +17,14 @@ export const SHOPPING_CSV_TEMPLATE = `name, quantity, unit, category
 
 /** Trigger a browser download of the CSV template. */
 export function downloadShoppingTemplate(): void {
-  if (typeof document === 'undefined') return;
-  const blob = new Blob([SHOPPING_CSV_TEMPLATE], { type: 'text/csv;charset=utf-8' });
+  if (typeof document === "undefined") return;
+  const blob = new Blob([SHOPPING_CSV_TEMPLATE], {
+    type: "text/csv;charset=utf-8",
+  });
   const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
+  const a = document.createElement("a");
   a.href = url;
-  a.download = 'plantilla-lista-root.csv';
+  a.download = "plantilla-lista-root.csv";
   document.body.appendChild(a);
   a.click();
   a.remove();
@@ -36,8 +38,8 @@ function normalize(value: string): string {
   return value
     .trim()
     .toLowerCase()
-    .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, ''); // strip combining diacritics
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, ""); // strip combining diacritics
 }
 
 /**
@@ -47,7 +49,7 @@ function normalize(value: string): string {
  */
 function splitCsvLine(line: string): string[] {
   const out: string[] = [];
-  let field = '';
+  let field = "";
   let inQuotes = false;
 
   for (let i = 0; i < line.length; i++) {
@@ -65,9 +67,9 @@ function splitCsvLine(line: string): string[] {
       }
     } else if (ch === '"') {
       inQuotes = true;
-    } else if (ch === ',') {
+    } else if (ch === ",") {
       out.push(field);
-      field = '';
+      field = "";
     } else {
       field += ch;
     }
@@ -92,7 +94,7 @@ export function parseShoppingCsv(text: string): ShoppingCsvParseResult {
     .filter((l) => l.length > 0);
 
   if (lines.length === 0) {
-    return { rows, errors: ['El archivo está vacío.'] };
+    return { rows, errors: ["El archivo está vacío."] };
   }
 
   // Header validation.
@@ -103,12 +105,14 @@ export function parseShoppingCsv(text: string): ShoppingCsvParseResult {
   if (!headerOk) {
     return {
       rows,
-      errors: [`Encabezado inválido. Se espera: ${REQUIRED_COLUMNS.join(', ')}.`],
+      errors: [
+        `Encabezado inválido. Se espera: ${REQUIRED_COLUMNS.join(", ")}.`,
+      ],
     };
   }
 
   if (lines.length === 1) {
-    return { rows, errors: ['El archivo no tiene filas de datos.'] };
+    return { rows, errors: ["El archivo no tiene filas de datos."] };
   }
 
   const seen = new Set<string>();

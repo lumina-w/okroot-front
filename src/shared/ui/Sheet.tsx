@@ -1,6 +1,6 @@
-import * as Dialog from '@radix-ui/react-dialog';
-import { X } from 'lucide-react';
-import { cn } from '@/shared/lib/utils';
+import * as Dialog from "@radix-ui/react-dialog";
+import { X } from "lucide-react";
+import { cn } from "@/shared/lib/utils";
 
 interface SheetProps {
   open: boolean;
@@ -24,18 +24,18 @@ export function Sheet({
       <Dialog.Portal>
         <Dialog.Overlay
           className="fixed inset-0 z-40 animate-fade-in"
-          style={{ background: 'rgba(42, 22, 80, 0.25)' }}
+          style={{ background: "rgba(42, 22, 80, 0.25)" }}
         />
         <Dialog.Content
           className={cn(
-            'fixed bottom-0 inset-x-0 z-50 mx-auto w-full max-w-md',
-            'bg-cream rounded-t-2xl shadow-floating outline-none',
-            'animate-sheet-in',
-            'data-[state=closed]:animate-sheet-out',
+            "fixed bottom-0 inset-x-0 z-50 mx-auto w-full max-w-md",
+            "bg-cream rounded-t-2xl shadow-floating outline-none",
+            "animate-sheet-in",
+            "data-[state=closed]:animate-sheet-out",
             className,
           )}
-          style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
-          aria-describedby={description ? 'sheet-desc' : undefined}
+          style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
+          aria-describedby={description ? "sheet-desc" : undefined}
         >
           {/* Drag handle */}
           <div className="flex justify-center pt-3" aria-hidden="true">
@@ -51,7 +51,12 @@ export function Sheet({
               className="p-1 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet"
               aria-label="Cerrar"
             >
-              <X size={20} strokeWidth={1.8} color="var(--color-muted)" aria-hidden="true" />
+              <X
+                size={20}
+                strokeWidth={1.8}
+                color="var(--color-muted)"
+                aria-hidden="true"
+              />
             </Dialog.Close>
           </div>
 

@@ -1,5 +1,5 @@
-import { Check } from 'lucide-react';
-import { cn } from '@/shared/lib/utils';
+import { Check } from "lucide-react";
+import { cn } from "@/shared/lib/utils";
 
 interface SelectableCardProps {
   selected: boolean;
@@ -9,7 +9,7 @@ interface SelectableCardProps {
   icon?: React.ReactNode;
   id?: string;
   /** Use "radio" when the parent is a radiogroup (single-select); defaults to "checkbox" */
-  role?: 'checkbox' | 'radio';
+  role?: "checkbox" | "radio";
 }
 
 export function SelectableCard({
@@ -19,7 +19,7 @@ export function SelectableCard({
   subtitle,
   icon,
   id,
-  role = 'checkbox',
+  role = "checkbox",
 }: SelectableCardProps) {
   return (
     <button
@@ -29,21 +29,21 @@ export function SelectableCard({
       role={role}
       aria-checked={selected}
       className={cn(
-        'w-full flex items-center gap-3.5 rounded-xl px-4 py-[14px]',
-        'text-left cursor-pointer',
-        'transition-all duration-200',
-        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet focus-visible:ring-offset-2',
+        "w-full flex items-center gap-3.5 rounded-xl px-4 py-[14px]",
+        "text-left cursor-pointer",
+        "transition-all duration-200",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet focus-visible:ring-offset-2",
         selected
-          ? 'bg-lavender border-[1.5px] border-violet'
-          : 'bg-white border-hairline',
+          ? "bg-lavender border-[1.5px] border-violet"
+          : "bg-white border-hairline",
       )}
     >
       {icon && (
         <div
           aria-hidden="true"
           className={cn(
-            'w-10 h-10 rounded-[10px] shrink-0 grid place-items-center',
-            selected ? 'bg-white' : 'bg-lavender',
+            "w-10 h-10 rounded-[10px] shrink-0 grid place-items-center",
+            selected ? "bg-white" : "bg-lavender",
           )}
         >
           {icon}
@@ -64,13 +64,15 @@ export function SelectableCard({
       <div
         aria-hidden="true"
         className={cn(
-          'w-5 h-5 rounded-full shrink-0 grid place-items-center',
+          "w-5 h-5 rounded-full shrink-0 grid place-items-center",
           selected
-            ? 'bg-violet'
-            : 'border border-[1.5px] border-border bg-transparent',
+            ? "bg-violet"
+            : "border border-[1.5px] border-border bg-transparent",
         )}
       >
-        {selected && <Check size={12} color="#fff" strokeWidth={2.4} aria-hidden="true" />}
+        {selected && (
+          <Check size={12} color="#fff" strokeWidth={2.4} aria-hidden="true" />
+        )}
       </div>
     </button>
   );

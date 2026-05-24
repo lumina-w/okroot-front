@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap");
 @import "tailwindcss";
 
 /* ============================================================
@@ -6,39 +6,39 @@
    ============================================================ */
 @theme {
   /* ── Color palette ───────────────────────────── */
-  --color-deep:     #2a1650;
-  --color-violet:   #7b4fd8;
-  --color-cream:    #faf8f4;
+  --color-deep: #2a1650;
+  --color-violet: #7b4fd8;
+  --color-cream: #faf8f4;
   --color-lavender: #ede8f8;
-  --color-stone:    #f5ede4;
-  --color-mist:     #f3eff9;
-  --color-honey:    #b8863a;
-  --color-text:     #1a1228;
-  --color-muted:    #7a6e8a;
-  --color-border:   #ddd6e8;
-  --color-white:    #ffffff;
+  --color-stone: #f5ede4;
+  --color-mist: #f3eff9;
+  --color-honey: #b8863a;
+  --color-text: #1a1228;
+  --color-muted: #7a6e8a;
+  --color-border: #ddd6e8;
+  --color-white: #ffffff;
 
   /* Semantic / state */
-  --color-ok:          #059669;
-  --color-ok-bg:       #ecfdf5;
-  --color-ok-text:     #047857;
-  --color-caution:     #b8863a;
-  --color-caution-bg:  #f5ede4;
-  --color-no:          #dc2626;
-  --color-no-bg:       #fef2f2;
-  --color-no-text:     #b91c1c;
+  --color-ok: #059669;
+  --color-ok-bg: #ecfdf5;
+  --color-ok-text: #047857;
+  --color-caution: #b8863a;
+  --color-caution-bg: #f5ede4;
+  --color-no: #dc2626;
+  --color-no-bg: #fef2f2;
+  --color-no-text: #b91c1c;
 
   /* Transparency helpers */
-  --color-deep-20:    rgba(42, 22, 80, 0.20);
-  --color-deep-90:    rgba(42, 22, 80, 0.90);
-  --color-violet-20:  rgba(123, 79, 216, 0.20);
-  --color-violet-30:  rgba(123, 79, 216, 0.30);
-  --color-cream-60:   rgba(250, 248, 244, 0.60);
-  --color-cream-80:   rgba(250, 248, 244, 0.80);
+  --color-deep-20: rgba(42, 22, 80, 0.2);
+  --color-deep-90: rgba(42, 22, 80, 0.9);
+  --color-violet-20: rgba(123, 79, 216, 0.2);
+  --color-violet-30: rgba(123, 79, 216, 0.3);
+  --color-cream-60: rgba(250, 248, 244, 0.6);
+  --color-cream-80: rgba(250, 248, 244, 0.8);
 
   /* ── Typography ──────────────────────────────── */
-  --font-display: 'Bricolage Grotesque', system-ui, sans-serif;
-  --font-sans:    'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque", system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
 
   /* Type scale (font-size + line-height + weight) */
   --text-display-xl: 32px;
@@ -83,29 +83,29 @@
   --text-micro--letter-spacing: 0.1em;
 
   /* ── Border radius ───────────────────────────── */
-  --radius:     8px;
-  --radius-sm:  6px;
-  --radius-md:  8px;
-  --radius-lg:  12px;
-  --radius-xl:  16px;
+  --radius: 8px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
   --radius-2xl: 20px;
   --radius-full: 9999px;
 
   /* ── Shadows ─────────────────────────────────── */
-  --shadow-none:     none;
+  --shadow-none: none;
   --shadow-elevated: 0 2px 12px rgb(42 22 80 / 0.08);
-  --shadow-floating: 0 4px 20px rgb(42 22 80 / 0.10);
+  --shadow-floating: 0 4px 20px rgb(42 22 80 / 0.1);
 
   /* ── Motion ──────────────────────────────────── */
   --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
 
   /* ── Animations ──────────────────────────────── */
-  --animate-fade-in:   fade-in 200ms ease-out both;
-  --animate-slide-up:  slide-up 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  --animate-spin:      spin 1s linear infinite;
-  --animate-sheet-in:  sheet-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-fade-in: fade-in 200ms ease-out both;
+  --animate-slide-up: slide-up 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-spin: spin 1s linear infinite;
+  --animate-sheet-in: sheet-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
   --animate-sheet-out: sheet-out 200ms ease-in both;
-  --animate-skeleton:  skeleton-pulse 1.4s ease-in-out infinite;
+  --animate-skeleton: skeleton-pulse 1.4s ease-in-out infinite;
 }
 
 /* ── Keyframes ─────────────────────────────────────────────── */
@@ -115,32 +115,57 @@
 }
 
 @keyframes fade-in {
-  from { opacity: 0; }
-  to   { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 @keyframes slide-up {
-  from { opacity: 0; transform: translateY(8px); }
-  to   { opacity: 1; transform: translateY(0);   }
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @keyframes spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 @keyframes sheet-in {
-  from { transform: translateY(100%); }
-  to   { transform: translateY(0); }
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
 }
 
 @keyframes sheet-out {
-  from { transform: translateY(0); }
-  to   { transform: translateY(100%); }
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(100%);
+  }
 }
 
 @keyframes skeleton-pulse {
-  0%, 100% { opacity: 1;   }
-  50%      { opacity: 0.5; }
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
 }
 
 /* ── Reduced motion ────────────────────────────────────────── */
@@ -180,7 +205,10 @@
     min-height: 100dvh;
   }
 
-  h1, h2, h3, h4 {
+  h1,
+  h2,
+  h3,
+  h4 {
     font-family: var(--font-display);
     font-weight: 600;
     letter-spacing: -0.01em;
@@ -197,11 +225,14 @@
     font-family: inherit;
   }
 
-  img, svg {
+  img,
+  svg {
     display: block;
   }
 
-  input, textarea, select {
+  input,
+  textarea,
+  select {
     font-family: inherit;
   }
 }

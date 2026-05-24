@@ -1,10 +1,10 @@
-import { request, apiRoutes, unwrapData } from '@/shared/api';
+import { request, apiRoutes, unwrapData } from "@/shared/api";
 import type {
   AnalyzeRequest,
   AnalyzeResponse,
   ScanEntry,
   ScanHistoryResponse,
-} from '@/features/scanner/types/scanner';
+} from "@/features/scanner/types/scanner";
 
 interface PaginatedScans {
   count?: number;
@@ -16,15 +16,17 @@ interface PaginatedScans {
 export const scannerApi = {
   analyze(req: AnalyzeRequest): Promise<AnalyzeResponse> {
     return request<AnalyzeResponse>(apiRoutes.scanner.analyze, {
-      method: 'POST',
+      method: "POST",
       body: req,
     });
   },
 
   /** Persisted scan history (paginated DRF, envelope-tolerant). */
   listScans(page?: number): Promise<ScanHistoryResponse> {
-    const qs = page ? `?page=${page}` : '';
-    return request<unknown>(`${apiRoutes.scanner.history}${qs}`, { method: 'GET' }).then((r) => {
+    const qs = page ? `?page=${page}` : "";
+    return request<unknown>(`${apiRoutes.scanner.history}${qs}`, {
+      method: "GET",
+    }).then((r) => {
       const c = unwrapData<PaginatedScans>(r);
       return {
         count: c.count ?? 0,
@@ -36,6 +38,8 @@ export const scannerApi = {
   },
 
   deleteScan(id: number | string): Promise<void> {
-    return request<void>(apiRoutes.scanner.historyDetail(id), { method: 'DELETE' });
+    return request<void>(apiRoutes.scanner.historyDetail(id), {
+      method: "DELETE",
+    });
   },
 };

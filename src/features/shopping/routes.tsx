@@ -1,15 +1,15 @@
-import { lazy } from 'react';
-import type { RouteObject } from 'react-router-dom';
+import { lazy } from "react";
+import type { RouteObject } from "react-router-dom";
 
-import { ProtectedRoute } from '@/shared/components/ProtectedRoute';
+import { ProtectedRoute } from "@/shared/components/ProtectedRoute";
 
-const ShoppingListPage   = lazy(() => import('./pages/ShoppingListPage'));
-const ShoppingList       = lazy(() => import('./pages/ShoppingList'));
-const ShoppingListUpload = lazy(() => import('./pages/ShoppingListUpload'));
+const ShoppingListPage = lazy(() => import("./pages/ShoppingListPage"));
+const ShoppingList = lazy(() => import("./pages/ShoppingList"));
+const ShoppingListUpload = lazy(() => import("./pages/ShoppingListUpload"));
 
 export const shoppingRoutes: RouteObject[] = [
   {
-    path: '/recetas/shopping-list',
+    path: "/recetas/shopping-list",
     element: (
       <ProtectedRoute>
         <ShoppingListPage />
@@ -17,7 +17,7 @@ export const shoppingRoutes: RouteObject[] = [
     ),
   },
   {
-    path: '/lista',
+    path: "/lista",
     element: (
       <ProtectedRoute>
         <ShoppingList />
@@ -25,7 +25,7 @@ export const shoppingRoutes: RouteObject[] = [
     ),
   },
   {
-    path: '/lista/subir',
+    path: "/lista/subir",
     element: (
       <ProtectedRoute>
         <ShoppingListUpload />

@@ -8,4 +8,4 @@ export {
   connectivityManager,
   type ConnectivityManager,
   type ConnectivityState,
-} from './connectivity';
+} from "./connectivity";

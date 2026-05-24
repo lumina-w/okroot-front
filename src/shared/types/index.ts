@@ -11,12 +11,12 @@ export interface Macros {
 
 /* ── User ───────────────────────────────────────────────── */
 
-export type Condition = 'celiaca' | 'diabetica' | 'lactosa';
+export type Condition = "celiaca" | "diabetica" | "lactosa";
 
 /** UI-side activity level (Spanish). Mapped to `ActivityLevelBackend` when posting. */
-export type ActivityLevel = 'sedentaria' | 'leve' | 'moderada' | 'intensa';
+export type ActivityLevel = "sedentaria" | "leve" | "moderada" | "intensa";
 /** UI-side goal (Spanish). Mapped to `FitGoalBackend` when posting. */
-export type Goal = 'bajar' | 'musculo' | 'mantener' | 'mejor';
+export type Goal = "bajar" | "musculo" | "mantener" | "mejor";
 
 export interface User {
   id: string | number;
@@ -49,9 +49,9 @@ export interface User {
 
 /* ── Scanner ────────────────────────────────────────────── */
 
-export type Verdict = 'ok' | 'caution' | 'no' | 'unknown';
+export type Verdict = "ok" | "caution" | "no" | "unknown";
 
-export type RiskLevel = 'safe' | 'trace_risk' | 'contains' | 'unknown';
+export type RiskLevel = "safe" | "trace_risk" | "contains" | "unknown";
 
 export interface ScanResult {
   id: number;
@@ -83,9 +83,9 @@ export interface ScanResult {
 /* ── Diary ──────────────────────────────────────────────── */
 
 /** Backend enum for `meal_type`. */
-export type MealType = 'breakfast' | 'lunch' | 'dinner' | 'snack';
+export type MealType = "breakfast" | "lunch" | "dinner" | "snack";
 
-export const MEAL_TYPES: MealType[] = ['breakfast', 'lunch', 'dinner', 'snack'];
+export const MEAL_TYPES: MealType[] = ["breakfast", "lunch", "dinner", "snack"];
 
 export interface MealEntry {
   id: number;
@@ -145,9 +145,9 @@ export interface WeekSummary {
  * hasn't migrated yet. Treat as opt-in.
  * ────────────────────────────────────────────────────────── */
 
-export type MealSlot = 'desayuno' | 'almuerzo' | 'cena' | 'snack';
+export type MealSlot = "desayuno" | "almuerzo" | "cena" | "snack";
 
-export const MEAL_SLOTS: MealSlot[] = ['desayuno', 'almuerzo', 'cena', 'snack'];
+export const MEAL_SLOTS: MealSlot[] = ["desayuno", "almuerzo", "cena", "snack"];
 
 export interface DiaryEntry {
   id: string;
@@ -166,7 +166,7 @@ export interface MacroGoals {
 
 /* ── Recipes ────────────────────────────────────────────── */
 
-export type RecipeDifficulty = 'easy' | 'medium';
+export type RecipeDifficulty = "easy" | "medium";
 
 export interface Recipe {
   id: number;
@@ -269,8 +269,8 @@ export interface OnboardingData {
 
 /* ── Offline storage (Dexie) ────────────────────────────── */
 
-export type StoredEntityType = 'scan' | 'meal' | 'favorite';
-export type StoredOpAction = 'create' | 'update' | 'delete';
+export type StoredEntityType = "scan" | "meal" | "favorite";
+export type StoredOpAction = "create" | "update" | "delete";
 
 export interface StoredScanAnalysis {
   verdict: string;

@@ -1,4 +1,4 @@
-import type { User } from '@/shared/types';
+import type { User } from "@/shared/types";
 
 export type { User };
 
@@ -9,7 +9,7 @@ export type { User };
  * `lib/constants.ts` (FIT_GOAL_MAP). Kept as a string union for hints
  * but the wire value is whatever the backend serializer accepts.
  */
-export type FitGoal = 'none' | 'reduce_fat' | 'build_muscle' | 'maintain';
+export type FitGoal = "none" | "reduce_fat" | "build_muscle" | "maintain";
 
 export interface UserProfile {
   id: number;
@@ -105,7 +105,7 @@ export interface PersistedAuth {
 
 /* ── Triggers ────────────────────────────────────────────────── */
 
-export type TriggerCondition = 'celiac' | 'lactose' | 'diabetes' | 'custom';
+export type TriggerCondition = "celiac" | "lactose" | "diabetes" | "custom";
 
 export interface UserTrigger {
   id: number;

@@ -1,6 +1,6 @@
-import { useRef } from 'react';
-import { useLocation } from 'react-router-dom';
-import { gsap, useGSAP } from '@/shared/lib/gsap';
+import { useRef } from "react";
+import { useLocation } from "react-router-dom";
+import { gsap, useGSAP } from "@/shared/lib/gsap";
 
 /**
  * Wraps the routed content and plays a soft entrance on every navigation
@@ -21,8 +21,12 @@ export function RouteTransition({ children }: { children: React.ReactNode }) {
       if (!el) return;
 
       const mm = gsap.matchMedia();
-      mm.add('(prefers-reduced-motion: no-preference)', () => {
-        gsap.fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0.28, ease: 'power2.out' });
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        gsap.fromTo(
+          el,
+          { opacity: 0 },
+          { opacity: 1, duration: 0.28, ease: "power2.out" },
+        );
       });
     },
     { dependencies: [pathname], scope: ref },

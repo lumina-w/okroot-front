@@ -1,7 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState } from "react";
 
-import { countPendingOps } from '@/shared/db/db';
-import { connectivityManager, type ConnectivityState } from '@/shared/connectivity/connectivity';
+import { countPendingOps } from "@/shared/db/db";
+import {
+  connectivityManager,
+  type ConnectivityState,
+} from "@/shared/connectivity/connectivity";
 
 const POLL_INTERVAL_MS = 5_000;
 
@@ -20,7 +23,7 @@ export const usePendingCount = (): PendingStatus => {
     let cancelled = false;
     const refresh = async () => {
       try {
-        const n = await countPendingOps('pending');
+        const n = await countPendingOps("pending");
         if (!cancelled) setCount(n);
       } catch {
         /* ignore — IndexedDB may be unavailable during teardown */
@@ -30,7 +33,7 @@ export const usePendingCount = (): PendingStatus => {
     const id = setInterval(refresh, POLL_INTERVAL_MS);
     const unsub = connectivityManager.subscribe((s) => {
       setConnectivity(s);
-      if (s === 'online') void refresh();
+      if (s === "online") void refresh();
     });
     return () => {
       cancelled = true;

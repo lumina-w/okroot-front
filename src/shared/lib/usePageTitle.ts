@@ -1,10 +1,12 @@
-import { useEffect } from 'react';
+import { useEffect } from "react";
 
-const BASE_TITLE = 'Root — Lúmina W';
+const BASE_TITLE = "Root — Lúmina W";
 
 export function usePageTitle(title: string) {
   useEffect(() => {
     document.title = title ? `${title} · Root` : BASE_TITLE;
-    return () => { document.title = BASE_TITLE; };
+    return () => {
+      document.title = BASE_TITLE;
+    };
   }, [title]);
 }

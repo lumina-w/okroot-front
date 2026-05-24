@@ -1,5 +1,5 @@
-export type MealType = 'breakfast' | 'lunch' | 'dinner' | 'snack';
-export type SkinStatus = 'clear' | 'mild' | 'moderate' | 'severe';
+export type MealType = "breakfast" | "lunch" | "dinner" | "snack";
+export type SkinStatus = "clear" | "mild" | "moderate" | "severe";
 export type EnergyLevel = 1 | 2 | 3 | 4 | 5;
 
 /* ── Backend payloads (snake_case) ──────────────────────────── */

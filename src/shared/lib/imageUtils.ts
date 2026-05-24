@@ -1,6 +1,10 @@
-export type SupportedMediaType = 'image/jpeg' | 'image/png' | 'image/webp';
+export type SupportedMediaType = "image/jpeg" | "image/png" | "image/webp";
 
-const ALLOWED_TYPES: SupportedMediaType[] = ['image/jpeg', 'image/png', 'image/webp'];
+const ALLOWED_TYPES: SupportedMediaType[] = [
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+];
 const MAX_SIZE_BYTES = 5 * 1024 * 1024;
 
 export async function fileToBase64(file: File): Promise<string> {
@@ -8,23 +12,28 @@ export async function fileToBase64(file: File): Promise<string> {
     const reader = new FileReader();
     reader.onload = () => {
       const result = reader.result;
-      if (typeof result !== 'string') {
-        reject(new Error('FileReader returned non-string result'));
+      if (typeof result !== "string") {
+        reject(new Error("FileReader returned non-string result"));
         return;
       }
-      const comma = result.indexOf(',');
+      const comma = result.indexOf(",");
       resolve(comma >= 0 ? result.slice(comma + 1) : result);
     };
-    reader.onerror = () => reject(reader.error ?? new Error('FileReader error'));
+    reader.onerror = () =>
+      reject(reader.error ?? new Error("FileReader error"));
     reader.readAsDataURL(file);
   });
 }
 
 export function getMediaType(file: File): SupportedMediaType {
-  if (file.type === 'image/jpeg' || file.type === 'image/png' || file.type === 'image/webp') {
+  if (
+    file.type === "image/jpeg" ||
+    file.type === "image/png" ||
+    file.type === "image/webp"
+  ) {
     return file.type;
   }
-  return 'image/jpeg';
+  return "image/jpeg";
 }
 
 export interface ImageValidation {
@@ -34,10 +43,10 @@ export interface ImageValidation {
 
 export function validateImageFile(file: File): ImageValidation {
   if (!ALLOWED_TYPES.includes(file.type as SupportedMediaType)) {
-    return { valid: false, error: 'Solo .jpg, .png, .webp permitidos' };
+    return { valid: false, error: "Solo .jpg, .png, .webp permitidos" };
   }
   if (file.size > MAX_SIZE_BYTES) {
-    return { valid: false, error: 'Imagen > 5MB' };
+    return { valid: false, error: "Imagen > 5MB" };
   }
   return { valid: true };
 }
@@ -48,8 +57,10 @@ export function validateImageFile(file: File): ImageValidation {
  * unavailable or on decode failure so callers fail-open instead of blocking a
  * legitimate scan.
  */
-export async function getImageDimensions(file: File): Promise<{ width: number; height: number } | null> {
-  if (typeof createImageBitmap !== 'function') return null;
+export async function getImageDimensions(
+  file: File,
+): Promise<{ width: number; height: number } | null> {
+  if (typeof createImageBitmap !== "function") return null;
   try {
     const bmp = await createImageBitmap(file);
     const dims = { width: bmp.width, height: bmp.height };

@@ -1,5 +1,5 @@
-import { request, apiRoutes } from '@/shared/api';
-import type { PendingOp } from '@/shared/types/sync';
+import { request, apiRoutes } from "@/shared/api";
+import type { PendingOp } from "@/shared/types/sync";
 
 export const SYNC_BATCH_MAX = 100;
 
@@ -25,7 +25,7 @@ export const syncApi = {
       throw new Error(`Batch exceeds max ${SYNC_BATCH_MAX} operations`);
     }
     return request<BatchSyncResponse>(apiRoutes.sync.batch, {
-      method: 'POST',
+      method: "POST",
       body: {
         operations: ops.map((op) => ({
           idempotency_key: op.idempotencyKey,

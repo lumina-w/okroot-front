@@ -1,27 +1,27 @@
-import { useCallback, useEffect, useMemo } from 'react';
+import { useCallback, useEffect, useMemo } from "react";
 import {
   useMutation,
   useQuery,
   useQueryClient,
   type UseMutationResult,
-} from '@tanstack/react-query';
+} from "@tanstack/react-query";
 
-import { isApiError } from '@/shared/api';
-import { authApi } from '@/features/auth/api/authApi';
-import { clearUserData } from '@/shared/db/db';
-import { useTokenRefresh } from '@/shared/sync/useTokenRefresh';
-import { useAuthStore } from '@/features/auth/stores/auth';
-import { syncStatusActions } from '@/shared/sync/store';
-import { subscriptionActions } from '@/features/payments/stores/subscription';
-import type { ApiError } from '@/shared/types/http';
+import { isApiError } from "@/shared/api";
+import { authApi } from "@/features/auth/api/authApi";
+import { clearUserData } from "@/shared/db/db";
+import { useTokenRefresh } from "@/shared/sync/useTokenRefresh";
+import { useAuthStore } from "@/features/auth/stores/auth";
+import { syncStatusActions } from "@/shared/sync/store";
+import { subscriptionActions } from "@/features/payments/stores/subscription";
+import type { ApiError } from "@/shared/types/http";
 import type {
   AuthResponse,
   LoginPayload,
   RegisterPayload,
   User,
-} from '@/features/auth/types/auth';
+} from "@/features/auth/types/auth";
 
-const ME_QUERY_KEY = ['auth', 'me'] as const;
+const ME_QUERY_KEY = ["auth", "me"] as const;
 
 export interface UseAuthResult {
   isLogged: boolean;
@@ -40,11 +40,11 @@ export interface UseAuthResult {
 export function useAuth(): UseAuthResult {
   const queryClient = useQueryClient();
 
-  const user      = useAuthStore((s) => s.user);
-  const access    = useAuthStore((s) => s.access);
+  const user = useAuthStore((s) => s.user);
+  const access = useAuthStore((s) => s.access);
   const setSession = useAuthStore((s) => s.setSession);
-  const setUser    = useAuthStore((s) => s.setUser);
-  const clearAuth  = useAuthStore((s) => s.clearAuth);
+  const setUser = useAuthStore((s) => s.setUser);
+  const clearAuth = useAuthStore((s) => s.clearAuth);
 
   const isLogged = Boolean(access && user);
 
@@ -55,7 +55,8 @@ export function useAuth(): UseAuthResult {
     enabled: Boolean(access),
     staleTime: 5 * 60 * 1000,
     retry: (failureCount, err) => {
-      if (isApiError(err) && (err.status === 401 || err.status === 403)) return false;
+      if (isApiError(err) && (err.status === 401 || err.status === 403))
+        return false;
       return failureCount < 1;
     },
   });
@@ -85,13 +86,15 @@ export function useAuth(): UseAuthResult {
     },
   });
 
-  const registerMutation = useMutation<AuthResponse, ApiError, RegisterPayload>({
-    mutationFn: (payload) => authApi.register(payload),
-    onSuccess: (res) => {
-      setSession(res);
-      queryClient.setQueryData(ME_QUERY_KEY, res.user);
+  const registerMutation = useMutation<AuthResponse, ApiError, RegisterPayload>(
+    {
+      mutationFn: (payload) => authApi.register(payload),
+      onSuccess: (res) => {
+        setSession(res);
+        queryClient.setQueryData(ME_QUERY_KEY, res.user);
+      },
     },
-  });
+  );
 
   const logoutMutation = useMutation<void, ApiError, void>({
     mutationFn: async () => {
@@ -110,7 +113,7 @@ export function useAuth(): UseAuthResult {
       syncStatusActions.reset();
       subscriptionActions.reset();
       queryClient.removeQueries({ queryKey: ME_QUERY_KEY });
-      queryClient.removeQueries({ queryKey: ['subscription'] });
+      queryClient.removeQueries({ queryKey: ["subscription"] });
     },
   });
 
@@ -133,7 +136,10 @@ export function useAuth(): UseAuthResult {
     logoutMutation.isPending;
 
   const error: ApiError | null =
-    loginMutation.error ?? registerMutation.error ?? logoutMutation.error ?? null;
+    loginMutation.error ??
+    registerMutation.error ??
+    logoutMutation.error ??
+    null;
 
   return useMemo<UseAuthResult>(
     () => ({

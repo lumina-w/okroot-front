@@ -1,6 +1,6 @@
-import { Outlet } from 'react-router-dom';
-import { NavigationProgress } from './NavigationProgress';
-import { RouteTransition } from './RouteTransition';
+import { Outlet } from "react-router-dom";
+import { NavigationProgress } from "./NavigationProgress";
+import { RouteTransition } from "./RouteTransition";
 
 /**
  * The 448px "device frame" that every PWA screen lives inside.

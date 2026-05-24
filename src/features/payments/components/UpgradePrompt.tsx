@@ -1,7 +1,7 @@
-import { useNavigate } from 'react-router-dom';
-import { Crown, X } from 'lucide-react';
+import { useNavigate } from "react-router-dom";
+import { Crown, X } from "lucide-react";
 
-import { Button } from '@/shared/ui';
+import { Button } from "@/shared/ui";
 
 interface UpgradePromptProps {
   open: boolean;
@@ -11,15 +11,20 @@ interface UpgradePromptProps {
   title?: string;
 }
 
-const DEFAULT_TITLE = 'Llegaste al límite';
+const DEFAULT_TITLE = "Llegaste al límite";
 const DEFAULT_MESSAGE =
-  'Alcanzaste los 30 escaneos mensuales del plan Free. Mejorá a Pro para escaneos ilimitados.';
+  "Alcanzaste los 30 escaneos mensuales del plan Free. Mejorá a Pro para escaneos ilimitados.";
 
 /**
  * Modal nudging non-Pro users to upgrade (e.g. after the daily scan limit).
  * Routes to /upgrade; never blocks the rest of the app once dismissed.
  */
-export function UpgradePrompt({ open, onClose, message, title }: UpgradePromptProps) {
+export function UpgradePrompt({
+  open,
+  onClose,
+  message,
+  title,
+}: UpgradePromptProps) {
   const navigate = useNavigate();
   if (!open) return null;
 
@@ -37,7 +42,12 @@ export function UpgradePrompt({ open, onClose, message, title }: UpgradePromptPr
       >
         <div className="flex items-start gap-3">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-lavender">
-            <Crown size={20} strokeWidth={1.8} className="text-violet" aria-hidden="true" />
+            <Crown
+              size={20}
+              strokeWidth={1.8}
+              className="text-violet"
+              aria-hidden="true"
+            />
           </span>
           <div className="flex-1">
             <h2
@@ -65,7 +75,7 @@ export function UpgradePrompt({ open, onClose, message, title }: UpgradePromptPr
             variant="accent"
             onClick={() => {
               onClose();
-              navigate('/upgrade');
+              navigate("/upgrade");
             }}
             icon={<Crown size={18} strokeWidth={1.8} aria-hidden="true" />}
           >

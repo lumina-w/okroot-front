@@ -1,15 +1,15 @@
-import { useEffect, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
-import { X } from 'lucide-react';
+import { useEffect, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
+import { X } from "lucide-react";
 
-import { useAuthStore } from '@/features/auth/stores/auth';
+import { useAuthStore } from "@/features/auth/stores/auth";
 
-const DISMISS_KEY = 'root.proBanner.dismissed';
-const BANNER_H = '40px';
+const DISMISS_KEY = "root.proBanner.dismissed";
+const BANNER_H = "40px";
 
 function readDismissed(): boolean {
-  if (typeof sessionStorage === 'undefined') return false;
-  return sessionStorage.getItem(DISMISS_KEY) === '1';
+  if (typeof sessionStorage === "undefined") return false;
+  return sessionStorage.getItem(DISMISS_KEY) === "1";
 }
 
 /**
@@ -24,14 +24,15 @@ export function ProBanner() {
   const { pathname } = useLocation();
   const [dismissed, setDismissed] = useState(readDismissed);
 
-  const onUpgradeFlow = pathname === '/upgrade' || pathname.startsWith('/payments');
+  const onUpgradeFlow =
+    pathname === "/upgrade" || pathname.startsWith("/payments");
   const visible = Boolean(user) && !isPro && !dismissed && !onUpgradeFlow;
 
   useEffect(() => {
     const root = document.documentElement;
-    root.style.setProperty('--pro-banner-h', visible ? BANNER_H : '0px');
+    root.style.setProperty("--pro-banner-h", visible ? BANNER_H : "0px");
     return () => {
-      root.style.setProperty('--pro-banner-h', '0px');
+      root.style.setProperty("--pro-banner-h", "0px");
     };
   }, [visible]);
 
@@ -40,7 +41,7 @@ export function ProBanner() {
   const dismiss = () => {
     setDismissed(true);
     try {
-      sessionStorage.setItem(DISMISS_KEY, '1');
+      sessionStorage.setItem(DISMISS_KEY, "1");
     } catch {
       /* ignore */
     }
@@ -48,8 +49,12 @@ export function ProBanner() {
 
   return (
     <div className="fixed inset-x-0 top-[57px] z-[40] mx-auto flex h-10 max-w-md items-center gap-2 bg-deep px-5">
-      <Link to="/upgrade" className="flex-1 truncate font-sans text-caption text-cream">
-        Pasate a <span className="font-semibold">Root Pro</span> · escaneos ilimitados
+      <Link
+        to="/upgrade"
+        className="flex-1 truncate font-sans text-caption text-cream"
+      >
+        Pasate a <span className="font-semibold">Root Pro</span> · escaneos
+        ilimitados
       </Link>
       <Link
         to="/upgrade"

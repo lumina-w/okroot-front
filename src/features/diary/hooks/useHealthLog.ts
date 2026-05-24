@@ -1,21 +1,21 @@
-import { useCallback } from 'react';
+import { useCallback } from "react";
 import {
   useMutation,
   useQuery,
   useQueryClient,
   type UseMutationResult,
   type UseQueryResult,
-} from '@tanstack/react-query';
+} from "@tanstack/react-query";
 
-import { diaryApi } from '@/features/diary/api/diaryApi';
-import { saveHealthLogToCache } from '@/shared/db/db';
-import { todayIsoDate } from '@/features/diary/mappers/diaryMapper';
-import type { ApiError } from '@/shared/types/http';
+import { diaryApi } from "@/features/diary/api/diaryApi";
+import { saveHealthLogToCache } from "@/shared/db/db";
+import { todayIsoDate } from "@/features/diary/mappers/diaryMapper";
+import type { ApiError } from "@/shared/types/http";
 import type {
   DailyHealthLog,
   HealthWeek,
   SaveHealthLogPayload,
-} from '@/features/diary/types/diary';
+} from "@/features/diary/types/diary";
 
 export interface UseHealthLogResult {
   date: string;
@@ -28,14 +28,18 @@ export interface UseHealthLogResult {
   avgGlucose: number | null;
   weekQuery: UseQueryResult<HealthWeek, ApiError>;
   logQuery: UseQueryResult<DailyHealthLog | null, ApiError>;
-  saveMutation: UseMutationResult<DailyHealthLog, ApiError, SaveHealthLogPayload>;
+  saveMutation: UseMutationResult<
+    DailyHealthLog,
+    ApiError,
+    SaveHealthLogPayload
+  >;
 }
 
 export function useHealthLog(dateInput?: string): UseHealthLogResult {
   const date = dateInput ?? todayIsoDate();
   const queryClient = useQueryClient();
-  const logKey = ['health', 'log', date] as const;
-  const weekKey = ['health', 'week'] as const;
+  const logKey = ["health", "log", date] as const;
+  const weekKey = ["health", "week"] as const;
 
   const logQuery = useQuery<DailyHealthLog | null, ApiError>({
     queryKey: logKey,
@@ -49,7 +53,11 @@ export function useHealthLog(dateInput?: string): UseHealthLogResult {
     staleTime: 60 * 1000,
   });
 
-  const saveMutation = useMutation<DailyHealthLog, ApiError, SaveHealthLogPayload>({
+  const saveMutation = useMutation<
+    DailyHealthLog,
+    ApiError,
+    SaveHealthLogPayload
+  >({
     mutationFn: (payload) => diaryApi.saveHealthLog({ date, ...payload }),
     onSuccess: (log) => {
       void saveHealthLogToCache(log).catch(() => {});

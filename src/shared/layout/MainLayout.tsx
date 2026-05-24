@@ -1,7 +1,7 @@
-import { BottomNav } from '@/shared/ui';
-import { AppHeader } from '@/shared/components/AppHeader';
-import { ProBanner } from '@/features/payments/components/ProBanner';
-import { SyncStatusBadge } from '@/shared/components/SyncStatusBadge';
+import { BottomNav } from "@/shared/ui";
+import { AppHeader } from "@/shared/components/AppHeader";
+import { ProBanner } from "@/features/payments/components/ProBanner";
+import { SyncStatusBadge } from "@/shared/components/SyncStatusBadge";
 
 interface MainLayoutProps {
   children: React.ReactNode;
@@ -11,7 +11,7 @@ export function MainLayout({ children }: MainLayoutProps) {
   return (
     <div
       className="screen min-h-dvh bg-lavender pb-[110px] relative"
-      style={{ paddingTop: 'calc(var(--pro-banner-h) + 57px)' }}
+      style={{ paddingTop: "calc(var(--pro-banner-h) + 57px)" }}
     >
       <a
         href="#main-content"

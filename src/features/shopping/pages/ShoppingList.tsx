@@ -1,22 +1,22 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { Plus, Upload, Download } from 'lucide-react';
+import { useEffect, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
+import { Plus, Upload, Download } from "lucide-react";
 
-import { BackButton, Spinner } from '@/shared/ui';
-import { ShoppingListItem } from '@/features/shopping/components/ShoppingListItem';
-import { AddItemForm } from '@/features/shopping/components/AddItemForm';
-import { useShoppingStore } from '@/features/shopping/stores/shoppingStore';
-import { visibleItems } from '@/features/shopping/lib/shoppingRotation';
-import { downloadShoppingTemplate } from '@/features/shopping/lib/shoppingCsv';
-import { usePageTitle } from '@/shared/lib/usePageTitle';
+import { BackButton, Spinner } from "@/shared/ui";
+import { ShoppingListItem } from "@/features/shopping/components/ShoppingListItem";
+import { AddItemForm } from "@/features/shopping/components/AddItemForm";
+import { useShoppingStore } from "@/features/shopping/stores/shoppingStore";
+import { visibleItems } from "@/features/shopping/lib/shoppingRotation";
+import { downloadShoppingTemplate } from "@/features/shopping/lib/shoppingCsv";
+import { usePageTitle } from "@/shared/lib/usePageTitle";
 
 const PRIMARY_BTN =
-  'inline-flex items-center justify-center gap-2 rounded-lg bg-deep px-5 py-3 font-sans text-body-sm font-semibold text-cream transition-colors duration-200 hover:bg-deep-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet';
+  "inline-flex items-center justify-center gap-2 rounded-lg bg-deep px-5 py-3 font-sans text-body-sm font-semibold text-cream transition-colors duration-200 hover:bg-deep-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet";
 const SECONDARY_BTN =
-  'inline-flex items-center justify-center gap-2 rounded-lg border-hairline bg-white px-5 py-3 font-sans text-body-sm font-semibold text-deep transition-colors duration-200 hover:bg-mist focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet';
+  "inline-flex items-center justify-center gap-2 rounded-lg border-hairline bg-white px-5 py-3 font-sans text-body-sm font-semibold text-deep transition-colors duration-200 hover:bg-mist focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet";
 
 export default function ShoppingList() {
-  usePageTitle('Mi lista');
+  usePageTitle("Mi lista");
   const items = useShoppingStore((s) => s.items);
   const weekNumber = useShoppingStore((s) => s.weekNumber);
   const loading = useShoppingStore((s) => s.loading);
@@ -32,14 +32,19 @@ export default function ShoppingList() {
   }, [load]);
 
   // Base items + one item per rotation group for the current week.
-  const visible = useMemo(() => visibleItems(items, weekNumber), [items, weekNumber]);
+  const visible = useMemo(
+    () => visibleItems(items, weekNumber),
+    [items, weekNumber],
+  );
   const boughtCount = visible.filter((i) => i.bought).length;
 
   return (
     <div className="screen min-h-dvh bg-cream pb-10 banner-pt">
       <div className="sticky banner-top z-20 flex items-center justify-between border-b-hairline bg-lavender/95 px-6 py-4">
         <BackButton label="Volver" />
-        <h1 className="m-0 font-display text-display-sm font-semibold text-deep">Mi lista</h1>
+        <h1 className="m-0 font-display text-display-sm font-semibold text-deep">
+          Mi lista
+        </h1>
         <div className="w-[60px]" aria-hidden="true" />
       </div>
 
@@ -73,7 +78,9 @@ export default function ShoppingList() {
         {addOpen && <AddItemForm onAdded={() => setAddOpen(false)} />}
 
         {loading && (
-          <div className="flex justify-center py-10"><Spinner size={32} /></div>
+          <div className="flex justify-center py-10">
+            <Spinner size={32} />
+          </div>
         )}
 
         {!loading && visible.length === 0 && (

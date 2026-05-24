@@ -1,53 +1,59 @@
-import { CheckCircle, AlertTriangle, XCircle, HelpCircle, type LucideIcon } from 'lucide-react';
-import { Pill } from './Pill';
-import { Button } from './Button';
-import type { ScanResult, Verdict } from '@/shared/types';
-import type { PillVariant } from './Pill';
+import {
+  CheckCircle,
+  AlertTriangle,
+  XCircle,
+  HelpCircle,
+  type LucideIcon,
+} from "lucide-react";
+import { Pill } from "./Pill";
+import { Button } from "./Button";
+import type { ScanResult, Verdict } from "@/shared/types";
+import type { PillVariant } from "./Pill";
 
 interface VerdictConfig {
-  bar:       string;
-  topBg:     string;
+  bar: string;
+  topBg: string;
   textColor: string;
-  label:     string;
-  Icon:      LucideIcon;
+  label: string;
+  Icon: LucideIcon;
 }
 
 const VERDICT_CONFIG: Record<Verdict, VerdictConfig> = {
   ok: {
-    bar:       '#10b981',
-    topBg:     '#ecfdf5',
-    textColor: '#047857',
-    label:     'Podés comerlo',
-    Icon:      CheckCircle,
+    bar: "#10b981",
+    topBg: "#ecfdf5",
+    textColor: "#047857",
+    label: "Podés comerlo",
+    Icon: CheckCircle,
   },
   caution: {
-    bar:       'var(--color-honey)',
-    topBg:     'var(--color-stone)',
-    textColor: 'var(--color-honey)',
-    label:     'Tener cuidado',
-    Icon:      AlertTriangle,
+    bar: "var(--color-honey)",
+    topBg: "var(--color-stone)",
+    textColor: "var(--color-honey)",
+    label: "Tener cuidado",
+    Icon: AlertTriangle,
   },
   no: {
-    bar:       '#dc2626',
-    topBg:     '#fef2f2',
-    textColor: '#b91c1c',
-    label:     'No recomendado',
-    Icon:      XCircle,
+    bar: "#dc2626",
+    topBg: "#fef2f2",
+    textColor: "#b91c1c",
+    label: "No recomendado",
+    Icon: XCircle,
   },
   unknown: {
-    bar:       '#9ca3af',
-    topBg:     '#f3f4f6',
-    textColor: '#4b5563',
-    label:     'Sin información suficiente',
-    Icon:      HelpCircle,
+    bar: "#9ca3af",
+    topBg: "#f3f4f6",
+    textColor: "#4b5563",
+    label: "Sin información suficiente",
+    Icon: HelpCircle,
   },
 };
 
 const PILL_VARIANT: Record<Verdict, PillVariant> = {
-  ok:      'condition',
-  caution: 'caution',
-  no:      'no',
-  unknown: 'condition',
+  ok: "condition",
+  caution: "caution",
+  no: "no",
+  unknown: "condition",
 };
 
 interface VerdictCardProps {
@@ -58,29 +64,29 @@ interface VerdictCardProps {
 
 function splitAnalysis(text: string): { title: string; body: string } {
   const trimmed = text.trim();
-  if (!trimmed) return { title: 'Producto escaneado', body: '' };
-  const firstBreak = trimmed.indexOf('\n');
-  if (firstBreak === -1) return { title: trimmed, body: '' };
+  if (!trimmed) return { title: "Producto escaneado", body: "" };
+  const firstBreak = trimmed.indexOf("\n");
+  if (firstBreak === -1) return { title: trimmed, body: "" };
   return {
     title: trimmed.slice(0, firstBreak).trim(),
-    body:  trimmed.slice(firstBreak + 1).trim(),
+    body: trimmed.slice(firstBreak + 1).trim(),
   };
 }
 
 export function VerdictCard({ data, onSave, onRescan }: VerdictCardProps) {
-  const cfg  = VERDICT_CONFIG[data.verdict] ?? VERDICT_CONFIG.unknown;
+  const cfg = VERDICT_CONFIG[data.verdict] ?? VERDICT_CONFIG.unknown;
   const tags = data.triggered_conditions ?? data.tags ?? [];
 
   const { title, body } = data.name
-    ? { title: data.name, body: data.analysis_text ?? data.analysis ?? '' }
-    : splitAnalysis(data.analysis_text ?? data.analysis ?? '');
+    ? { title: data.name, body: data.analysis_text ?? data.analysis ?? "" }
+    : splitAnalysis(data.analysis_text ?? data.analysis ?? "");
 
   const macros = data.macros
     ? [
-        { value: data.macros.kcal.toString(),    label: 'Kcal' },
-        { value: `${data.macros.protein} g`,     label: 'Prot' },
-        { value: `${data.macros.carbs} g`,       label: 'Carbs' },
-        { value: `${data.macros.fat} g`,         label: 'Grasa' },
+        { value: data.macros.kcal.toString(), label: "Kcal" },
+        { value: `${data.macros.protein} g`, label: "Prot" },
+        { value: `${data.macros.carbs} g`, label: "Carbs" },
+        { value: `${data.macros.fat} g`, label: "Grasa" },
       ]
     : null;
 
@@ -129,7 +135,10 @@ export function VerdictCard({ data, onSave, onRescan }: VerdictCardProps) {
 
         {/* Tags */}
         {tags.length > 0 && (
-          <ul className="flex flex-wrap gap-[5px] p-0 m-0 list-none" aria-label="Etiquetas">
+          <ul
+            className="flex flex-wrap gap-[5px] p-0 m-0 list-none"
+            aria-label="Etiquetas"
+          >
             {tags.map((tag) => (
               <li key={tag}>
                 <Pill variant={PILL_VARIANT[data.verdict]}>{tag}</Pill>
@@ -142,7 +151,7 @@ export function VerdictCard({ data, onSave, onRescan }: VerdictCardProps) {
         {data.cross_contamination_warning && (
           <div
             className="rounded-lg px-3 py-2 font-sans text-caption text-caution"
-            style={{ background: 'var(--color-stone)' }}
+            style={{ background: "var(--color-stone)" }}
             role="note"
           >
             ⚠️ Riesgo de contaminación cruzada
@@ -151,7 +160,10 @@ export function VerdictCard({ data, onSave, onRescan }: VerdictCardProps) {
 
         {/* Macros grid (legacy/optional) */}
         {macros && (
-          <dl className="grid grid-cols-4 gap-1.5" aria-label="Información nutricional">
+          <dl
+            className="grid grid-cols-4 gap-1.5"
+            aria-label="Información nutricional"
+          >
             {macros.map(({ value, label }) => (
               <div
                 key={label}
@@ -174,10 +186,10 @@ export function VerdictCard({ data, onSave, onRescan }: VerdictCardProps) {
             </Button>
           )}
           <Button
-            variant={onSave ? 'ghost' : 'primary'}
+            variant={onSave ? "ghost" : "primary"}
             onClick={onRescan}
             fullWidth={!onSave}
-            className={onSave ? 'px-4' : undefined}
+            className={onSave ? "px-4" : undefined}
             aria-label="Escanear otro producto"
           >
             Nuevo escaneo

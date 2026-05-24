@@ -1,26 +1,29 @@
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect } from "react";
 import {
   useMutation,
   useQuery,
   type UseMutationResult,
-} from '@tanstack/react-query';
+} from "@tanstack/react-query";
 
-import { paymentsApi } from '@/features/payments/api/paymentsApi';
-import { useAuthStore } from '@/features/auth/stores/auth';
-import { useSubscriptionState, useSubscriptionStore } from '@/features/payments/stores/subscription';
+import { paymentsApi } from "@/features/payments/api/paymentsApi";
+import { useAuthStore } from "@/features/auth/stores/auth";
+import {
+  useSubscriptionState,
+  useSubscriptionStore,
+} from "@/features/payments/stores/subscription";
 import type {
   CheckoutPayload,
   CheckoutProvider,
   CheckoutResponse,
   Plan,
   SubscriptionStatus,
-} from '@/features/payments/types/payments';
-import type { ApiError } from '@/shared/types/http';
+} from "@/features/payments/types/payments";
+import type { ApiError } from "@/shared/types/http";
 
 /** Fallback monthly scan cap for the free plan (backend is the source of truth). */
 export const FREE_MONTHLY_SCAN_LIMIT = 30;
 
-const SUBSCRIPTION_QUERY_KEY = ['subscription'] as const;
+const SUBSCRIPTION_QUERY_KEY = ["subscription"] as const;
 
 export interface UseSubscriptionResult {
   plan: Plan;
@@ -38,7 +41,10 @@ export interface UseSubscriptionResult {
   resetsAt: string | null;
   refetch: () => void;
   /** Create a checkout session and redirect the browser to the hosted page. */
-  checkout: (provider: CheckoutProvider, payload?: CheckoutPayload) => Promise<CheckoutResponse>;
+  checkout: (
+    provider: CheckoutProvider,
+    payload?: CheckoutPayload,
+  ) => Promise<CheckoutResponse>;
   isCheckingOut: boolean;
   checkoutError: ApiError | null;
 }
@@ -55,8 +61,16 @@ export function useSubscription(): UseSubscriptionResult {
   const setLoading = useSubscriptionStore((s) => s.setLoading);
   const setError = useSubscriptionStore((s) => s.setError);
   const {
-    plan, status, period_end, loading, error,
-    isPro: isProState, scansUsed, scansLimit, scansRemaining, resetsAt,
+    plan,
+    status,
+    period_end,
+    loading,
+    error,
+    isPro: isProState,
+    scansUsed,
+    scansLimit,
+    scansRemaining,
+    resetsAt,
   } = useSubscriptionState();
 
   const query = useQuery({
@@ -77,7 +91,10 @@ export function useSubscription(): UseSubscriptionResult {
 
   useEffect(() => {
     if (query.error) {
-      const msg = query.error instanceof Error ? query.error.message : 'No se pudo cargar tu plan.';
+      const msg =
+        query.error instanceof Error
+          ? query.error.message
+          : "No se pudo cargar tu plan.";
       setError(msg);
     }
   }, [query.error, setError]);
@@ -98,7 +115,8 @@ export function useSubscription(): UseSubscriptionResult {
     ApiError,
     { provider: CheckoutProvider; payload?: CheckoutPayload }
   > = useMutation({
-    mutationFn: ({ provider, payload }) => paymentsApi.createCheckout(provider, payload),
+    mutationFn: ({ provider, payload }) =>
+      paymentsApi.createCheckout(provider, payload),
     onSuccess: (res) => {
       if (res.checkoutUrl) {
         // External hosted checkout — leave the SPA entirely.
@@ -113,11 +131,11 @@ export function useSubscription(): UseSubscriptionResult {
     [checkoutMutation],
   );
 
-  const isPro = isProState || plan === 'pro';
+  const isPro = isProState || plan === "pro";
   const limit = scansLimit ?? FREE_MONTHLY_SCAN_LIMIT;
   const remaining = isPro
     ? Infinity
-    : scansRemaining ?? Math.max(0, limit - scansUsed);
+    : (scansRemaining ?? Math.max(0, limit - scansUsed));
 
   return {
     plan,

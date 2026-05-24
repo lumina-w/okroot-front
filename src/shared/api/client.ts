@@ -1,15 +1,20 @@
-import { normalizeError } from '@/shared/api/errorNormalizer';
-import type { ApiError, ApiErrorCode } from '@/shared/types/http';
-import { apiRoutes } from '@/shared/api/routes';
+import { normalizeError } from "@/shared/api/errorNormalizer";
+import type { ApiError, ApiErrorCode } from "@/shared/types/http";
+import { apiRoutes } from "@/shared/api/routes";
 
 export { apiRoutes };
-export { decodeJWT, isTokenExpired, tokenExpiresAtMs, tokenUserId } from '@/shared/lib/jwtDecoder';
-export type { JWTPayload } from '@/shared/lib/jwtDecoder';
-export { normalizeError } from '@/shared/api/errorNormalizer';
-export type { NormalizedError } from '@/shared/api/errorNormalizer';
+export {
+  decodeJWT,
+  isTokenExpired,
+  tokenExpiresAtMs,
+  tokenUserId,
+} from "@/shared/lib/jwtDecoder";
+export type { JWTPayload } from "@/shared/lib/jwtDecoder";
+export { normalizeError } from "@/shared/api/errorNormalizer";
+export type { NormalizedError } from "@/shared/api/errorNormalizer";
 
 export const API_BASE_URL: string =
-  import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8000/api';
+  import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000/api";
 
 /* ── Token providers (set by auth store) ──────────────────────── */
 
@@ -34,47 +39,50 @@ export function configureApiAuth(opts: {
 /* ── Error mapping ────────────────────────────────────────────── */
 
 function statusToCode(status: number): ApiErrorCode {
-  if (status === 400) return 'bad_request';
-  if (status === 401) return 'unauthorized';
-  if (status === 403) return 'forbidden';
-  if (status === 404) return 'not_found';
-  if (status === 429) return 'rate_limited';
-  if (status >= 500) return 'server_error';
-  return 'unknown';
+  if (status === 400) return "bad_request";
+  if (status === 401) return "unauthorized";
+  if (status === 403) return "forbidden";
+  if (status === 404) return "not_found";
+  if (status === 429) return "rate_limited";
+  if (status >= 500) return "server_error";
+  return "unknown";
 }
 
 function statusToMessage(status: number, fallback?: string): string {
-  if (status === 400) return fallback ?? 'Datos inválidos. Revisá el formulario.';
-  if (status === 401) return 'Credenciales inválidas.';
-  if (status === 403) return 'No tenés permiso para hacer esto.';
-  if (status === 404) return 'Recurso no encontrado.';
-  if (status === 429) return 'Demasiados intentos. Probá en un rato.';
-  if (status >= 500) return 'Error del servidor. Intentá de nuevo.';
-  return fallback ?? 'Ocurrió un error inesperado.';
+  if (status === 400)
+    return fallback ?? "Datos inválidos. Revisá el formulario.";
+  if (status === 401) return "Credenciales inválidas.";
+  if (status === 403) return "No tenés permiso para hacer esto.";
+  if (status === 404) return "Recurso no encontrado.";
+  if (status === 429) return "Demasiados intentos. Probá en un rato.";
+  if (status >= 500) return "Error del servidor. Intentá de nuevo.";
+  return fallback ?? "Ocurrió un error inesperado.";
 }
 
 function buildApiError(status: number, body: unknown): ApiError {
   const normalized = normalizeError(body, status);
   const code: ApiErrorCode | string =
-    normalized.code && normalized.code !== 'unknown_error'
+    normalized.code && normalized.code !== "unknown_error"
       ? normalized.code
       : statusToCode(status);
 
   let fields: Record<string, string[]> | undefined;
-  if (body && typeof body === 'object') {
+  if (body && typeof body === "object") {
     const obj = body as Record<string, unknown>;
     const collected: Record<string, string[]> = {};
     for (const [key, val] of Object.entries(obj)) {
-      if (Array.isArray(val) && val.every((v) => typeof v === 'string')) {
+      if (Array.isArray(val) && val.every((v) => typeof v === "string")) {
         collected[key] = val as string[];
       }
     }
     const detail = obj.detail;
-    if (detail && typeof detail === 'object' && !Array.isArray(detail)) {
-      for (const [key, val] of Object.entries(detail as Record<string, unknown>)) {
-        if (Array.isArray(val) && val.every((v) => typeof v === 'string')) {
+    if (detail && typeof detail === "object" && !Array.isArray(detail)) {
+      for (const [key, val] of Object.entries(
+        detail as Record<string, unknown>,
+      )) {
+        if (Array.isArray(val) && val.every((v) => typeof v === "string")) {
           collected[key] = val as string[];
-        } else if (typeof val === 'string') {
+        } else if (typeof val === "string") {
           collected[key] = [val];
         }
       }
@@ -82,20 +90,21 @@ function buildApiError(status: number, body: unknown): ApiError {
     if (Object.keys(collected).length > 0) fields = collected;
   }
 
-  const message = normalized.message === 'Ocurrió un error inesperado.'
-    ? statusToMessage(status)
-    : normalized.message;
+  const message =
+    normalized.message === "Ocurrió un error inesperado."
+      ? statusToMessage(status)
+      : normalized.message;
 
   return { status, code, message, fields, field: normalized.field };
 }
 
 export function isApiError(err: unknown): err is ApiError {
   return (
-    typeof err === 'object' &&
+    typeof err === "object" &&
     err !== null &&
-    'status' in err &&
-    'code' in err &&
-    'message' in err
+    "status" in err &&
+    "code" in err &&
+    "message" in err
   );
 }
 
@@ -106,7 +115,7 @@ export function isApiError(err: unknown): err is ApiError {
  * when present, otherwise `res` unchanged — safe for both shapes.
  */
 export function unwrapData<T>(res: unknown): T {
-  if (res && typeof res === 'object' && 'data' in res) {
+  if (res && typeof res === "object" && "data" in res) {
     return (res as { data: T }).data;
   }
   return res as T;
@@ -114,7 +123,7 @@ export function unwrapData<T>(res: unknown): T {
 
 /* ── Fetch wrapper ────────────────────────────────────────────── */
 
-interface RequestOptions extends Omit<RequestInit, 'body' | 'headers'> {
+interface RequestOptions extends Omit<RequestInit, "body" | "headers"> {
   body?: unknown;
   headers?: Record<string, string>;
   /** Skip Authorization header (used for login/register/refresh). */
@@ -125,8 +134,8 @@ interface RequestOptions extends Omit<RequestInit, 'body' | 'headers'> {
 
 async function parseBody(res: Response): Promise<unknown> {
   if (res.status === 204) return null;
-  const ct = res.headers.get('content-type') ?? '';
-  if (ct.includes('application/json')) {
+  const ct = res.headers.get("content-type") ?? "";
+  if (ct.includes("application/json")) {
     try {
       return await res.json();
     } catch {
@@ -156,9 +165,9 @@ async function rawRequest<T>(
   opts: RequestOptions,
   accessToken: string | null,
 ): Promise<T> {
-  const url = path.startsWith('http') ? path : `${API_BASE_URL}${path}`;
+  const url = path.startsWith("http") ? path : `${API_BASE_URL}${path}`;
   const headers: Record<string, string> = {
-    Accept: 'application/json',
+    Accept: "application/json",
     ...(opts.headers ?? {}),
   };
 
@@ -167,7 +176,7 @@ async function rawRequest<T>(
     if (opts.body instanceof FormData) {
       body = opts.body;
     } else {
-      headers['Content-Type'] = headers['Content-Type'] ?? 'application/json';
+      headers["Content-Type"] = headers["Content-Type"] ?? "application/json";
       body = JSON.stringify(opts.body);
     }
   }
@@ -186,8 +195,8 @@ async function rawRequest<T>(
   } catch {
     const error: ApiError = {
       status: 0,
-      code: 'network_error',
-      message: 'No se pudo conectar con el servidor.',
+      code: "network_error",
+      message: "No se pudo conectar con el servidor.",
     };
     throw error;
   }
@@ -200,7 +209,10 @@ async function rawRequest<T>(
   return (await parseBody(res)) as T;
 }
 
-export async function request<T>(path: string, opts: RequestOptions = {}): Promise<T> {
+export async function request<T>(
+  path: string,
+  opts: RequestOptions = {},
+): Promise<T> {
   const token = opts.skipAuth ? null : getAccessToken();
 
   try {

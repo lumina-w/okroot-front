@@ -1,16 +1,16 @@
-import { NavLink } from 'react-router-dom';
-import { ScanLine, BookOpen, ChefHat, BarChart3, Crown } from 'lucide-react';
-import { cn } from '@/shared/lib/utils';
-import { useAuthStore } from '@/features/auth/stores/auth';
+import { NavLink } from "react-router-dom";
+import { ScanLine, BookOpen, ChefHat, BarChart3, Crown } from "lucide-react";
+import { cn } from "@/shared/lib/utils";
+import { useAuthStore } from "@/features/auth/stores/auth";
 
 const BASE_TABS = [
-  { to: '/scanner',  label: 'Escáner',  Icon: ScanLine },
-  { to: '/diario',   label: 'Diario',   Icon: BookOpen  },
-  { to: '/recetas',  label: 'Recetas',  Icon: ChefHat   },
-  { to: '/insights', label: 'Insights', Icon: BarChart3 },
+  { to: "/scanner", label: "Escáner", Icon: ScanLine },
+  { to: "/diario", label: "Diario", Icon: BookOpen },
+  { to: "/recetas", label: "Recetas", Icon: ChefHat },
+  { to: "/insights", label: "Insights", Icon: BarChart3 },
 ] as const;
 
-const PRO_TAB = { to: '/upgrade', label: 'Pro', Icon: Crown } as const;
+const PRO_TAB = { to: "/upgrade", label: "Pro", Icon: Crown } as const;
 
 export function BottomNav() {
   const isPro = useAuthStore((s) => s.user?.isPro ?? false);
@@ -22,8 +22,13 @@ export function BottomNav() {
       className="fixed bottom-0 left-0 right-0 z-30 bg-lavender border-t-hairline max-w-md mx-auto"
     >
       <div
-        className={cn('grid px-4 pt-[10px]', tabs.length === 5 ? 'grid-cols-5' : 'grid-cols-4')}
-        style={{ paddingBottom: 'max(30px, env(safe-area-inset-bottom, 30px))' }}
+        className={cn(
+          "grid px-4 pt-[10px]",
+          tabs.length === 5 ? "grid-cols-5" : "grid-cols-4",
+        )}
+        style={{
+          paddingBottom: "max(30px, env(safe-area-inset-bottom, 30px))",
+        }}
       >
         {tabs.map(({ to, label, Icon }) => (
           <NavLink
@@ -31,10 +36,10 @@ export function BottomNav() {
             to={to}
             className={({ isActive }) =>
               cn(
-                'flex flex-col items-center gap-1 py-[6px] relative',
-                'font-sans font-medium text-[10px] tracking-[0.04em]',
-                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet rounded-sm',
-                isActive ? 'text-violet' : 'text-muted',
+                "flex flex-col items-center gap-1 py-[6px] relative",
+                "font-sans font-medium text-[10px] tracking-[0.04em]",
+                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet rounded-sm",
+                isActive ? "text-violet" : "text-muted",
               )
             }
           >

@@ -18,11 +18,12 @@ pnpm exec tsc --noEmit -p tsconfig.app.json
 green "  ok"
 
 bold "Linting (src/)"
-if pnpm exec eslint src --ext ts,tsx --max-warnings 0 >/dev/null 2>&1; then
-  green "  ok"
-else
-  yellow "  skipped — eslint not configured (pre-existing v9 migration)"
-fi
+pnpm exec eslint src --ext ts,tsx --report-unused-disable-directives --max-warnings 0
+green "  ok"
+
+bold "Testing"
+pnpm exec vitest run
+green "  ok"
 
 bold "Building"
 pnpm exec vite build

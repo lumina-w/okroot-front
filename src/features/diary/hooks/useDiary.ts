@@ -1,32 +1,35 @@
-import { useCallback } from 'react';
+import { useCallback } from "react";
 import {
   useMutation,
   useQuery,
   useQueryClient,
   type UseMutationResult,
   type UseQueryResult,
-} from '@tanstack/react-query';
+} from "@tanstack/react-query";
 
-import { isApiError } from '@/shared/api';
-import { diaryApi } from '@/features/diary/api/diaryApi';
+import { isApiError } from "@/shared/api";
+import { diaryApi } from "@/features/diary/api/diaryApi";
 import {
   deleteMealFromCache,
   saveMealToCache,
   savePendingOp,
-} from '@/shared/db/db';
-import { mealEntryToBackend, todayIsoDate } from '@/features/diary/mappers/diaryMapper';
-import { connectivityManager } from '@/shared/connectivity/ConnectivityManager';
-import type { ApiError } from '@/shared/types/http';
+} from "@/shared/db/db";
+import {
+  mealEntryToBackend,
+  todayIsoDate,
+} from "@/features/diary/mappers/diaryMapper";
+import { connectivityManager } from "@/shared/connectivity/ConnectivityManager";
+import type { ApiError } from "@/shared/types/http";
 import type {
   CreateMealEntryPayload,
   DayLog,
   MealEntry,
   UpdateMealEntryPayload,
   WeekSummary,
-} from '@/features/diary/types/diary';
+} from "@/features/diary/types/diary";
 
 const newIdempotencyKey = (): string =>
-  typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+  typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
     ? crypto.randomUUID()
     : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 
@@ -48,10 +51,21 @@ export interface UseDiaryResult {
   error: ApiError | null;
   dayQuery: UseQueryResult<DayLog, ApiError>;
   addMeal: (payload: CreateMealEntryPayload) => Promise<MealEntry>;
-  updateMeal: (id: number, payload: UpdateMealEntryPayload) => Promise<MealEntry>;
+  updateMeal: (
+    id: number,
+    payload: UpdateMealEntryPayload,
+  ) => Promise<MealEntry>;
   deleteMeal: (id: number) => Promise<void>;
-  createMutation: UseMutationResult<MealEntry, ApiError, CreateMealEntryPayload>;
-  updateMutation: UseMutationResult<MealEntry, ApiError, { id: number; payload: UpdateMealEntryPayload }>;
+  createMutation: UseMutationResult<
+    MealEntry,
+    ApiError,
+    CreateMealEntryPayload
+  >;
+  updateMutation: UseMutationResult<
+    MealEntry,
+    ApiError,
+    { id: number; payload: UpdateMealEntryPayload }
+  >;
   deleteMutation: UseMutationResult<void, ApiError, number>;
   isAddingMeal: boolean;
   isUpdatingMeal: boolean;
@@ -61,7 +75,7 @@ export interface UseDiaryResult {
 export function useDiary(dateInput?: string): UseDiaryResult {
   const date = dateInput ?? todayIsoDate();
   const queryClient = useQueryClient();
-  const dayKey = ['diary', 'day', date] as const;
+  const dayKey = ["diary", "day", date] as const;
 
   const dayQuery = useQuery<DayLog, ApiError>({
     queryKey: dayKey,
@@ -69,7 +83,11 @@ export function useDiary(dateInput?: string): UseDiaryResult {
     staleTime: 30 * 1000,
   });
 
-  const createMutation = useMutation<MealEntry, ApiError, CreateMealEntryPayload>({
+  const createMutation = useMutation<
+    MealEntry,
+    ApiError,
+    CreateMealEntryPayload
+  >({
     mutationFn: async (payload) => {
       const fullPayload: CreateMealEntryPayload = { date, ...payload };
       const idem = newIdempotencyKey();
@@ -77,8 +95,8 @@ export function useDiary(dateInput?: string): UseDiaryResult {
       if (!connectivityManager.isOnline()) {
         await savePendingOp({
           idempotencyKey: idem,
-          type: 'meal',
-          endpoint: '/diary/entries/',
+          type: "meal",
+          endpoint: "/diary/entries/",
           payload: mealEntryToBackend(fullPayload),
         });
         const optimistic: MealEntry = {
@@ -105,8 +123,8 @@ export function useDiary(dateInput?: string): UseDiaryResult {
         if (isApiError(err) && err.status === 0) {
           await savePendingOp({
             idempotencyKey: idem,
-            type: 'meal',
-            endpoint: '/diary/entries/',
+            type: "meal",
+            endpoint: "/diary/entries/",
             payload: mealEntryToBackend(fullPayload),
           });
         }
@@ -116,7 +134,7 @@ export function useDiary(dateInput?: string): UseDiaryResult {
     onSuccess: (entry) => {
       void saveMealToCache(entry).catch(() => {});
       queryClient.invalidateQueries({ queryKey: dayKey });
-      queryClient.invalidateQueries({ queryKey: ['diary', 'week'] });
+      queryClient.invalidateQueries({ queryKey: ["diary", "week"] });
     },
   });
 
@@ -137,7 +155,7 @@ export function useDiary(dateInput?: string): UseDiaryResult {
     onSuccess: (_void, id) => {
       void deleteMealFromCache(id).catch(() => {});
       queryClient.invalidateQueries({ queryKey: dayKey });
-      queryClient.invalidateQueries({ queryKey: ['diary', 'week'] });
+      queryClient.invalidateQueries({ queryKey: ["diary", "week"] });
     },
   });
 
@@ -157,10 +175,10 @@ export function useDiary(dateInput?: string): UseDiaryResult {
 
   const totals: DiaryTotals = {
     calories: dayQuery.data?.totalCalories ?? 0,
-    protein:  dayQuery.data?.totalProtein  ?? '0',
-    carbs:    dayQuery.data?.totalCarbs    ?? '0',
-    fat:      dayQuery.data?.totalFat      ?? '0',
-    fiber:    dayQuery.data?.totalFiber    ?? '0',
+    protein: dayQuery.data?.totalProtein ?? "0",
+    carbs: dayQuery.data?.totalCarbs ?? "0",
+    fat: dayQuery.data?.totalFat ?? "0",
+    fiber: dayQuery.data?.totalFiber ?? "0",
   };
 
   return {
@@ -170,7 +188,12 @@ export function useDiary(dateInput?: string): UseDiaryResult {
     totals,
     isLoading: dayQuery.isLoading,
     isFetching: dayQuery.isFetching,
-    error: dayQuery.error ?? createMutation.error ?? updateMutation.error ?? deleteMutation.error ?? null,
+    error:
+      dayQuery.error ??
+      createMutation.error ??
+      updateMutation.error ??
+      deleteMutation.error ??
+      null,
     dayQuery,
     addMeal,
     updateMeal,
@@ -186,7 +209,7 @@ export function useDiary(dateInput?: string): UseDiaryResult {
 
 export function useDiaryWeek(): UseQueryResult<WeekSummary, ApiError> {
   return useQuery<WeekSummary, ApiError>({
-    queryKey: ['diary', 'week'],
+    queryKey: ["diary", "week"],
     queryFn: () => diaryApi.getWeekSummary(),
     staleTime: 60 * 1000,
   });
