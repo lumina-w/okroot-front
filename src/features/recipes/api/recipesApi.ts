@@ -2,8 +2,10 @@ import { request, apiRoutes } from "@/shared/api";
 import {
   mapRecipe,
   mapShoppingList,
+  mapShoppingListItem,
 } from "@/features/recipes/mappers/recipeMapper";
 import type {
+  AddShoppingListItemPayload,
   Recipe,
   RecipeBackend,
   RecipeFavorite,
@@ -12,6 +14,9 @@ import type {
   RecipeListResponse,
   ShoppingList,
   ShoppingListBackend,
+  ShoppingListItem,
+  ShoppingListItemBackend,
+  UpdateShoppingListItemPayload,
 } from "@/features/recipes/types/recipes";
 
 export const recipesApi = {
@@ -56,16 +61,10 @@ export const recipesApi = {
     return request<RecipeBackend>(apiRoutes.recipes.detail(id)).then(mapRecipe);
   },
 
-  addFavorite(
-    recipeId: number,
-    idempotencyKey: string,
-  ): Promise<RecipeFavorite> {
+  addFavorite(recipeId: number): Promise<RecipeFavorite> {
     return request<{ data: RecipeFavoriteBackend }>(
       apiRoutes.recipes.favorite(recipeId),
-      {
-        method: "POST",
-        body: { idempotency_key: idempotencyKey },
-      },
+      { method: "POST" },
     ).then((r) => ({
       id: r.data.id,
       recipe: r.data.recipe,
@@ -84,5 +83,40 @@ export const recipesApi = {
     return request<ShoppingListBackend>(apiRoutes.recipes.shoppingList).then(
       mapShoppingList,
     );
+  },
+
+  /* ── Shopping-list item CRUD ────────────────────────────────── */
+
+  listShoppingItems(): Promise<ShoppingListItem[]> {
+    return request<{ data: ShoppingListItemBackend[] }>(
+      apiRoutes.recipes.shoppingItems,
+    ).then((r) =>
+      Array.isArray(r.data)
+        ? r.data.map(mapShoppingListItem)
+        : [],
+    );
+  },
+
+  addShoppingItem(payload: AddShoppingListItemPayload): Promise<ShoppingListItem> {
+    return request<{ data: ShoppingListItemBackend }>(
+      apiRoutes.recipes.shoppingItems,
+      { method: "POST", body: payload },
+    ).then((r) => mapShoppingListItem(r.data));
+  },
+
+  updateShoppingItem(
+    id: number,
+    payload: UpdateShoppingListItemPayload,
+  ): Promise<ShoppingListItem> {
+    return request<{ data: ShoppingListItemBackend }>(
+      apiRoutes.recipes.shoppingItem(id),
+      { method: "PATCH", body: payload },
+    ).then((r) => mapShoppingListItem(r.data));
+  },
+
+  deleteShoppingItem(id: number): Promise<void> {
+    return request<void>(apiRoutes.recipes.shoppingItem(id), {
+      method: "DELETE",
+    });
   },
 };

@@ -50,20 +50,17 @@ describe("useRecipes", () => {
     );
   });
 
-  it("addFavorite mutation sends idempotency_key", async () => {
-    let receivedKey = "";
+  it("addFavorite mutation sends POST and invalidates", async () => {
+    let calls = 0;
     server.use(
-      http.post(`${API_BASE_URL}/recipes/7/favorite/`, async ({ request }) => {
-        const body = (await request.json().catch(() => ({}))) as {
-          idempotency_key?: string;
-        };
-        receivedKey = body.idempotency_key ?? "";
+      http.post(`${API_BASE_URL}/recipes/7/favorite/`, () => {
+        calls++;
         return HttpResponse.json(
           {
             data: {
               id: 70,
               recipe: 7,
-              idempotency_key: receivedKey,
+              idempotency_key: null,
               synced_at: null,
             },
           },
@@ -80,7 +77,7 @@ describe("useRecipes", () => {
     await act(async () => {
       await result.current.addFavorite(7);
     });
-    expect(receivedKey.length).toBeGreaterThan(8);
+    expect(calls).toBe(1);
   });
 
   it("removeFavorite mutation calls DELETE", async () => {

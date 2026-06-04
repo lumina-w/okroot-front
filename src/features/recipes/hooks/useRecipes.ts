@@ -23,11 +23,6 @@ import type {
   ShoppingList,
 } from "@/features/recipes/types/recipes";
 
-const newKey = (): string =>
-  typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
-    ? crypto.randomUUID()
-    : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
-
 export interface UseRecipesResult {
   recipes: Recipe[];
   count: number;
@@ -65,7 +60,7 @@ export function useRecipes(filters?: RecipeFilters): UseRecipesResult {
   }
 
   const addFavoriteMutation = useMutation<RecipeFavorite, ApiError, number>({
-    mutationFn: (recipeId) => recipesApi.addFavorite(recipeId, newKey()),
+    mutationFn: (recipeId) => recipesApi.addFavorite(recipeId),
     onSuccess: (fav) => {
       void saveFavoriteToCache(fav).catch(() => {});
       queryClient.invalidateQueries({ queryKey: ["recipes"] });

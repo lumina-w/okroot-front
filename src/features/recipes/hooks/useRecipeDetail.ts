@@ -16,11 +16,6 @@ import {
 import type { ApiError } from "@/shared/types/http";
 import type { Recipe, RecipeFavorite } from "@/features/recipes/types/recipes";
 
-const newKey = (): string =>
-  typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
-    ? crypto.randomUUID()
-    : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
-
 export interface UseRecipeDetailResult {
   recipe: Recipe | undefined;
   isLoading: boolean;
@@ -51,7 +46,7 @@ export function useRecipeDetail(
   }
 
   const addFavoriteMutation = useMutation<RecipeFavorite, ApiError, void>({
-    mutationFn: () => recipesApi.addFavorite(id, newKey()),
+    mutationFn: () => recipesApi.addFavorite(id),
     onSuccess: (fav) => {
       void saveFavoriteToCache(fav).catch(() => {});
       queryClient.invalidateQueries({ queryKey: key });

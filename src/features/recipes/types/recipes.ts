@@ -99,6 +99,41 @@ export interface ShoppingList {
   }[];
 }
 
+/* ── Shopping-list item (persisted) ────────────────────────── */
+
+export interface ShoppingListItemBackend {
+  id: number;
+  name: string;
+  quantity?: number | null;
+  unit?: string | null;
+  category?: string | null;
+  checked?: boolean;
+}
+
+export interface ShoppingListItem {
+  id: number;
+  name: string;
+  quantity: number | null;
+  unit: string | null;
+  category: string | null;
+  checked: boolean;
+}
+
+export interface AddShoppingListItemPayload {
+  name: string;
+  quantity?: number;
+  unit?: string;
+  category?: string;
+}
+
+export interface UpdateShoppingListItemPayload {
+  name?: string;
+  quantity?: number | null;
+  unit?: string | null;
+  category?: string | null;
+  checked?: boolean;
+}
+
 export interface RecipeFilters {
   page?: number;
   mealType?: MealType;

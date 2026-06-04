@@ -97,19 +97,15 @@ describe("recipesApi", () => {
     }
   });
 
-  it("addFavorite includes idempotency_key + returns mapped favorite", async () => {
-    let received: { idempotency_key?: string } | null = null;
+  it("addFavorite returns mapped favorite", async () => {
     server.use(
-      http.post(`${API_BASE_URL}/recipes/5/favorite/`, async ({ request }) => {
-        received = (await request.json().catch(() => ({}))) as {
-          idempotency_key?: string;
-        };
+      http.post(`${API_BASE_URL}/recipes/5/favorite/`, () => {
         return HttpResponse.json(
           {
             data: {
               id: 50,
               recipe: 5,
-              idempotency_key: received.idempotency_key,
+              idempotency_key: null,
               synced_at: null,
             },
           },
@@ -117,37 +113,8 @@ describe("recipesApi", () => {
         );
       }),
     );
-    const fav = await recipesApi.addFavorite(5, "idem-abc");
-    expect(received).toEqual({ idempotency_key: "idem-abc" });
+    const fav = await recipesApi.addFavorite(5);
     expect(fav.recipe).toBe(5);
-    expect(fav.idempotencyKey).toBe("idem-abc");
-  });
-
-  it("addFavorite 200 on duplicate idempotency_key", async () => {
-    let receivedStatus = 0;
-    server.use(
-      http.post(`${API_BASE_URL}/recipes/5/favorite/`, async ({ request }) => {
-        const body = (await request.json().catch(() => ({}))) as {
-          idempotency_key?: string;
-        };
-        const isDup = body.idempotency_key === "duplicate";
-        receivedStatus = isDup ? 200 : 201;
-        return HttpResponse.json(
-          {
-            data: {
-              id: 50,
-              recipe: 5,
-              idempotency_key: body.idempotency_key,
-              synced_at: null,
-            },
-          },
-          { status: receivedStatus },
-        );
-      }),
-    );
-    const fav = await recipesApi.addFavorite(5, "duplicate");
-    expect(receivedStatus).toBe(200);
-    expect(fav.idempotencyKey).toBe("duplicate");
   });
 
   it("removeFavorite resolves on 204", async () => {

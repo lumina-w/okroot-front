@@ -3,7 +3,6 @@ import { mapUserProfileToUser } from "@/features/auth/mappers/userMapper";
 import type {
   AddTriggerPayload,
   AuthResponse,
-  ConfirmEmailPayload,
   LoginPayload,
   LogoutPayload,
   OnboardingPayload,
@@ -41,14 +40,6 @@ export const authApi = {
       body: payload,
       skipAuth: true,
     }).then(mapAuthEnvelope);
-  },
-
-  confirmEmail(payload: ConfirmEmailPayload): Promise<void> {
-    return request<void>(apiRoutes.auth.confirmEmail, {
-      method: "POST",
-      body: payload,
-      skipAuth: true,
-    });
   },
 
   login(payload: LoginPayload): Promise<AuthResponse> {

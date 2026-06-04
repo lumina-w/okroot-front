@@ -9,7 +9,6 @@ type CheckoutProvider = "mercadopago" | "stripe";
 export const apiRoutes = {
   auth: {
     register: "/auth/register/",
-    confirmEmail: "/auth/confirm-email/",
     login: "/auth/login/",
     refresh: "/auth/refresh/",
     logout: "/auth/logout/",
@@ -18,10 +17,6 @@ export const apiRoutes = {
     me: "/auth/me/",
     profile: "/auth/profile/",
     onboarding: "/auth/onboarding/",
-  },
-  meals: {
-    list: "/meals/",
-    detail: (id: string) => `/meals/${id}/`,
   },
   diary: {
     day: "/diary/day/",
@@ -38,6 +33,7 @@ export const apiRoutes = {
     favorite: (id: number) => `/recipes/${id}/favorite/`,
     shoppingList: "/recipes/shopping-list/",
     shoppingItems: "/recipes/shopping-list/items/",
+    shoppingItem: (id: number) => `/recipes/shopping-list/items/${id}/`,
   },
   scanner: {
     analyze: "/scanner/analyze/",
@@ -49,6 +45,7 @@ export const apiRoutes = {
     streak: "/insights/streak/",
     glycemic: "/insights/glycemic/",
     water: "/insights/water/",
+    shoppingList: "/insights/shopping-list/",
   },
   triggers: {
     list: "/auth/triggers/",

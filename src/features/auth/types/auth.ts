@@ -97,11 +97,6 @@ export interface LogoutPayload {
   refresh: string;
 }
 
-export interface ConfirmEmailPayload {
-  uid: string;
-  token: string;
-}
-
 export interface PasswordResetPayload {
   email: string;
 }

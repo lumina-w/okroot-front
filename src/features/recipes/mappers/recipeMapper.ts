@@ -3,6 +3,8 @@ import type {
   RecipeBackend,
   ShoppingList,
   ShoppingListBackend,
+  ShoppingListItem,
+  ShoppingListItemBackend,
 } from "@/features/recipes/types/recipes";
 
 export function mapRecipe(b: RecipeBackend): Recipe {
@@ -38,5 +40,16 @@ export function mapShoppingList(b: ShoppingListBackend): ShoppingList {
       recipeName: r.recipe_name,
       ingredientsFromRecipe: r.ingredients_from_recipe ?? [],
     })),
+  };
+}
+
+export function mapShoppingListItem(b: ShoppingListItemBackend): ShoppingListItem {
+  return {
+    id: b.id,
+    name: b.name,
+    quantity: b.quantity ?? null,
+    unit: b.unit ?? null,
+    category: b.category ?? null,
+    checked: b.checked ?? false,
   };
 }
