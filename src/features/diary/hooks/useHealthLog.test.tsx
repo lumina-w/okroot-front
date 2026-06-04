@@ -57,7 +57,7 @@ describe("useHealthLog", () => {
     await act(async () => {
       saved = await result.current.save({
         skinStatus: "moderate",
-        glucoseMgDl: "110",
+        glucoseMgDl: 110,
         energyLevel: 3,
       });
     });

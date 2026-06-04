@@ -56,6 +56,14 @@ export const MEAL_SLOT_TO_TYPE: Record<MealSlot, MealType> = {
   snack: "snack",
 };
 
+export function mealSlotFromType(type: MealType): MealSlot {
+  return (
+    (Object.entries(MEAL_SLOT_TO_TYPE) as [MealSlot, MealType][]).find(
+      ([, v]) => v === type,
+    )?.[0] ?? "almuerzo"
+  );
+}
+
 /* ── Recipes ──────────────────────────────────────────────── */
 
 export const RECIPE_DIFFICULTY_LABEL: Record<RecipeDifficulty, string> = {

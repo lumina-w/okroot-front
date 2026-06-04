@@ -1,7 +1,6 @@
 import { describe, expect, it, afterEach } from "vitest";
 
 import { connectivityManager } from "./connectivity";
-import { connectivityManager as legacyManager } from "./ConnectivityManager";
 
 afterEach(() => {
   // Restore to online so tests don't leak offline state into each other.
@@ -9,10 +8,6 @@ afterEach(() => {
 });
 
 describe("connectivityManager", () => {
-  it("ConnectivityManager re-exports the SAME singleton (no second listener set)", () => {
-    expect(legacyManager).toBe(connectivityManager);
-  });
-
   it("reflects window online/offline events (no init() needed)", () => {
     window.dispatchEvent(new Event("offline"));
     expect(connectivityManager.isOnline()).toBe(false);

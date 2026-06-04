@@ -67,6 +67,7 @@ export interface OnboardingPayload {
 
 /** Body for PATCH /auth/profile/ — all fields optional (partial update). */
 export interface ProfileUpdatePayload {
+  name?: string;
   is_celiaca?: boolean;
   is_diabetica?: boolean;
   is_lactosa?: boolean;
@@ -75,6 +76,7 @@ export interface ProfileUpdatePayload {
   weight_kg?: number | null;
   height_cm?: number | null;
   activity_level?: string;
+  prefer_local_ingredients?: boolean;
 }
 
 export interface RegisterResponse extends AuthTokens {
@@ -93,6 +95,21 @@ export interface RefreshResponse {
 
 export interface LogoutPayload {
   refresh: string;
+}
+
+export interface ConfirmEmailPayload {
+  uid: string;
+  token: string;
+}
+
+export interface PasswordResetPayload {
+  email: string;
+}
+
+export interface PasswordResetConfirmPayload {
+  uid: string;
+  token: string;
+  new_password: string;
 }
 
 /* ── Persisted auth ──────────────────────────────────────────── */

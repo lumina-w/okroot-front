@@ -130,7 +130,7 @@ export default function OnboardingPage() {
         setSubmitError(
           isApiError(err)
             ? err.message
-            : "No se pudo guardar tu configuración. Intentá de nuevo.",
+            : "No se pudo guardar tu configuración. Intenta de nuevo.",
         );
         setSubmitting(false);
         return;
@@ -211,10 +211,10 @@ export default function OnboardingPage() {
       {step === 0 && (
         <section aria-labelledby="ob-title-conditions">
           <h1 id="ob-title-conditions" className="t-display-lg m-0 mb-1.5">
-            ¿Qué condiciones manejás?
+            ¿Qué condiciones manejas?
           </h1>
           <p className="t-body-md text-muted m-0 mb-4">
-            Marcá todas las que apliquen. Las recetas se filtran solas.
+            Marca todas las que apliquen. Las recetas se filtran solas.
           </p>
           <div
             role="group"
@@ -267,10 +267,10 @@ export default function OnboardingPage() {
       {step === 2 && (
         <section aria-labelledby="ob-title-data">
           <h1 id="ob-title-data" className="t-display-lg m-0 mb-1.5">
-            Contanos sobre vos
+            Cuéntanos sobre ti
           </h1>
           <p className="t-body-md text-muted m-0 mb-4">
-            Para calcular tu TDEE. Podés cambiarlo después.
+            Para calcular tu TDEE. Puedes cambiarlo después.
           </p>
 
           <div className="flex flex-col gap-3">
@@ -336,10 +336,10 @@ export default function OnboardingPage() {
       {step === 3 && (
         <section aria-labelledby="ob-title-triggers">
           <h1 id="ob-title-triggers" className="t-display-lg m-0 mb-1.5">
-            ¿Otros ingredientes que evitás?
+            ¿Otros ingredientes que evitas?
           </h1>
           <p className="t-body-md text-muted m-0 mb-4">
-            Opcional. Podés agregar más desde tu perfil.
+            Opcional. Puedes agregar más desde tu perfil.
           </p>
 
           <div className="flex gap-2">
@@ -384,7 +384,7 @@ export default function OnboardingPage() {
                     type="button"
                     onClick={() => void removeTrigger(t.id)}
                     aria-label={`Eliminar ${t.ingredientName}`}
-                    className="text-no font-sans font-semibold text-body-sm p-1 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-no"
+                    className="p-2 min-w-[44px] min-h-[44px] flex items-center justify-center text-no font-sans font-semibold text-body-sm rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-no"
                   >
                     ✕
                   </button>

@@ -547,4 +547,96 @@ export const handlers = [
   http.post(`${API_BASE_URL}/payments/checkout/stripe/`, () =>
     HttpResponse.json({ checkout_url: "https://stripe.example/cs_test_123" }),
   ),
+
+  /* ── Market ─────────────────────────────────────────────── */
+
+  http.get(`${API_BASE_URL}/market/`, ({ request }) => {
+    const unauth = requireAuth(request);
+    if (unauth) return unauth;
+    return HttpResponse.json({
+      data: {
+        id: 1,
+        date: "2026-06-04",
+        user: 1,
+        items: [
+          { id: 1, name: "Pechuga de pollo", quantity: 1, unit: "kg", category: "proteinas", is_rotative: false, rotation_index: null, bought: false, source: "ai" },
+          { id: 2, name: "Plátanos", quantity: 6, unit: "unidades", category: "frutas", is_rotative: true, rotation_index: 0, bought: true, source: "ai" },
+          { id: 3, name: "Arroz integral", quantity: 1, unit: "kg", category: "cereales", is_rotative: false, rotation_index: null, bought: false, source: "user" },
+        ],
+      },
+    });
+  }),
+
+  http.post(`${API_BASE_URL}/market/regenerate/`, ({ request }) => {
+    const unauth = requireAuth(request);
+    if (unauth) return unauth;
+    return HttpResponse.json({
+      data: {
+        id: 2,
+        date: "2026-06-04",
+        user: 1,
+        items: [
+          { id: 4, name: "Salmón", quantity: 500, unit: "g", category: "proteinas", is_rotative: false, rotation_index: null, bought: false, source: "ai" },
+          { id: 5, name: "Espinacas", quantity: 1, unit: "manojo", category: "verduras", is_rotative: true, rotation_index: 1, bought: false, source: "ai" },
+        ],
+      },
+    });
+  }),
+
+  http.get(`${API_BASE_URL}/market/base/`, ({ request }) => {
+    const unauth = requireAuth(request);
+    if (unauth) return unauth;
+    return HttpResponse.json({
+      data: [
+        { id: 1, name: "Pechuga de pollo", category: "proteinas" },
+        { id: 2, name: "Arroz integral", category: "cereales" },
+        { id: 3, name: "Plátanos", category: "frutas" },
+      ],
+    });
+  }),
+
+  http.post(`${API_BASE_URL}/market/items/`, async ({ request }) => {
+    const unauth = requireAuth(request);
+    if (unauth) return unauth;
+    const body = (await request.json()) as Record<string, unknown>;
+    return HttpResponse.json({
+      data: {
+        id: 10,
+        name: body.name ?? "Nuevo ítem",
+        quantity: body.quantity ?? null,
+        unit: body.unit ?? null,
+        category: body.category ?? "otros",
+        is_rotative: body.is_rotative ?? false,
+        rotation_index: null,
+        bought: false,
+        source: "user",
+      },
+    }, { status: 201 });
+  }),
+
+  http.patch(`${API_BASE_URL}/market/items/:id/`, async ({ params, request }) => {
+    const unauth = requireAuth(request);
+    if (unauth) return unauth;
+    const body = (await request.json()) as Record<string, unknown>;
+    return HttpResponse.json({
+      data: {
+        id: Number(params.id),
+        name: body.name ?? "Item actualizado",
+        quantity: body.quantity ?? null,
+        unit: body.unit ?? null,
+        category: body.category ?? null,
+        is_rotative: body.is_rotative ?? false,
+        rotation_index: null,
+        bought: body.bought ?? false,
+        source: "user",
+      },
+    });
+  }),
+
+  http.delete(`${API_BASE_URL}/market/items/:id/`, ({ params }) => {
+    if (String(params.id) === "666") {
+      return HttpResponse.json({ detail: "Forbidden" }, { status: 403 });
+    }
+    return new HttpResponse(null, { status: 204 });
+  }),
 ];

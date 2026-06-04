@@ -85,7 +85,7 @@ export default function ShoppingList() {
 
         {!loading && visible.length === 0 && (
           <p className="py-8 text-center font-sans text-body-md text-muted">
-            Todavía no tenés items en tu lista.
+            Todavía no tienes items en tu lista.
           </p>
         )}
 

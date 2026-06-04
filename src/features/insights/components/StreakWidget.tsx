@@ -9,7 +9,7 @@ interface StreakWidgetProps {
 function formatDate(iso: string | null | undefined): string {
   if (!iso) return "—";
   try {
-    return new Intl.DateTimeFormat("es-AR", {
+    return new Intl.DateTimeFormat("es-CO", {
       day: "numeric",
       month: "short",
     }).format(new Date(`${iso}T00:00:00`));

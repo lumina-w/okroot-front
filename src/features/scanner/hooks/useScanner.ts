@@ -7,7 +7,7 @@ import {
 
 import { isApiError } from "@/shared/api";
 import { scannerApi } from "@/features/scanner/api/scannerApi";
-import { connectivityManager } from "@/shared/connectivity/ConnectivityManager";
+import { connectivityManager } from "@/shared/connectivity/connectivity";
 import { saveScanToCache, savePendingOp } from "@/shared/db/db";
 import {
   assessImageQuality,

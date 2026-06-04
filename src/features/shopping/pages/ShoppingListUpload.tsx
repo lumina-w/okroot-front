@@ -33,7 +33,7 @@ export default function ShoppingListUpload() {
       setTimeout(() => navigate("/lista", { replace: true }), 900);
     } catch {
       setToast({
-        message: "No se pudieron agregar los items. Probá de nuevo.",
+        message: "No se pudieron agregar los items. Prueba de nuevo.",
         variant: "error",
       });
       setSubmitting(false);
@@ -52,7 +52,7 @@ export default function ShoppingListUpload() {
 
       <div className="flex flex-col gap-5 px-6 pt-6">
         <p className="m-0 font-sans text-body-md text-muted">
-          Subí un CSV con tus items. Validamos formato, cantidades y categorías
+          Sube un CSV con tus items. Validamos formato, cantidades y categorías
           antes de agregarlos.
         </p>
 

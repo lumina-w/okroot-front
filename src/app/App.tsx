@@ -14,6 +14,7 @@ import { recipesRoutes } from "@/features/recipes/routes";
 import { shoppingRoutes } from "@/features/shopping/routes";
 import { insightsRoutes } from "@/features/insights/routes";
 import { paymentsRoutes } from "@/features/payments/routes";
+import { marketRoutes } from "@/features/market/routes";
 import { sharedRoutes } from "@/shared/routes";
 
 function FullPageSpinner() {
@@ -48,6 +49,7 @@ const routes: RouteObject[] = [
       ...shoppingRoutes,
       ...insightsRoutes,
       ...paymentsRoutes,
+      ...marketRoutes,
       ...sharedRoutes,
 
       // Back-compat: old /pro route now points at the upgrade flow

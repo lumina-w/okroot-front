@@ -28,7 +28,7 @@ export default function PrivacyPage() {
             1. Información que recopilamos
           </h2>
           <p className="m-0">
-            Recopilamos datos que vos nos proporcionás directamente: email,
+            Recopilamos datos que nos proporcionas directamente: email,
             nombre, condiciones alimentarias, objetivo nutricional y datos
             físicos (edad, peso, altura, nivel de actividad). También
             recopilamos datos de uso generados al interactuar con la app.
@@ -89,8 +89,8 @@ export default function PrivacyPage() {
             5. Tus derechos
           </h2>
           <p className="m-0">
-            Tenés derecho a acceder, rectificar o eliminar tus datos personales
-            en cualquier momento. Para ejercer estos derechos, escribinos a{" "}
+            Tienes derecho a acceder, rectificar o eliminar tus datos personales
+            en cualquier momento. Para ejercer estos derechos, escríbenos a{" "}
             <a
               href="mailto:privacidad@luminaw.app"
               className="text-violet underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet rounded"
@@ -123,7 +123,7 @@ export default function PrivacyPage() {
             7. Menores de edad
           </h2>
           <p className="m-0">
-            Root no está dirigido a personas menores de 13 años. Si sos menor de
+            Root no está dirigido a personas menores de 13 años. Si eres menor de
             esa edad, por favor no uses la aplicación.
           </p>
         </section>

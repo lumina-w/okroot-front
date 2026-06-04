@@ -18,7 +18,7 @@ import {
   mealEntryToBackend,
   todayIsoDate,
 } from "@/features/diary/mappers/diaryMapper";
-import { connectivityManager } from "@/shared/connectivity/ConnectivityManager";
+import { connectivityManager } from "@/shared/connectivity/connectivity";
 import type { ApiError } from "@/shared/types/http";
 import type {
   CreateMealEntryPayload,

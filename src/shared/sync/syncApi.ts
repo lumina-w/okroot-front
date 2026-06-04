@@ -3,18 +3,18 @@ import type { PendingOp } from "@/shared/types/sync";
 
 export const SYNC_BATCH_MAX = 100;
 
-interface BatchSyncItem {
+export interface BatchSyncItem {
   index: number;
   idempotency_key?: string;
   result?: { id?: number | string | null; [key: string]: unknown } | null;
 }
 
-interface BatchSyncError {
+export interface BatchSyncError {
   index: number;
   error?: string;
 }
 
-interface BatchSyncResponse {
+export interface BatchSyncResponse {
   synced: BatchSyncItem[];
   failed: BatchSyncError[];
 }

@@ -36,6 +36,7 @@ export interface ScanEntry {
   hidden_ingredients?: string[];
   suggested_complements?: string[];
   macros?: ScanMacros | null;
+  tokens_used?: number;
   scanned_at?: string;
   created_at?: string;
   image_url?: string | null;
@@ -44,7 +45,7 @@ export interface ScanEntry {
 
 export interface AnalyzeRequest {
   image_base64: string;
-  media_type: "image/jpeg" | "image/png" | "image/webp";
+  media_type?: "image/jpeg" | "image/png" | "image/webp";
   idempotency_key?: string | null;
 }
 

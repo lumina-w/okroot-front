@@ -193,6 +193,12 @@ export default function ProfilePage() {
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
 
+  useEffect(() => {
+    if (!saved) return;
+    const timer = setTimeout(() => setSaved(false), 2500);
+    return () => clearTimeout(timer);
+  }, [saved]);
+
   // /auth/me/ can resolve AFTER mount (boot refetch). Fill the form once the
   // canonical profile arrives — otherwise fields stay empty and a save would
   // overwrite the backend with nulls.
@@ -248,7 +254,6 @@ export default function ProfilePage() {
       });
       setUser(updated);
       setSaved(true);
-      setTimeout(() => setSaved(false), 2500);
     } catch (err) {
       setSaveError(
         isApiError(err) ? err.message : "No se pudieron guardar los cambios.",
@@ -408,7 +413,7 @@ export default function ProfilePage() {
                     onClick={() => void removeTrigger(t.id)}
                     disabled={isRemovingTrigger}
                     aria-label={`Eliminar ${t.ingredientName}`}
-                    className="p-1.5 rounded-md text-no font-sans font-semibold text-body-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-no disabled:opacity-50"
+                    className="p-2 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-md text-no font-sans font-semibold text-body-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-no disabled:opacity-50"
                   >
                     ✕
                   </button>

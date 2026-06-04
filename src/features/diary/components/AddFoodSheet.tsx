@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 
 import { Sheet, Button, Input } from "@/shared/ui";
-import { useScannerStore } from "@/features/scanner/stores/scanner";
+import { useRecentScans } from "@/shared/hooks/useRecentScans";
 import { useDiary } from "@/features/diary/hooks/useDiary";
 import { mealTypeFromSlot } from "@/features/diary/mappers/diaryMapper";
 import { isApiError } from "@/shared/api";
@@ -40,7 +40,7 @@ export function AddFoodSheet({
   const [tab, setTab] = useState<Tab>("historial");
   const [submitError, setSubmitError] = useState<string | null>(null);
 
-  const history = useScannerStore((s) => s.history);
+  const history = useRecentScans();
   const { addMeal, isAddingMeal } = useDiary(date);
 
   const {

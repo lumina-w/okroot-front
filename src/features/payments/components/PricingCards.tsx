@@ -2,10 +2,8 @@ import { Check } from "lucide-react";
 
 import { Card, Pill } from "@/shared/ui";
 import { CheckoutButton } from "@/features/payments/components/CheckoutButton";
-import type {
-  CheckoutProvider,
-  PricingPlan,
-} from "@/features/payments/types/payments";
+import type { CheckoutProvider } from "@/features/payments/types/payments";
+import type { PricingPlan } from "@/features/payments/constants";
 
 /** Format an amount from the backend; never hardcode the number. */
 function formatPrice(amount: number, currency: string): string {
@@ -113,7 +111,7 @@ export function PricingCards({
 
         {isPro ? (
           <div className="rounded-xl border-hairline bg-ok-bg px-4 py-3 text-center font-sans text-body-sm font-semibold text-ok-text">
-            Ya tenés Root Pro. ¡Gracias!
+            Ya tienes Root Pro. ¡Gracias!
           </div>
         ) : (
           <div className="flex flex-col gap-2 pt-1">
@@ -130,7 +128,7 @@ export function PricingCards({
               disabled={pendingProvider !== null}
             />
             <p className="m-0 text-center font-sans text-caption text-muted">
-              Pago seguro vía MercadoPago o Stripe. Cancelá cuando quieras.
+              Pago seguro vía MercadoPago o Stripe. Cancela cuando quieras.
             </p>
           </div>
         )}

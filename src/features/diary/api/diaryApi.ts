@@ -1,4 +1,4 @@
-import { request, apiRoutes, isApiError } from "@/shared/api";
+import { request, apiRoutes, isApiError, unwrapData } from "@/shared/api";
 import {
   mapDayLog,
   mapHealthLog,
@@ -39,20 +39,20 @@ export const diaryApi = {
       ...mealEntryToBackend(payload),
       ...(idempotencyKey ? { idempotency_key: idempotencyKey } : {}),
     };
-    return request<{ data: MealEntryBackend }>(apiRoutes.diary.entries, {
+    return request<unknown>(apiRoutes.diary.entries, {
       method: "POST",
       body,
-    }).then((r) => mapMealEntry(r.data));
+    }).then((r) => mapMealEntry(unwrapData<MealEntryBackend>(r)));
   },
 
   updateMealEntry(
     id: number,
     payload: UpdateMealEntryPayload,
   ): Promise<MealEntry> {
-    return request<{ data: MealEntryBackend }>(apiRoutes.diary.entry(id), {
+    return request<unknown>(apiRoutes.diary.entry(id), {
       method: "PATCH",
       body: mealEntryToBackend(payload),
-    }).then((r) => mapMealEntry(r.data));
+    }).then((r) => mapMealEntry(unwrapData<MealEntryBackend>(r)));
   },
 
   deleteMealEntry(id: number): Promise<void> {
@@ -84,9 +84,9 @@ export const diaryApi = {
   },
 
   saveHealthLog(payload: SaveHealthLogPayload): Promise<DailyHealthLog> {
-    return request<{ data: DailyHealthLogBackend }>(apiRoutes.diary.health, {
+    return request<unknown>(apiRoutes.diary.health, {
       method: "POST",
       body: healthLogPayloadToBackend(payload),
-    }).then((r) => mapHealthLog(r.data));
+    }).then((r) => mapHealthLog(unwrapData<DailyHealthLogBackend>(r)));
   },
 };

@@ -4,8 +4,6 @@ import type {
   CheckoutProvider,
   CheckoutResponse,
   CheckoutResponseBackend,
-  PricingPlan,
-  PricingPlanBackend,
   Subscription,
   SubscriptionBackend,
 } from "@/features/payments/types/payments";
@@ -26,37 +24,12 @@ function mapSubscription(b: SubscriptionBackend): Subscription {
   };
 }
 
-function mapPricingPlan(b: PricingPlanBackend): PricingPlan {
-  return {
-    id: b.id === "pro" ? "pro" : "free",
-    name: b.name,
-    amount: Number(b.price_amount ?? b.amount ?? 0),
-    currency: b.price_currency ?? b.currency ?? "USD",
-    interval: b.interval ?? null,
-    features: Array.isArray(b.features) ? b.features : [],
-  };
-}
-
 export const paymentsApi = {
   /** Current plan/status. Envelope-tolerant ({ data } or raw). */
   getSubscription(): Promise<Subscription> {
     return request<unknown>(apiRoutes.payments.subscription, {
       method: "GET",
     }).then((r) => mapSubscription(unwrapData<SubscriptionBackend>(r)));
-  },
-
-  /** Pricing table from the backend — the only source of truth for price. */
-  getPlans(): Promise<PricingPlan[]> {
-    return request<unknown>(apiRoutes.payments.plans, { method: "GET" }).then(
-      (r) => {
-        const container = unwrapData<unknown>(r);
-        const arr =
-          container && typeof container === "object" && "plans" in container
-            ? (container as { plans: PricingPlanBackend[] }).plans
-            : (container as PricingPlanBackend[]);
-        return Array.isArray(arr) ? arr.map(mapPricingPlan) : [];
-      },
-    );
   },
 
   /** Create a hosted-checkout session; returns the external URL to redirect to. */

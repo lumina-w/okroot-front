@@ -44,7 +44,7 @@ describe("PaymentSuccess", () => {
     renderAt("/payments/success?session_id=cs_test_123");
 
     await waitFor(() =>
-      expect(screen.getByText(/Ya sos Pro/i)).toBeInTheDocument(),
+      expect(screen.getByText(/Ya eres Pro/i)).toBeInTheDocument(),
     );
     expect(useSubscriptionStore.getState().plan).toBe("pro");
   });

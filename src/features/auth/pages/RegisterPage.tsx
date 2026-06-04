@@ -4,7 +4,7 @@ import { z } from "zod";
 import { Link, useNavigate } from "react-router-dom";
 import { ChevronLeft, ArrowRight } from "lucide-react";
 
-import { Button, Input } from "@/shared/ui";
+import { Button, Input, PasswordInput } from "@/shared/ui";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { usePageTitle } from "@/shared/lib/usePageTitle";
 import { isApiError } from "@/shared/api";
@@ -108,17 +108,15 @@ export default function RegisterPage() {
           error={errors.email?.message}
           {...register("email")}
         />
-        <Input
+        <PasswordInput
           label="Contraseña"
-          type="password"
           placeholder="Mínimo 8 caracteres"
           autoComplete="new-password"
           error={errors.password?.message}
           {...register("password")}
         />
-        <Input
+        <PasswordInput
           label="Confirmar contraseña"
-          type="password"
           placeholder="Repetí la contraseña"
           autoComplete="new-password"
           error={errors.confirmPassword?.message}
@@ -154,7 +152,7 @@ export default function RegisterPage() {
 
       <div className="flex-1" aria-hidden="true" />
       <p className="font-sans text-caption text-muted text-center m-0">
-        Al crear cuenta aceptás los{" "}
+        Al crear cuenta aceptas los{" "}
         <Link
           to="/terms"
           className="text-violet font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet rounded"

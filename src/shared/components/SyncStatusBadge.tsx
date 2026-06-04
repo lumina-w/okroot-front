@@ -28,6 +28,7 @@ export function SyncStatusBadge() {
   useEffect(() => {
     let cancelled = false;
     const refresh = async () => {
+      if (document.hidden) return;
       try {
         const [p, f] = await Promise.all([
           countPendingOps("pending"),
@@ -105,7 +106,7 @@ export function SyncStatusBadge() {
           type="button"
           onClick={() => void syncManager.syncAll()}
           className="inline-flex items-center gap-1 font-sans text-caption font-medium text-cream cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet rounded"
-          aria-label={`${failed} operaciones fallidas. Tocá para reintentar.`}
+          aria-label={`${failed} operaciones fallidas. Toca para reintentar.`}
         >
           <AlertCircle size={12} strokeWidth={1.8} aria-hidden="true" />
           {failed}

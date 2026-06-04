@@ -11,7 +11,7 @@ const VERDICT_PILL: Record<
   ScanVerdict,
   { label: string; variant: PillVariant }
 > = {
-  ok: { label: "Podés comerlo", variant: "ok" },
+  ok: { label: "Puedes comerlo", variant: "ok" },
   caution: { label: "Tener cuidado", variant: "caution" },
   no: { label: "No recomendado", variant: "no" },
   unknown: { label: "Sin determinar", variant: "condition" },
@@ -20,7 +20,7 @@ const VERDICT_PILL: Record<
 function formatDate(iso?: string): string {
   if (!iso) return "";
   try {
-    return new Intl.DateTimeFormat("es-AR", {
+    return new Intl.DateTimeFormat("es-CO", {
       day: "numeric",
       month: "short",
       hour: "2-digit",
@@ -57,7 +57,7 @@ export default function ScanHistoryPage() {
             role="alert"
             className="text-body-sm text-red-700 bg-red-50 border border-red-200 rounded-md px-3 py-2"
           >
-            No pudimos cargar tu historial. Revisá tu conexión e intentá de
+            No pudimos cargar tu historial. Revisa tu conexión e intenta de
             nuevo.
           </div>
         )}
@@ -112,7 +112,7 @@ export default function ScanHistoryPage() {
                 onClick={() => void remove(s.id)}
                 disabled={isRemoving}
                 aria-label={`Eliminar escaneo de ${s.product_name?.trim() || "producto"}`}
-                className="shrink-0 px-2 text-no"
+                className="shrink-0 p-2 min-w-[44px] min-h-[44px] flex items-center justify-center text-no"
               >
                 <Trash2 size={18} strokeWidth={1.8} aria-hidden="true" />
               </Button>

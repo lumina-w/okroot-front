@@ -15,7 +15,6 @@ and applies in full here.
   folder, and never import one feature from another (see AGENTS.md → Hard rules).
 - HTTP uses the `request()` wrapper in `@/shared/api`; there is no axios. Endpoint
   paths live in `@/shared/api/routes.ts`.
-- UI copy is Spanish (es-AR); code, comments, and docs are English.
+- UI copy is Spanish (es-CO); code, comments, and docs are English.
 - Design system reference: `.claude/skills/root-design/` (invocable as the
   `root-design` skill).
-- Current repository state, features, and known gaps: [docs/REPO-STATUS.md](./docs/REPO-STATUS.md).

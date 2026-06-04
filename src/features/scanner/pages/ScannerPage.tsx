@@ -12,10 +12,10 @@ import {
 
 import { MainLayout } from "@/shared/layout/MainLayout";
 import { Header, Pill, Spinner, Button } from "@/shared/ui";
-import { UpgradePrompt } from "@/features/payments/components/UpgradePrompt";
+import { UpgradePrompt } from "@/shared/components/UpgradePrompt";
 import { useAuthStore } from "@/features/auth/stores/auth";
 import { useScanner } from "@/features/scanner/hooks/useScanner";
-import { useSubscription } from "@/features/payments/hooks/useSubscription";
+import { useScanQuota } from "@/shared/hooks/useScanQuota";
 import { isApiError } from "@/shared/api";
 import { usePageTitle } from "@/shared/lib/usePageTitle";
 import type {
@@ -38,7 +38,7 @@ const VERDICT_CONFIG: Record<
     bar: "#10b981",
     topBg: "#ecfdf5",
     textColor: "#047857",
-    label: "Podés comerlo",
+    label: "Puedes comerlo",
     Icon: CheckCircle,
   },
   caution: {
@@ -91,9 +91,9 @@ function errorMessage(err: unknown): string {
       return "Alcanzaste el límite mensual de escaneos del plan Free. Se renueva a fin de mes.";
     if (err.status === 400) return `Imagen inválida: ${err.message}`;
     if (err.status === 401)
-      return "Tu sesión expiró. Iniciá sesión nuevamente.";
+      return "Tu sesión expiró. Inicia sesión nuevamente.";
     if (err.status === 503)
-      return "Servicio no disponible. Intentá en un rato.";
+      return "Servicio no disponible. Intenta en un rato.";
     return err.message;
   }
   return "Error inesperado al analizar la imagen.";
@@ -103,7 +103,7 @@ export default function ScannerPage() {
   usePageTitle("Escáner");
   const user = useAuthStore((s) => s.user);
   const { analyze, result, isPending, error, reset } = useScanner();
-  const { isPro, scanLimit, scansUsed, scansRemaining } = useSubscription();
+  const { isPro, scanLimit, scansUsed, scansRemaining } = useScanQuota();
 
   const cameraRef = useRef<HTMLInputElement>(null);
   const uploadRef = useRef<HTMLInputElement>(null);
@@ -221,7 +221,7 @@ export default function ScannerPage() {
             </div>
             <div className="text-center">
               <p className="font-display font-semibold text-display-sm text-text m-0">
-                Escaneá una etiqueta
+                Escanea una etiqueta
               </p>
               <p className="font-sans text-caption text-muted m-0 mt-1">
                 .jpg, .png o .webp · máx. 5MB

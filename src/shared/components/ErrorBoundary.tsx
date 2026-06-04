@@ -36,7 +36,7 @@ export class ErrorBoundary extends Component<Props, State> {
       <div className="min-h-dvh bg-cream flex items-center justify-center p-6">
         <div className="max-w-sm w-full flex flex-col gap-4">
           <Alert variant="destructive">
-            Algo salió mal. Por favor, recargá la página.
+            Algo salió mal. Por favor, recarga la página.
           </Alert>
           <Button onClick={this.handleReload} className="w-full">
             Recargar

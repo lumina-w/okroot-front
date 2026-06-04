@@ -5,11 +5,8 @@ import { Heart, Clock, ChefHat, Check } from "lucide-react";
 import { BackButton, Button, Sheet, Pill, Spinner } from "@/shared/ui";
 import { MEAL_TYPE_LABEL } from "@/shared/lib/constants";
 import { useRecipeDetail } from "@/features/recipes/hooks/useRecipeDetail";
-import { useDiary } from "@/features/diary/hooks/useDiary";
-import {
-  mealSlotFromType,
-  todayIsoDate,
-} from "@/features/diary/mappers/diaryMapper";
+import { useAddMeal } from "@/shared/hooks/useAddMeal";
+import { mealSlotFromType } from "@/shared/lib/constants";
 import { isApiError } from "@/shared/api";
 import { usePageTitle } from "@/shared/lib/usePageTitle";
 import type { MealSlot } from "@/shared/types";
@@ -37,7 +34,7 @@ export default function RecetaDetailPage() {
 
   const { recipe, isLoading, error, toggleFavorite, isTogglingFavorite } =
     useRecipeDetail(id);
-  const { addMeal } = useDiary(todayIsoDate());
+  const { addMeal } = useAddMeal();
 
   usePageTitle(recipe?.name ?? "Receta");
 
@@ -136,10 +133,13 @@ export default function RecetaDetailPage() {
                 src={recipe.imageUrl}
                 alt={recipe.name}
                 className="w-full max-h-60 object-cover rounded-xl border-hairline"
+                onError={(e) => {
+                  e.currentTarget.style.display = "none";
+                }}
               />
             ) : (
               <div
-                className="w-20 h-20 rounded-xl grid place-items-center text-[44px] border-hairline"
+                className="w-full h-40 rounded-xl grid place-items-center text-[64px] border-hairline"
                 style={{ background: "rgba(237, 232, 248, 0.55)" }}
                 aria-hidden="true"
               >
@@ -230,7 +230,7 @@ export default function RecetaDetailPage() {
             ))}
           </div>
 
-          {recipe.ingredients.length > 0 && (
+          {recipe.ingredients.length > 0 ? (
             <section aria-labelledby="ingredients-title">
               <h2
                 id="ingredients-title"
@@ -257,9 +257,15 @@ export default function RecetaDetailPage() {
                 ))}
               </ul>
             </section>
+          ) : (
+            <div className="bg-white rounded-xl border-hairline px-4 py-3">
+              <p className="font-sans text-body-sm text-muted m-0">
+                Los ingredientes estarán disponibles próximamente.
+              </p>
+            </div>
           )}
 
-          {recipe.steps.length > 0 && (
+          {recipe.steps.length > 0 ? (
             <section aria-labelledby="steps-title">
               <h2
                 id="steps-title"
@@ -286,6 +292,12 @@ export default function RecetaDetailPage() {
                 ))}
               </ol>
             </section>
+          ) : (
+            <div className="bg-white rounded-xl border-hairline px-4 py-3">
+              <p className="font-sans text-body-sm text-muted m-0">
+                Los pasos de preparación estarán disponibles próximamente.
+              </p>
+            </div>
           )}
 
           {addError && (

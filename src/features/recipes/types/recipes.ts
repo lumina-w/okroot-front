@@ -1,4 +1,4 @@
-import type { MealType } from "@/features/diary/types/diary";
+import type { MealType } from "@/shared/types";
 
 export type RecipeDifficulty = "easy" | "medium";
 

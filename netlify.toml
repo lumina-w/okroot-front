@@ -34,7 +34,7 @@
     Referrer-Policy          = "strict-origin-when-cross-origin"
     Permissions-Policy       = "camera=(self), microphone=(), geolocation=()"
     Strict-Transport-Security = "max-age=31536000; includeSubDomains; preload"
-    Content-Security-Policy  = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://root-api.wavival.dev; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests"
+    Content-Security-Policy  = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://root-api.wavival.dev https://*.root-api.wavival.dev; connect-src 'self' https://root-api.wavival.dev; worker-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests"
 
 # index.html must always come from the network so deployed HTML
 # never points at stale hashed assets.
@@ -49,8 +49,3 @@
   [headers.values]
     Cache-Control = "public, immutable, max-age=31536000"
 
-# PWA manifest + icons should refresh more eagerly than hashed assets.
-[[headers]]
-  for = "/root/manifest.json"
-  [headers.values]
-    Cache-Control = "public, max-age=3600"

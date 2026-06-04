@@ -16,7 +16,7 @@ import { useRecipes } from "@/features/recipes/hooks/useRecipes";
 import { isApiError } from "@/shared/api";
 import { usePageTitle } from "@/shared/lib/usePageTitle";
 import { cn } from "@/shared/lib/utils";
-import type { MealType } from "@/features/diary/types/diary";
+import type { MealType } from "@/shared/types";
 import type {
   RecipeDifficulty,
   RecipeFilters,
@@ -419,6 +419,9 @@ export default function RecetasPage() {
                       src={recipe.imageUrl}
                       alt=""
                       className="w-12 h-12 rounded-xl object-cover border-hairline shrink-0"
+                      onError={(e) => {
+                        e.currentTarget.style.display = "none";
+                      }}
                     />
                   ) : (
                     <div
@@ -454,7 +457,7 @@ export default function RecetasPage() {
                         : `Guardar ${recipe.name} en favoritos`
                     }
                     aria-pressed={recipe.isFavorited}
-                    className="p-1 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet disabled:opacity-50"
+                    className="p-2 min-w-[44px] min-h-[44px] flex items-center justify-center rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet disabled:opacity-50"
                   >
                     <Heart
                       size={20}

@@ -176,19 +176,19 @@ describe("diaryApi", () => {
     const log = await diaryApi.saveHealthLog({
       date: "2026-05-19",
       skinStatus: "mild",
-      glucoseMgDl: "110",
+      glucoseMgDl: 110,
       energyLevel: 3,
       notes: "Día normal",
     });
     expect(received).toEqual({
       date: "2026-05-19",
       skin_status: "mild",
-      glucose_mg_dl: "110",
+      glucose_mg_dl: 110,
       energy_level: 3,
       notes: "Día normal",
     });
     expect(log.skinStatus).toBe("mild");
-    expect(log.glucoseMgDl).toBe("110");
+    expect(log.glucoseMgDl).toBe(110);
   });
 
   it("getHealthWeek returns mapped days + avgGlucose", async () => {

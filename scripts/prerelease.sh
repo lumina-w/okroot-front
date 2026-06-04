@@ -18,7 +18,7 @@ pnpm exec tsc --noEmit -p tsconfig.app.json
 green "  ok"
 
 bold "Linting (src/)"
-pnpm exec eslint src --ext ts,tsx --report-unused-disable-directives --max-warnings 0
+pnpm exec eslint src --report-unused-disable-directives --max-warnings 0
 green "  ok"
 
 bold "Testing"

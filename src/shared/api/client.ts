@@ -14,7 +14,7 @@ export { normalizeError } from "@/shared/api/errorNormalizer";
 export type { NormalizedError } from "@/shared/api/errorNormalizer";
 
 export const API_BASE_URL: string =
-  import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000/api";
+  import.meta.env.VITE_API_BASE_URL ?? "https://root-api.wavival.dev/api";
 
 /* ── Token providers (set by auth store) ──────────────────────── */
 
@@ -50,12 +50,12 @@ function statusToCode(status: number): ApiErrorCode {
 
 function statusToMessage(status: number, fallback?: string): string {
   if (status === 400)
-    return fallback ?? "Datos inválidos. Revisá el formulario.";
+    return fallback ?? "Datos inválidos. Revisa el formulario.";
   if (status === 401) return "Credenciales inválidas.";
-  if (status === 403) return "No tenés permiso para hacer esto.";
+  if (status === 403) return "No tienes permiso para hacer esto.";
   if (status === 404) return "Recurso no encontrado.";
-  if (status === 429) return "Demasiados intentos. Probá en un rato.";
-  if (status >= 500) return "Error del servidor. Intentá de nuevo.";
+  if (status === 429) return "Demasiados intentos. Prueba en un rato.";
+  if (status >= 500) return "Error del servidor. Intenta de nuevo.";
   return fallback ?? "Ocurrió un error inesperado.";
 }
 

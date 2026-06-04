@@ -6,6 +6,7 @@ export { Pill } from "./Pill";
 export { Card } from "./Card";
 export { Button } from "./Button";
 export { Input } from "./Input";
+export { PasswordInput } from "./PasswordInput";
 export { Header } from "./Header";
 export { BottomNav } from "./BottomNav";
 export { VerdictCard } from "./VerdictCard";
@@ -14,7 +15,6 @@ export { MealAccordion } from "./MealAccordion";
 export { Sheet } from "./Sheet";
 export { BackButton } from "./BackButton";
 export { Alert } from "./Alert";
-export { SyncStatusBadge } from "./SyncStatusBadge";
 export { Toast } from "./Toast";
 
 export type { ButtonVariant } from "./Button";

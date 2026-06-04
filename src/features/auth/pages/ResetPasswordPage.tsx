@@ -7,6 +7,7 @@ import { CheckCircle } from "lucide-react";
 
 import { BrandMark, Button, Input, BackButton } from "@/shared/ui";
 import { usePageTitle } from "@/shared/lib/usePageTitle";
+import { authApi } from "@/features/auth/api/authApi";
 
 const schema = z.object({
   email: z.string().email("Ingresá un email válido"),
@@ -26,7 +27,7 @@ export default function ResetPasswordPage() {
   } = useForm<FormData>({ resolver: zodResolver(schema) });
 
   const onSubmit = async (data: FormData) => {
-    await new Promise((r) => setTimeout(r, 800));
+    await authApi.passwordReset({ email: data.email });
     setSentEmail(data.email);
     setSent(true);
   };
@@ -90,12 +91,12 @@ export default function ResetPasswordPage() {
           </div>
           <div>
             <h1 className="font-display font-semibold text-display-lg text-deep m-0 mb-2 leading-[1.15]">
-              Revisá tu email
+              Revisa tu email
             </h1>
             <p className="font-sans text-body-md text-muted m-0">
               Enviamos un enlace a{" "}
               <strong className="font-semibold text-text">{sentEmail}</strong>.
-              Si no lo encontrás, revisá la carpeta de spam.
+              Si no lo encuentras, revisa la carpeta de spam.
             </p>
           </div>
           <Link

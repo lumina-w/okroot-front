@@ -23,7 +23,7 @@ const VERDICT_CONFIG: Record<Verdict, VerdictConfig> = {
     bar: "#10b981",
     topBg: "#ecfdf5",
     textColor: "#047857",
-    label: "Podés comerlo",
+    label: "Puedes comerlo",
     Icon: CheckCircle,
   },
   caution: {

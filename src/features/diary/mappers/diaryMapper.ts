@@ -20,6 +20,8 @@ export function mapMealEntry(b: MealEntryBackend): MealEntry {
     date: b.date,
     mealType: b.meal_type,
     foodName: b.food_name,
+    quantity: b.quantity ?? null,
+    unit: b.unit ?? null,
     estimatedCalories: b.estimated_calories ?? null,
     proteinG: b.protein_g ?? null,
     carbsG: b.carbs_g ?? null,
@@ -85,6 +87,8 @@ export function mealEntryToBackend(
   const out: Record<string, unknown> = {};
   if (p.mealType !== undefined) out.meal_type = p.mealType;
   if (p.foodName !== undefined) out.food_name = p.foodName;
+  if (p.quantity !== undefined) out.quantity = p.quantity;
+  if (p.unit !== undefined) out.unit = p.unit;
   if (p.date !== undefined) out.date = p.date;
   if (p.estimatedCalories !== undefined)
     out.estimated_calories = p.estimatedCalories;
@@ -109,6 +113,16 @@ export function healthLogPayloadToBackend(
   return out;
 }
 
+/* ── Re-exported shared utilities (kept for backward compat) ── */
+
+export {
+  todayIsoDate,
+  addDaysIso,
+  mondayOfIso,
+  isCurrentWeek,
+} from "@/shared/lib/dateUtils";
+export { mealSlotFromType } from "@/shared/lib/constants";
+
 /* ── UI ↔ backend meal type mapping ─────────────────────────── */
 
 import type { MealType } from "@/features/diary/types/diary";
@@ -121,46 +135,6 @@ const MEAL_FROM_UI: Record<MealSlot, MealType> = {
   snack: "snack",
 };
 
-const MEAL_TO_UI: Record<MealType, MealSlot> = {
-  breakfast: "desayuno",
-  lunch: "almuerzo",
-  dinner: "cena",
-  snack: "snack",
-};
-
 export function mealTypeFromSlot(s: MealSlot): MealType {
   return MEAL_FROM_UI[s];
-}
-
-export function mealSlotFromType(t: MealType): MealSlot {
-  return MEAL_TO_UI[t];
-}
-
-export function todayIsoDate(d: Date = new Date()): string {
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `${y}-${m}-${day}`;
-}
-
-/** ISO Monday of the week containing the given date. */
-export function mondayOfIso(input: string | Date = new Date()): string {
-  const d =
-    typeof input === "string" ? new Date(`${input}T00:00:00`) : new Date(input);
-  d.setHours(0, 0, 0, 0);
-  const dow = d.getDay();
-  const diff = dow === 0 ? -6 : 1 - dow;
-  d.setDate(d.getDate() + diff);
-  return todayIsoDate(d);
-}
-
-export function addDaysIso(iso: string, days: number): string {
-  const d = new Date(`${iso}T00:00:00`);
-  d.setDate(d.getDate() + days);
-  return todayIsoDate(d);
-}
-
-/** True if `iso` is in the same ISO week (Mon–Sun) as today. */
-export function isCurrentWeek(iso: string): boolean {
-  return mondayOfIso(iso) === mondayOfIso();
 }

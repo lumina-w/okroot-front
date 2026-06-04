@@ -8,11 +8,9 @@ import {
 
 import { isApiError } from "@/shared/api";
 import { authApi } from "@/features/auth/api/authApi";
-import { clearUserData } from "@/shared/db/db";
 import { useTokenRefresh } from "@/shared/sync/useTokenRefresh";
 import { useAuthStore } from "@/features/auth/stores/auth";
-import { syncStatusActions } from "@/shared/sync/store";
-import { subscriptionActions } from "@/features/payments/stores/subscription";
+import { useLogoutCleanup } from "@/shared/hooks/useLogoutCleanup";
 import type { ApiError } from "@/shared/types/http";
 import type {
   AuthResponse,
@@ -45,6 +43,8 @@ export function useAuth(): UseAuthResult {
   const setSession = useAuthStore((s) => s.setSession);
   const setUser = useAuthStore((s) => s.setUser);
   const clearAuth = useAuthStore((s) => s.clearAuth);
+
+  const logoutCleanup = useLogoutCleanup();
 
   const isLogged = Boolean(access && user);
 
@@ -109,9 +109,7 @@ export function useAuth(): UseAuthResult {
     },
     onSettled: () => {
       clearAuth();
-      void clearUserData().catch(() => {});
-      syncStatusActions.reset();
-      subscriptionActions.reset();
+      void logoutCleanup();
       queryClient.removeQueries({ queryKey: ME_QUERY_KEY });
       queryClient.removeQueries({ queryKey: ["subscription"] });
     },

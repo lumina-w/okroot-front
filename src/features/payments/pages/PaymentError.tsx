@@ -8,8 +8,8 @@ import { usePageTitle } from "@/shared/lib/usePageTitle";
 const REASON_MESSAGE: Record<string, string> = {
   cancelled: "Cancelaste el pago. No se te cobró nada.",
   canceled: "Cancelaste el pago. No se te cobró nada.",
-  failed: "No pudimos procesar el pago. Probá con otro medio.",
-  rejected: "El pago fue rechazado. Probá con otro medio.",
+  failed: "No pudimos procesar el pago. Prueba con otro medio.",
+  rejected: "El pago fue rechazado. Prueba con otro medio.",
 };
 
 export default function PaymentError() {
@@ -19,7 +19,7 @@ export default function PaymentError() {
 
   const reason = params.get("reason") ?? "";
   const message =
-    REASON_MESSAGE[reason] ?? "El pago no se completó. Intentá de nuevo.";
+    REASON_MESSAGE[reason] ?? "El pago no se completó. Intenta de nuevo.";
 
   return (
     <MainLayout>

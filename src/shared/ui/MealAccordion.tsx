@@ -107,7 +107,7 @@ export function MealAccordion({
                     <button
                       type="button"
                       onClick={() => onRemove(item.id)}
-                      className="p-1 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet"
+                      className="p-2 min-w-[44px] min-h-[44px] flex items-center justify-center rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet"
                       aria-label={`Eliminar ${item.name}`}
                     >
                       <Trash2

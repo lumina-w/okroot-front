@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /root/
+Disallow: /root/api/
+
+Sitemap: https://root.wavival.dev/root/sitemap.xml

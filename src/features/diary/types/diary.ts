@@ -9,6 +9,8 @@ export interface MealEntryBackend {
   date: string;
   meal_type: MealType;
   food_name: string;
+  quantity?: number | null;
+  unit?: string | null;
   estimated_calories?: number | null;
   protein_g?: string | null;
   carbs_g?: string | null;
@@ -35,7 +37,7 @@ export interface DailyHealthLogBackend {
   id: number;
   date: string;
   skin_status?: SkinStatus | null;
-  glucose_mg_dl?: string | null;
+  glucose_mg_dl?: number | null;
   energy_level?: EnergyLevel | null;
   notes?: string | null;
   created_at: string;
@@ -66,6 +68,8 @@ export interface MealEntry {
   date: string;
   mealType: MealType;
   foodName: string;
+  quantity?: number | null;
+  unit?: string | null;
   estimatedCalories?: number | null;
   proteinG?: string | null;
   carbsG?: string | null;
@@ -92,7 +96,7 @@ export interface DailyHealthLog {
   id: number;
   date: string;
   skinStatus?: SkinStatus | null;
-  glucoseMgDl?: string | null;
+  glucoseMgDl?: number | null;
   energyLevel?: EnergyLevel | null;
   notes?: string | null;
   createdAt: string;
@@ -123,6 +127,8 @@ export interface HealthWeek {
 export interface CreateMealEntryPayload {
   mealType: MealType;
   foodName: string;
+  quantity?: number;
+  unit?: string;
   date?: string;
   estimatedCalories?: number;
   proteinG?: string;
@@ -136,6 +142,8 @@ export interface CreateMealEntryPayload {
 export interface UpdateMealEntryPayload {
   mealType?: MealType;
   foodName?: string;
+  quantity?: number;
+  unit?: string;
   date?: string;
   estimatedCalories?: number;
   proteinG?: string;
@@ -149,7 +157,7 @@ export interface UpdateMealEntryPayload {
 export interface SaveHealthLogPayload {
   date?: string;
   skinStatus?: SkinStatus;
-  glucoseMgDl?: string;
+  glucoseMgDl?: number;
   energyLevel?: EnergyLevel;
   notes?: string;
 }

@@ -3,7 +3,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Link, useNavigate } from "react-router-dom";
-import { BrandMark, Button, Input } from "@/shared/ui";
+import { BrandMark, Button, Input, PasswordInput } from "@/shared/ui";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { usePageTitle } from "@/shared/lib/usePageTitle";
 import { isApiError } from "@/shared/api";
@@ -82,9 +82,8 @@ export default function LoginPage() {
           error={errors.email?.message}
           {...register("email")}
         />
-        <Input
+        <PasswordInput
           label="Contraseña"
-          type="password"
           placeholder="••••••••"
           autoComplete="current-password"
           error={errors.password?.message}
@@ -130,7 +129,7 @@ export default function LoginPage() {
 
       <div className="flex-1" aria-hidden="true" />
       <p className="t-tagline text-center" aria-hidden="true">
-        Comé limpio, viví libre.
+        Come limpio, vive libre.
       </p>
     </div>
   );

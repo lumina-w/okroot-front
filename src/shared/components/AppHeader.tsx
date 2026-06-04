@@ -31,7 +31,7 @@ export function AppHeader() {
           onClick={() => navigate("/perfil")}
           aria-label={`Abrir perfil de ${user?.name ?? "usuario"}`}
           title={user?.name ?? "Perfil"}
-          className="w-9 h-9 rounded-full grid place-items-center font-display font-semibold text-[12px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet"
+          className="w-11 h-11 rounded-full grid place-items-center font-display font-semibold text-[12px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet"
           style={{
             background: "rgba(123,79,216,0.15)",
             color: "var(--color-violet)",

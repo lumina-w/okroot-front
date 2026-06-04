@@ -28,7 +28,7 @@ export default function TermsPage() {
             1. Aceptación
           </h2>
           <p className="m-0">
-            Al usar Root, aceptás estos términos en su totalidad. Si no estás de
+            Al usar Root, aceptas estos términos en su totalidad. Si no estás de
             acuerdo con alguna parte, por favor no uses la aplicación.
           </p>
         </section>
@@ -58,7 +58,7 @@ export default function TermsPage() {
           <p className="m-0">
             Root está pensado para uso personal, informativo y no clínico. Las
             recomendaciones no reemplazan el consejo de un profesional de la
-            salud. Siempre consultá con tu médico o nutricionista ante dudas
+            salud. Siempre consulta con tu médico o nutricionista ante dudas
             sobre tu dieta.
           </p>
         </section>
@@ -71,8 +71,8 @@ export default function TermsPage() {
             4. Cuenta de usuario
           </h2>
           <p className="m-0">
-            Sos responsable de mantener la confidencialidad de tus credenciales.
-            Notificanos inmediatamente si detectás acceso no autorizado a tu
+            Eres responsable de mantener la confidencialidad de tus credenciales.
+            Danos aviso inmediatamente si detectas acceso no autorizado a tu
             cuenta.
           </p>
         </section>
@@ -86,7 +86,7 @@ export default function TermsPage() {
           </h2>
           <p className="m-0">
             Todo el contenido de Root — incluyendo el diseño, el código y los
-            textos — es propiedad de Lúmina W. No podés reproducirlo ni
+            textos — es propiedad de Lúmina W. No puedes reproducirlo ni
             distribuirlo sin autorización escrita.
           </p>
         </section>

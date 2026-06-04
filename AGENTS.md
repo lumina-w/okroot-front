@@ -5,7 +5,7 @@ frontend (personalized nutrition for people with celiac disease, diabetes, and
 lactose intolerance in LATAM, by Lúmina W).
 
 Keep changes minimal, typed, and consistent with the patterns below. UI copy is
-in Spanish (es-AR); code, comments, and docs are in English.
+in Spanish (es-CO); code, comments, and docs are in English.
 
 ## Commands
 
@@ -14,9 +14,9 @@ This repo uses **pnpm** (Node ≥ 20). Netlify pins pnpm 9.12.0.
 | Command            | Purpose                                             |
 | ------------------ | --------------------------------------------------- |
 | `pnpm dev`         | Vite dev server (http://localhost:5173/root/)       |
-| `pnpm build`       | `tsc --noEmit` (app project) + `vite build`         |
+| `pnpm build`       | `tsc --noEmit -p tsconfig.app.json && vite build`   |
 | `pnpm typecheck`   | `tsc --noEmit -p tsconfig.app.json`                 |
-| `pnpm lint`        | ESLint, `--max-warnings 0`                          |
+| `pnpm lint`        | ESLint (`--max-warnings 0`, `--report-unused-disable-directives`) |
 | `pnpm test`        | Vitest one-shot (`pnpm test:watch`, `pnpm test:cov`)|
 | `pnpm format`      | Prettier write over `src/**`                        |
 | `pnpm prerelease`  | typecheck → lint → test → build + bundle-size check  |
@@ -36,21 +36,32 @@ src/
 │   ├── db/         single Dexie instance + cache helpers
 │   ├── sync/       SyncManager, syncService, sync store, sync hooks, syncApi
 │   ├── connectivity/ ConnectivityManager
-│   ├── components/ ErrorBoundary, ProtectedRoute, AppHeader, SyncStatusBadge
+│   ├── components/ ErrorBoundary, ProtectedRoute, AppHeader, SyncStatusBadge,
+│   │               ProBanner, UpgradePrompt
 │   ├── layout/     MainLayout, PhoneFrame, NavigationProgress, RouteTransition
 │   ├── ui/         design-system primitives (Button, Card, Pill, …) + index barrel
-│   ├── hooks/ lib/ types/ pages/ routes.tsx
+│   ├── hooks/      usePageTitle, useLogoutCleanup, useScanQuota, useRecentScans,
+│   │               useShoppingList, useAddMeal, useStaggerReveal
+│   ├── lib/        cn, constants (MEAL_TYPE_LABEL, mealSlotFromType), dateUtils,
+│   │               jwtDecoder, imageUtils, gsap
+│   ├── types/      shared types (MealType, MealSlot, User, …)
+│   ├── pages/      TermsPage, PrivacyPage, NotFoundPage
+│   └── routes.tsx
 ├── styles/         globals.css (design tokens + fonts)
 └── test/           Vitest setup + MSW server/handlers
 ```
 
 Path alias: `@/*` → `src/*`.
 
+Build output goes to `dist/root` (matching the `/root/` base path). Vite target is `es2022`.
+
 ### Hard rules
 
 - **No cross-feature imports.** A feature imports from `@/shared/*` and its own
   folder only — never from another `@/features/<other>/*`. Anything shared by two
-  features moves to `@/shared`.
+  features moves to `@/shared`. Cross-feature hooks (e.g. `useAddMeal`,
+  `useShoppingList`, `useScanQuota`) live in `@/shared/hooks/` and wrap the
+  feature-specific implementation.
 - **`shared/api/client.ts` never imports from `features/`.**
 - **HTTP** goes through the `request()` wrapper in `@/shared/api`. There is **no
   axios** in this project. Endpoint paths live in `@/shared/api/routes.ts` and the
@@ -72,10 +83,11 @@ Path alias: `@/*` → `src/*`.
 ## Conventions
 
 - TypeScript strict; no `any`, no `@ts-ignore`, no `eslint-disable` to force green.
+  (`@typescript-eslint/no-explicit-any` is off in eslint — this is a team convention enforced by review, not the linter.)
 - Lucide icons at `strokeWidth={1.8}`.
 - Tailwind 4 + design tokens from `src/styles/globals.css` and `tailwind.config.ts`.
   See the design system in `.claude/skills/root-design/`.
-- UI copy in Spanish (es-AR); identifiers, comments, docs in English.
+- UI copy in Spanish (es-CO); identifiers, comments, docs in English.
 - Tests are co-located as `*.test.ts(x)`. MSW (`src/test/mocks/handlers.ts`)
   intercepts the network; override per suite with `server.use(...)`. Env is
   happy-dom (note: browser APIs like `Image`/`createObjectURL` are limited — write

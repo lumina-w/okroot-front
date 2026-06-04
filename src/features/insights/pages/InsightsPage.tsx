@@ -16,13 +16,13 @@ import {
   addDaysIso,
   isCurrentWeek,
   mondayOfIso,
-} from "@/features/diary/mappers/diaryMapper";
+} from "@/shared/lib/dateUtils";
 import { usePageTitle } from "@/shared/lib/usePageTitle";
 
 function formatRange(from?: string, to?: string): string {
   if (!from || !to) return "";
   try {
-    const fmt = new Intl.DateTimeFormat("es-AR", {
+    const fmt = new Intl.DateTimeFormat("es-CO", {
       day: "numeric",
       month: "short",
     });

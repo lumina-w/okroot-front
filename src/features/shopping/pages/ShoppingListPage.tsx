@@ -4,7 +4,7 @@ import { ChevronLeft, ChevronDown, Download, Plus } from "lucide-react";
 
 import { Spinner, Button } from "@/shared/ui";
 import { AddItemForm } from "@/features/shopping/components/AddItemForm";
-import { useRecipes } from "@/features/recipes/hooks/useRecipes";
+import { useShoppingList } from "@/shared/hooks/useShoppingList";
 import { isApiError } from "@/shared/api";
 import { usePageTitle } from "@/shared/lib/usePageTitle";
 
@@ -28,7 +28,7 @@ function saveChecks(map: Record<string, boolean>): void {
 
 export default function ShoppingListPage() {
   usePageTitle("Lista de compras");
-  const { shoppingList, shoppingListError, shoppingListQuery } = useRecipes();
+  const { shoppingList, shoppingListError, shoppingListQuery } = useShoppingList();
   const [checks, setChecks] = useState<Record<string, boolean>>(loadChecks);
   const [recipesOpen, setRecipesOpen] = useState(false);
   const [downloaded, setDownloaded] = useState(false);
@@ -129,7 +129,7 @@ export default function ShoppingListPage() {
 
             {shoppingList.ingredients.length === 0 ? (
               <p className="text-center text-muted py-10 font-sans text-body-sm">
-                No tenés recetas con ingredientes pendientes.
+                No tienes recetas con ingredientes pendientes.
               </p>
             ) : (
               <ul className="flex flex-col gap-1.5 p-0 m-0 list-none">

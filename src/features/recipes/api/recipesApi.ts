@@ -43,6 +43,15 @@ export const recipesApi = {
     }));
   },
 
+  recommend(): Promise<Recipe[]> {
+    return request<{ data: RecipeBackend[] } | RecipeBackend[]>(
+      apiRoutes.recipes.recommend,
+    ).then((r) => {
+      const arr = Array.isArray(r) ? r : (r as { data: RecipeBackend[] }).data;
+      return Array.isArray(arr) ? arr.map(mapRecipe) : [];
+    });
+  },
+
   getDetail(id: number): Promise<Recipe> {
     return request<RecipeBackend>(apiRoutes.recipes.detail(id)).then(mapRecipe);
   },

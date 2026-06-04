@@ -37,31 +37,6 @@ export interface SubscriptionBackend {
   resets_at?: string | null;
 }
 
-/* ── Pricing (server is the source of truth — never hardcode price) ── */
-
-export interface PricingPlan {
-  id: Plan;
-  name: string;
-  /** Minor-unit-free numeric amount, e.g. 4.99 or 19900. 0 for free. */
-  amount: number;
-  /** ISO 4217 currency, e.g. 'USD' or 'COP'. */
-  currency: string;
-  /** Billing cadence, e.g. 'month'. null for free. */
-  interval: string | null;
-  features: string[];
-}
-
-export interface PricingPlanBackend {
-  id: Plan;
-  name: string;
-  price_amount?: number | string;
-  amount?: number | string;
-  price_currency?: string;
-  currency?: string;
-  interval?: string | null;
-  features?: string[];
-}
-
 /* ── Checkout ─────────────────────────────────────────────────── */
 
 export type CheckoutProvider = "mercadopago" | "stripe";

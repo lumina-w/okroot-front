@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Activity, Droplets, Sparkles } from "lucide-react";
 
 import { MainLayout } from "@/shared/layout/MainLayout";
@@ -114,6 +114,12 @@ export default function DiarioPage() {
   const [notes, setNotes] = useState("");
   const [healthSaved, setHealthSaved] = useState(false);
 
+  useEffect(() => {
+    if (!healthSaved) return;
+    const timer = setTimeout(() => setHealthSaved(false), 2000);
+    return () => clearTimeout(timer);
+  }, [healthSaved]);
+
   const totalsNum = useMemo(
     () => ({
       kcal: totals.calories,
@@ -160,12 +166,11 @@ export default function DiarioPage() {
     try {
       await saveHealth({
         ...(skin ? { skinStatus: skin } : {}),
-        ...(glucose ? { glucoseMgDl: glucose } : {}),
+        ...(glucose ? { glucoseMgDl: Number(glucose) } : {}),
         ...(energy ? { energyLevel: energy } : {}),
         ...(notes ? { notes } : {}),
       });
       setHealthSaved(true);
-      setTimeout(() => setHealthSaved(false), 2000);
     } catch {
       /* surfaced via healthError */
     }
@@ -179,7 +184,7 @@ export default function DiarioPage() {
   return (
     <MainLayout>
       <Header
-        eyebrow={new Intl.DateTimeFormat("es-AR", {
+        eyebrow={new Intl.DateTimeFormat("es-CO", {
           weekday: "long",
           day: "numeric",
           month: "long",
@@ -495,7 +500,7 @@ export default function DiarioPage() {
                     <button
                       type="button"
                       onClick={() => setSelectedDate(day.date)}
-                      className="w-[30px] h-[30px] rounded-full grid place-items-center font-display font-semibold text-[12px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet"
+                      className="w-11 h-11 rounded-full grid place-items-center font-display font-semibold text-[12px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet"
                       style={{
                         background: isSelected
                           ? "var(--color-violet)"

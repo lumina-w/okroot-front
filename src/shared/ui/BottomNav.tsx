@@ -1,5 +1,5 @@
 import { NavLink } from "react-router-dom";
-import { ScanLine, BookOpen, ChefHat, BarChart3, Crown } from "lucide-react";
+import { ScanLine, BookOpen, ChefHat, BarChart3, ShoppingBag, Crown } from "lucide-react";
 import { cn } from "@/shared/lib/utils";
 import { useAuthStore } from "@/features/auth/stores/auth";
 
@@ -10,11 +10,14 @@ const BASE_TABS = [
   { to: "/insights", label: "Insights", Icon: BarChart3 },
 ] as const;
 
+const MARKET_TAB = { to: "/mercado", label: "Mercado", Icon: ShoppingBag } as const;
 const PRO_TAB = { to: "/upgrade", label: "Pro", Icon: Crown } as const;
 
 export function BottomNav() {
   const isPro = useAuthStore((s) => s.user?.isPro ?? false);
-  const tabs = isPro ? BASE_TABS : [...BASE_TABS, PRO_TAB];
+  const tabs = isPro
+    ? [...BASE_TABS, MARKET_TAB]
+    : [...BASE_TABS, PRO_TAB];
 
   return (
     <nav

@@ -3,9 +3,12 @@ import { mapUserProfileToUser } from "@/features/auth/mappers/userMapper";
 import type {
   AddTriggerPayload,
   AuthResponse,
+  ConfirmEmailPayload,
   LoginPayload,
   LogoutPayload,
   OnboardingPayload,
+  PasswordResetConfirmPayload,
+  PasswordResetPayload,
   ProfileUpdatePayload,
   RefreshPayload,
   RefreshResponse,
@@ -40,6 +43,14 @@ export const authApi = {
     }).then(mapAuthEnvelope);
   },
 
+  confirmEmail(payload: ConfirmEmailPayload): Promise<void> {
+    return request<void>(apiRoutes.auth.confirmEmail, {
+      method: "POST",
+      body: payload,
+      skipAuth: true,
+    });
+  },
+
   login(payload: LoginPayload): Promise<AuthResponse> {
     return request<AuthEnvelope>(apiRoutes.auth.login, {
       method: "POST",
@@ -61,6 +72,22 @@ export const authApi = {
     return request<void>(apiRoutes.auth.logout, {
       method: "POST",
       body: payload,
+    });
+  },
+
+  passwordReset(payload: PasswordResetPayload): Promise<void> {
+    return request<void>(apiRoutes.auth.passwordReset, {
+      method: "POST",
+      body: payload,
+      skipAuth: true,
+    });
+  },
+
+  passwordResetConfirm(payload: PasswordResetConfirmPayload): Promise<void> {
+    return request<void>(apiRoutes.auth.passwordResetConfirm, {
+      method: "POST",
+      body: payload,
+      skipAuth: true,
     });
   },
 
