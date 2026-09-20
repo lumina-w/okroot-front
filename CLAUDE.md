@@ -28,14 +28,18 @@ Offline data lives client-side in a single Dexie (IndexedDB) instance under
 
 ## Git
 
-**Branches:** no strict enforced pattern in history. Merged PR branches follow
-`claude/<short-description>` (e.g. `claude/fix-fase-4-payment-frontend`). If
-there's no established type prefix you want to follow, ask rather than assume
-one.
+**Branches:** `<type>/<short-kebab-description>`. Allowed types: `feature`,
+`fix`, `chore`, `refactor`, `docs`, `test`, `security`. Merged PR branches in
+the history use `claude/<short-description>` (e.g.
+`claude/fix-fase-4-payment-frontend`), which is not an allowed type.
 
-**Commits:** Conventional Commits (`feat:`, `fix:`, `chore:`, `refactor:`),
-lowercase after the colon, optional scope, e.g. `feat(scanner,payments):
-monthly quota, scan history, richer scan fields`. Ignore the occasional
+**Commits:** Conventional Commits in English,
+`<type>(<scope>): <imperative summary>`, with a mandatory scope, lowercase
+after the colon, no trailing period, under ~72 characters, no em-dash
+(U+2014), e.g. `feat(ui): monthly quota, scan history, richer scan fields`.
+Types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`,
+`ci`, `chore`, `revert`. Scopes: `api`, `ui`, `db`, `auth`, `ci`, `deploy`,
+`docs`, `config`, `tests`, `security`, `deps`, `core`. Ignore the occasional
 `[UPDATING]` / `[CHECKPOINT]` commits in history — those are session
 artifacts, not a pattern to imitate.
 
