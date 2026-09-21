@@ -120,12 +120,4 @@ describe("recipesApi", () => {
   it("removeFavorite resolves on 204", async () => {
     await expect(recipesApi.removeFavorite(1)).resolves.toBeNull();
   });
-
-  it("getShoppingList returns mapped ingredients + recipes", async () => {
-    const list = await recipesApi.getShoppingList();
-    expect(list.ingredients).toContain("80g avena");
-    expect(list.recipesIncluded).toHaveLength(2);
-    expect(list.recipesIncluded[0].recipeId).toBe(1);
-    expect(list.recipesIncluded[0].recipeName).toBe("Avena nocturna");
-  });
 });

@@ -5,7 +5,7 @@ import { Download } from "lucide-react";
 
 import { BackButton, Toast, type ToastMessage } from "@/shared/ui";
 import { UploadForm } from "@/features/shopping/components/UploadForm";
-import { useShoppingStore } from "@/features/shopping/stores/shoppingStore";
+import { useShoppingItems } from "@/features/shopping/hooks/useShoppingItems";
 import { connectivityManager } from "@/shared/connectivity/connectivity";
 import { downloadShoppingTemplate } from "@/features/shopping/lib/shoppingCsv";
 import { usePageTitle } from "@/shared/lib/usePageTitle";
@@ -14,7 +14,7 @@ import type { ShoppingCsvRow } from "@/features/shopping/types/shopping";
 export default function ShoppingListUpload() {
   usePageTitle("Subir lista");
   const navigate = useNavigate();
-  const importRows = useShoppingStore((s) => s.importRows);
+  const { addItems } = useShoppingItems();
   const [submitting, setSubmitting] = useState(false);
   const [toast, setToast] = useState<ToastMessage | null>(null);
 
@@ -22,7 +22,7 @@ export default function ShoppingListUpload() {
     if (rows.length === 0) return;
     setSubmitting(true);
     try {
-      const n = await importRows(rows);
+      const n = await addItems(rows);
       const offline = !connectivityManager.isOnline();
       setToast({
         message: offline

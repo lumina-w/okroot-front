@@ -1,8 +1,7 @@
 import type {
-  ShoppingCsvRow,
   ShoppingItem,
+  ShoppingItemWithRotation,
 } from "@/features/shopping/types/shopping";
-import { generateIdempotencyKey } from "@/shared/db/db";
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 /** Reference Monday (2024-01-01 was a Monday, UTC) for week counting. */
@@ -20,40 +19,36 @@ export function rotationPick(size: number, weekNumber: number): number {
 }
 
 /**
- * Turn validated CSV rows into persistable items, assigning rotation.
- * Rule: items sharing a category form a rotation group. Groups with >1
- * item rotate weekly (isRotative); single-item categories are permanent
- * base items. (Backend may override via is_rotative later.)
+ * Annotate items with weekly-rotation metadata, purely client-side (the
+ * backend doesn't return these fields). Rule: items sharing a category form
+ * a rotation group, sorted by id for a stable, reload-safe order. Groups
+ * with >1 item rotate weekly (isRotative); single-item categories are
+ * permanent base items.
  */
-export function rowsToItems(rows: ShoppingCsvRow[]): ShoppingItem[] {
-  const countByCategory = new Map<string, number>();
-  for (const r of rows) {
-    countByCategory.set(r.category, (countByCategory.get(r.category) ?? 0) + 1);
+export function annotateRotation(
+  items: ShoppingItem[],
+): ShoppingItemWithRotation[] {
+  const byCategory = new Map<string, ShoppingItem[]>();
+  for (const it of items) {
+    const arr = byCategory.get(it.category);
+    if (arr) arr.push(it);
+    else byCategory.set(it.category, [it]);
   }
 
-  const indexByCategory = new Map<string, number>();
-  const now = new Date().toISOString();
-
-  return rows.map((r) => {
-    const groupSize = countByCategory.get(r.category) ?? 1;
-    const idx = indexByCategory.get(r.category) ?? 0;
-    indexByCategory.set(r.category, idx + 1);
-
-    return {
-      backendId: null,
-      name: r.name,
-      quantity: r.quantity,
-      unit: r.unit,
-      category: r.category,
-      bought: false,
-      isRotative: groupSize > 1,
-      rotationIndex: idx,
-      rotationGroup: r.category,
-      idempotencyKey: generateIdempotencyKey(),
-      synced: false,
-      createdAt: now,
-    } satisfies ShoppingItem;
-  });
+  const result: ShoppingItemWithRotation[] = [];
+  for (const [category, group] of byCategory) {
+    const sorted = [...group].sort((a, b) => a.id - b.id);
+    const isRotative = sorted.length > 1;
+    sorted.forEach((it, idx) => {
+      result.push({
+        ...it,
+        isRotative,
+        rotationIndex: idx,
+        rotationGroup: category,
+      });
+    });
+  }
+  return result;
 }
 
 /**
@@ -61,12 +56,12 @@ export function rowsToItems(rows: ShoppingCsvRow[]): ShoppingItem[] {
  * rotation group (the one whose rotationIndex matches the week pick).
  */
 export function visibleItems(
-  items: ShoppingItem[],
+  items: ShoppingItemWithRotation[],
   weekNumber: number = currentWeekNumber(),
-): ShoppingItem[] {
+): ShoppingItemWithRotation[] {
   const base = items.filter((i) => !i.isRotative);
 
-  const groups = new Map<string, ShoppingItem[]>();
+  const groups = new Map<string, ShoppingItemWithRotation[]>();
   for (const it of items) {
     if (!it.isRotative) continue;
     const key = it.rotationGroup || it.category;
@@ -75,7 +70,7 @@ export function visibleItems(
     else groups.set(key, [it]);
   }
 
-  const rotated: ShoppingItem[] = [];
+  const rotated: ShoppingItemWithRotation[] = [];
   for (const arr of groups.values()) {
     const sorted = [...arr].sort((a, b) => a.rotationIndex - b.rotationIndex);
     rotated.push(sorted[rotationPick(sorted.length, weekNumber)]);

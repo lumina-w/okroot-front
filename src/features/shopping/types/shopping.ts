@@ -1,4 +1,9 @@
-// Root — Shopping list types (Fase 1)
+// Root — Shopping list types.
+//
+// Canonical resource: GET/POST /recipes/shopping-list/items/,
+// PATCH/DELETE /recipes/shopping-list/items/:id/ (owned by recipesApi's
+// mutations — see shopping/hooks/useShoppingItems.ts). `checked` is the
+// canonical name for the bought/checked flag from here on.
 
 /**
  * Valid item categories (normalized: lowercase, no accents).
@@ -32,34 +37,41 @@ export interface ShoppingCsvParseResult {
   errors: string[];
 }
 
+/** GET /recipes/shopping-list/items/ item shape (envelope-tolerant, backend/snake_case). */
+export interface ShoppingItemBackend {
+  id: number;
+  name: string;
+  quantity?: number | string | null;
+  unit?: string | null;
+  category?: string | null;
+  checked?: boolean;
+}
+
 /**
- * Persisted shopping item (Dexie `shopping_items`, source of truth).
- * Rotation fields are computed on import (see lib/shoppingRotation).
+ * Domain-level (camelCase) shape of a persisted shopping item, resolved from
+ * `ShoppingItemBackend` by `mapShoppingItem` in mappers/shoppingMapper.ts —
+ * the only conversion point. Field-for-field identical to recipes'
+ * `ShoppingListItem`, since both come from the same backend resource.
  */
 export interface ShoppingItem {
-  /** Local Dexie autoincrement id. */
-  id?: number;
-  /** Backend id once synced (null until then). */
-  backendId?: number | null;
+  id: number;
   name: string;
   quantity: number;
   unit: string;
-  category: ShoppingCategory;
-  bought: boolean;
+  category: string;
+  checked: boolean;
+}
+
+/**
+ * `ShoppingItem` annotated with weekly-rotation metadata by
+ * lib/shoppingRotation.ts#annotateRotation. Rotation is a purely
+ * client-side display concern — the backend doesn't return these fields.
+ */
+export interface ShoppingItemWithRotation extends ShoppingItem {
   /** True when the item belongs to a multi-item rotation group. */
   isRotative: boolean;
   /** Position within its rotation group (0-based). */
   rotationIndex: number;
   /** Group key items rotate within (defaults to category). */
   rotationGroup: string;
-  idempotencyKey: string;
-  synced: boolean;
-  createdAt: string;
-  updatedAt?: string;
-}
-
-export interface UploadSummary {
-  totalItems: number;
-  /** True when persisted offline (pending sync), false when synced online. */
-  offline: boolean;
 }

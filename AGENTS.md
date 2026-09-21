@@ -29,7 +29,7 @@ Before committing a change, the four gates must pass: **typecheck, lint, test, b
 src/
 ├── app/            App.tsx (useRoutes), main.tsx (BrowserRouter + ErrorBoundary)
 ├── features/<f>/   one folder per domain: auth, scanner, diary, recipes,
-│                   shopping, insights, payments
+│                   shopping, insights, payments, market
 │   ├── pages/ hooks/ stores/ api/ mappers/ types/ components/ lib/ routes.tsx
 ├── shared/         cross-cutting code used by ≥2 features
 │   ├── api/        request() fetch wrapper, apiRoutes, isApiError, authBridge
@@ -68,14 +68,20 @@ Build output goes to `dist/root` (matching the `/root/` base path). Vite target 
   base URL already includes `/api`.
 - **Server state** = TanStack Query. **Client/UI state** = Zustand (one store per
   feature, plus shared stores like sync/subscription). Don't put server data in
-  Zustand except as a mirror fed by a query.
+  Zustand except as a mirror fed by a query. `shopping/` is the reference example:
+  it has no store at all — `shopping/hooks/useShoppingItems.ts` reads and writes
+  shopping-list items entirely through TanStack Query, calling the shared
+  `shared/api/shoppingListApi.ts` CRUD directly, with the offline pending-ops
+  queue in `@/shared/db` as its only fallback (see `useDiary.ts` for the same
+  online-first-with-offline-fallback shape).
 - **Offline** = a single Dexie instance in `@/shared/db`. Feature-specific cache
   helpers may live in a feature, but they import the shared instance — never new
   `Dexie()` instances.
 - **Routing**: each feature exports `RouteObject[]` from `routes.tsx`; `app/App.tsx`
   composes them with the `useRoutes` hook. Keep `BrowserRouter` (basename `/root/`)
   in `main.tsx`. Do **not** migrate to `createBrowserRouter`. Protected screens wrap
-  in `<ProtectedRoute>`.
+  in `<ProtectedRoute>`. `/pro` is a back-compat redirect to `/upgrade` (payments),
+  defined directly in `app/App.tsx`.
 - **Mappers**: backend (snake_case) ↔ domain (camelCase) conversion lives in each
   feature's `mappers/`. Normalize nullables here (e.g. coalesce a nullable number
   to a safe default) so components never crash on `null`.
