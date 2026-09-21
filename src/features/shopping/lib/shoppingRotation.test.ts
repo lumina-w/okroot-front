@@ -1,12 +1,23 @@
 import { describe, it, expect } from "vitest";
 
 import {
+  annotateRotation,
   currentWeekNumber,
   rotationPick,
-  rowsToItems,
   visibleItems,
 } from "./shoppingRotation";
-import type { ShoppingCsvRow } from "@/features/shopping/types/shopping";
+import type { ShoppingItem } from "@/features/shopping/types/shopping";
+
+function item(overrides: Partial<ShoppingItem> & { id: number }): ShoppingItem {
+  return {
+    name: overrides.name ?? `item-${overrides.id}`,
+    quantity: 1,
+    unit: "u",
+    category: "otros",
+    checked: false,
+    ...overrides,
+  };
+}
 
 describe("rotationPick", () => {
   it("cycles within the group size", () => {
@@ -31,51 +42,54 @@ describe("currentWeekNumber", () => {
   });
 });
 
-describe("rowsToItems", () => {
-  it("marks multi-item categories rotative with incremental indexes", () => {
-    const rows: ShoppingCsvRow[] = [
-      { name: "pollo", quantity: 1, unit: "kg", category: "proteinas" },
-      { name: "huevo", quantity: 12, unit: "unidad", category: "proteinas" },
-      { name: "lenteja", quantity: 1, unit: "kg", category: "proteinas" },
-      { name: "arroz", quantity: 1, unit: "kg", category: "granos" },
+describe("annotateRotation", () => {
+  it("marks multi-item categories rotative with incremental indexes, sorted by id", () => {
+    const items: ShoppingItem[] = [
+      item({ id: 3, name: "lenteja", category: "proteinas" }),
+      item({ id: 1, name: "pollo", category: "proteinas" }),
+      item({ id: 2, name: "huevo", category: "proteinas" }),
+      item({ id: 4, name: "arroz", category: "granos" }),
     ];
-    const items = rowsToItems(rows);
-    const prot = items.filter((i) => i.category === "proteinas");
+    const annotated = annotateRotation(items);
+    const prot = annotated
+      .filter((i) => i.category === "proteinas")
+      .sort((a, b) => a.rotationIndex - b.rotationIndex);
     expect(prot.every((i) => i.isRotative)).toBe(true);
+    expect(prot.map((i) => i.name)).toEqual(["pollo", "huevo", "lenteja"]);
     expect(prot.map((i) => i.rotationIndex)).toEqual([0, 1, 2]);
 
-    const grain = items.find((i) => i.category === "granos");
+    const grain = annotated.find((i) => i.category === "granos");
     expect(grain?.isRotative).toBe(false);
   });
 });
 
 describe("visibleItems — 3 rotative items across 3 weeks", () => {
-  const rows: ShoppingCsvRow[] = [
-    { name: "A", quantity: 1, unit: "u", category: "proteinas" },
-    { name: "B", quantity: 1, unit: "u", category: "proteinas" },
-    { name: "C", quantity: 1, unit: "u", category: "proteinas" },
-    { name: "base", quantity: 1, unit: "u", category: "granos" },
+  const items: ShoppingItem[] = [
+    item({ id: 1, name: "A", category: "proteinas" }),
+    item({ id: 2, name: "B", category: "proteinas" }),
+    item({ id: 3, name: "C", category: "proteinas" }),
+    item({ id: 4, name: "base", category: "granos" }),
   ];
-  const items = rowsToItems(rows);
+  const annotated = annotateRotation(items);
 
   it("rotates the group weekly and always shows base items", () => {
     expect(
-      visibleItems(items, 0)
+      visibleItems(annotated, 0)
         .map((i) => i.name)
         .sort(),
     ).toEqual(["A", "base"]);
     expect(
-      visibleItems(items, 1)
+      visibleItems(annotated, 1)
         .map((i) => i.name)
         .sort(),
     ).toEqual(["B", "base"]);
     expect(
-      visibleItems(items, 2)
+      visibleItems(annotated, 2)
         .map((i) => i.name)
         .sort(),
     ).toEqual(["C", "base"]);
     expect(
-      visibleItems(items, 3)
+      visibleItems(annotated, 3)
         .map((i) => i.name)
         .sort(),
     ).toEqual(["A", "base"]);

@@ -1,14 +1,14 @@
-import { useEffect, useMemo, useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Plus, Upload, Download } from "lucide-react";
 
 import { BackButton, Spinner } from "@/shared/ui";
 import { ShoppingListItem } from "@/features/shopping/components/ShoppingListItem";
 import { AddItemForm } from "@/features/shopping/components/AddItemForm";
-import { useShoppingStore } from "@/features/shopping/stores/shoppingStore";
-import { visibleItems } from "@/features/shopping/lib/shoppingRotation";
+import { useShoppingItems } from "@/features/shopping/hooks/useShoppingItems";
 import { downloadShoppingTemplate } from "@/features/shopping/lib/shoppingCsv";
 import { usePageTitle } from "@/shared/lib/usePageTitle";
+import { isApiError } from "@/shared/api";
 
 const PRIMARY_BTN =
   "inline-flex items-center justify-center gap-2 rounded-lg bg-deep px-5 py-3 font-sans text-body-sm font-semibold text-cream transition-colors duration-200 hover:bg-deep-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet";
@@ -17,27 +17,27 @@ const SECONDARY_BTN =
 
 export default function ShoppingList() {
   usePageTitle("Mi lista");
-  const items = useShoppingStore((s) => s.items);
-  const weekNumber = useShoppingStore((s) => s.weekNumber);
-  const loading = useShoppingStore((s) => s.loading);
-  const error = useShoppingStore((s) => s.error);
-  const load = useShoppingStore((s) => s.load);
-  const toggleBought = useShoppingStore((s) => s.toggleBought);
-  const updateQuantity = useShoppingStore((s) => s.updateQuantity);
-  const removeItem = useShoppingStore((s) => s.removeItem);
+  const {
+    visibleItems: visible,
+    weekNumber,
+    isLoading: loading,
+    isError,
+    error,
+    toggleChecked,
+    updateQuantity,
+    removeItem,
+  } = useShoppingItems();
 
   const [addOpen, setAddOpen] = useState(false);
 
-  useEffect(() => {
-    void load();
-  }, [load]);
+  const errMsg =
+    isError && error && isApiError(error)
+      ? error.message
+      : isError
+        ? "No se pudo cargar la lista."
+        : null;
 
-  // Base items + one item per rotation group for the current week.
-  const visible = useMemo(
-    () => visibleItems(items, weekNumber),
-    [items, weekNumber],
-  );
-  const boughtCount = visible.filter((i) => i.bought).length;
+  const checkedCount = visible.filter((i) => i.checked).length;
 
   return (
     <div className="screen min-h-dvh bg-cream pb-10 banner-pt">
@@ -84,16 +84,16 @@ export default function ShoppingList() {
           </div>
         )}
 
-        {!loading && error && (
+        {!loading && errMsg && (
           <div
             role="alert"
             className="text-body-sm text-red-700 bg-red-50 border border-red-200 rounded-md px-3 py-2"
           >
-            {error}
+            {errMsg}
           </div>
         )}
 
-        {!loading && !error && visible.length === 0 && (
+        {!loading && !errMsg && visible.length === 0 && (
           <p className="py-8 text-center font-sans text-body-md text-muted">
             Todavía no tienes items en tu lista.
           </p>
@@ -103,7 +103,7 @@ export default function ShoppingList() {
           <>
             <div className="flex items-center justify-between">
               <p className="m-0 font-sans text-caption text-muted">
-                {boughtCount} de {visible.length} comprados
+                {checkedCount} de {visible.length} comprados
               </p>
               <span className="t-micro">Semana {weekNumber}</span>
             </div>
@@ -113,7 +113,7 @@ export default function ShoppingList() {
                 <ShoppingListItem
                   key={item.id}
                   item={item}
-                  onToggleBought={(id) => void toggleBought(id)}
+                  onToggleChecked={(id) => void toggleChecked(id)}
                   onUpdateQuantity={(id, q) => void updateQuantity(id, q)}
                   onRemove={(id) => void removeItem(id)}
                 />

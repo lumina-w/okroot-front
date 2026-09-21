@@ -1,49 +1,75 @@
-import { describe, it, expect, beforeEach, vi } from "vitest";
+import { describe, it, expect, beforeEach } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
-
-vi.mock("@/shared/db/db", () => ({
-  generateIdempotencyKey: vi.fn(() => "key-1"),
-  bulkAddShoppingItems: vi.fn(async () => []),
-  listShoppingItems: vi.fn(async () => {
-    throw new Error("Dexie unavailable");
-  }),
-  updateShoppingItem: vi.fn(async () => 1),
-  deleteShoppingItem: vi.fn(async () => {}),
-  savePendingOp: vi.fn(async () => 1),
-}));
-
-vi.mock("@/shared/connectivity/connectivity", () => ({
-  connectivityManager: { isOnline: () => false },
-}));
+import { http, HttpResponse } from "msw";
 
 import ShoppingList from "./ShoppingList";
-import { useShoppingStore } from "@/features/shopping/stores/shoppingStore";
+import { initAuthBridge, API_BASE_URL } from "@/shared/api";
+import { useAuthStore } from "@/features/auth/stores/auth";
+import { mapUserProfileToUser } from "@/features/auth/mappers/userMapper";
+import { server } from "@/test/mocks/server";
+import { fakeProfile } from "@/test/mocks/handlers";
+
+initAuthBridge();
+
+const ITEMS_URL = `${API_BASE_URL}/recipes/shopping-list/items/`;
 
 function renderPage() {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+  });
   return render(
-    <MemoryRouter>
-      <ShoppingList />
-    </MemoryRouter>,
+    <QueryClientProvider client={queryClient}>
+      <MemoryRouter>
+        <ShoppingList />
+      </MemoryRouter>
+    </QueryClientProvider>,
   );
 }
 
 describe("ShoppingList", () => {
   beforeEach(() => {
-    useShoppingStore.setState({ items: [], error: null, loading: false });
+    localStorage.clear();
+    useAuthStore.getState().clearAuth();
+    useAuthStore.getState().setSession({
+      access: "access.tok",
+      refresh: "refresh.tok",
+      user: mapUserProfileToUser(fakeProfile),
+    });
   });
 
-  it("shows a visible error when load() fails, instead of an empty list", async () => {
+  it("shows a visible error when the list fails to load, instead of an empty list", async () => {
+    server.use(
+      http.get(ITEMS_URL, () =>
+        HttpResponse.json({ detail: "boom" }, { status: 500 }),
+      ),
+    );
+
     renderPage();
 
-    await waitFor(() =>
-      expect(screen.getByRole("alert")).toBeInTheDocument(),
-    );
-    expect(screen.getByRole("alert").textContent).toBe(
-      "No se pudo cargar la lista.",
-    );
+    await waitFor(() => expect(screen.getByRole("alert")).toBeInTheDocument());
     expect(
       screen.queryByText("Todavía no tienes items en tu lista."),
     ).not.toBeInTheDocument();
+  });
+
+  it("renders items from the server once loaded", async () => {
+    server.use(
+      http.get(ITEMS_URL, () =>
+        HttpResponse.json({
+          data: {
+            items: [
+              { id: 1, name: "Arroz", quantity: 2, unit: "kg", category: "granos", checked: false },
+            ],
+          },
+        }),
+      ),
+    );
+
+    renderPage();
+
+    await waitFor(() => expect(screen.getByText("Arroz")).toBeInTheDocument());
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 });

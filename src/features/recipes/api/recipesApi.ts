@@ -87,16 +87,6 @@ export const recipesApi = {
 
   /* ── Shopping-list item CRUD ────────────────────────────────── */
 
-  listShoppingItems(): Promise<ShoppingListItem[]> {
-    return request<{ data: ShoppingListItemBackend[] }>(
-      apiRoutes.recipes.shoppingItems,
-    ).then((r) =>
-      Array.isArray(r.data)
-        ? r.data.map(mapShoppingListItem)
-        : [],
-    );
-  },
-
   addShoppingItem(payload: AddShoppingListItemPayload): Promise<ShoppingListItem> {
     return request<{ data: ShoppingListItemBackend }>(
       apiRoutes.recipes.shoppingItems,
