@@ -497,6 +497,16 @@ export const handlers = [
     }),
   ),
 
+  http.get(`${API_BASE_URL}/insights/shopping-list/`, () =>
+    HttpResponse.json({
+      recipes_included: [
+        { id: 1, name: "Avena nocturna" },
+        { id: 2, name: "Ensalada de lentejas" },
+      ],
+      ingredients: ["80g avena", "1 taza leche", "200g lentejas"],
+    }),
+  ),
+
   /* ── Payments / subscription ──────────────────────────────── */
 
   http.get(`${API_BASE_URL}/payments/subscription/`, () =>
