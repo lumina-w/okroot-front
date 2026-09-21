@@ -20,6 +20,7 @@ export default function ShoppingList() {
   const items = useShoppingStore((s) => s.items);
   const weekNumber = useShoppingStore((s) => s.weekNumber);
   const loading = useShoppingStore((s) => s.loading);
+  const error = useShoppingStore((s) => s.error);
   const load = useShoppingStore((s) => s.load);
   const toggleBought = useShoppingStore((s) => s.toggleBought);
   const updateQuantity = useShoppingStore((s) => s.updateQuantity);
@@ -83,7 +84,16 @@ export default function ShoppingList() {
           </div>
         )}
 
-        {!loading && visible.length === 0 && (
+        {!loading && error && (
+          <div
+            role="alert"
+            className="text-body-sm text-red-700 bg-red-50 border border-red-200 rounded-md px-3 py-2"
+          >
+            {error}
+          </div>
+        )}
+
+        {!loading && !error && visible.length === 0 && (
           <p className="py-8 text-center font-sans text-body-md text-muted">
             Todavía no tienes items en tu lista.
           </p>
