@@ -25,6 +25,7 @@ const sample: UserProfile = {
   prefer_local_ingredients: true,
   onboarding_complete: true,
   date_joined: "2026-01-15T10:00:00Z",
+  free_monthly_scan_limit: 30,
 };
 
 describe("mapUserProfileToUser", () => {
@@ -42,6 +43,7 @@ describe("mapUserProfileToUser", () => {
     expect(u.dailyCalorieTarget).toBe(1800);
     expect(u.preferLocalIngredients).toBe(true);
     expect(u.onboardingComplete).toBe(true);
+    expect(u.freeMonthlyScanLimit).toBe(30);
   });
 
   it("preserves nulls", () => {
