@@ -1,11 +1,4 @@
-import type {
-  Recipe,
-  RecipeBackend,
-  ShoppingList,
-  ShoppingListBackend,
-  ShoppingListItem,
-  ShoppingListItemBackend,
-} from "@/features/recipes/types/recipes";
+import type { Recipe, RecipeBackend } from "@/features/recipes/types/recipes";
 
 export function mapRecipe(b: RecipeBackend): Recipe {
   return {
@@ -29,27 +22,5 @@ export function mapRecipe(b: RecipeBackend): Recipe {
     imageUrl: b.image_url ?? null,
     requiresSpecialtyIngredients: b.requires_specialty_ingredients,
     isFavorited: b.is_favorited,
-  };
-}
-
-export function mapShoppingList(b: ShoppingListBackend): ShoppingList {
-  return {
-    ingredients: b.ingredients ?? [],
-    recipesIncluded: (b.recipes_included ?? []).map((r) => ({
-      recipeId: r.recipe_id,
-      recipeName: r.recipe_name,
-      ingredientsFromRecipe: r.ingredients_from_recipe ?? [],
-    })),
-  };
-}
-
-export function mapShoppingListItem(b: ShoppingListItemBackend): ShoppingListItem {
-  return {
-    id: b.id,
-    name: b.name,
-    quantity: b.quantity ?? null,
-    unit: b.unit ?? null,
-    category: b.category ?? null,
-    checked: b.checked ?? false,
   };
 }

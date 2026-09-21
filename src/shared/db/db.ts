@@ -3,7 +3,6 @@ import Dexie, { type Table } from "dexie";
 import type { ScanEntry } from "@/features/scanner/types/scanner";
 import type { DailyHealthLog, MealEntry } from "@/features/diary/types/diary";
 import type { Recipe, RecipeFavorite } from "@/features/recipes/types/recipes";
-import type { ShoppingItem } from "@/features/shopping/types/shopping";
 import type { PendingOp, SyncOpStatus } from "@/shared/types/sync";
 
 export interface CachedScan extends ScanEntry {
@@ -32,7 +31,12 @@ export class RootDatabase extends Dexie {
   healthLogs!: Table<CachedHealthLog, number>;
   recipes!: Table<CachedRecipe, number>;
   favorites!: Table<CachedFavorite, number>;
-  shopping_items!: Table<ShoppingItem, number>;
+  /**
+   * Legacy offline-first shopping cache (unused since shopping moved to
+   * server-state via useShoppingItems). Kept typed loosely so logout can
+   * still wipe any stale rows from before that migration.
+   */
+  shopping_items!: Table<Record<string, unknown>, number>;
   pending_ops!: Table<PendingOp, number>;
 
   constructor() {
@@ -141,38 +145,6 @@ export async function saveFavoriteToCache(fav: RecipeFavorite): Promise<void> {
 
 export async function removeFavoriteFromCache(recipeId: number): Promise<void> {
   await db.favorites.where("recipe").equals(recipeId).delete();
-}
-
-/* ── Shopping list (offline-first source of truth) ──────────── */
-
-export async function bulkAddShoppingItems(
-  items: ShoppingItem[],
-): Promise<number[]> {
-  return (await db.shopping_items.bulkAdd(items, {
-    allKeys: true,
-  })) as number[];
-}
-
-export async function listShoppingItems(): Promise<ShoppingItem[]> {
-  return db.shopping_items.orderBy("id").toArray();
-}
-
-export async function updateShoppingItem(
-  id: number,
-  updates: Partial<ShoppingItem>,
-): Promise<number> {
-  return db.shopping_items.update(id, {
-    ...updates,
-    updatedAt: new Date().toISOString(),
-  });
-}
-
-export async function deleteShoppingItem(id: number): Promise<void> {
-  await db.shopping_items.delete(id);
-}
-
-export async function clearShoppingItems(): Promise<void> {
-  await db.shopping_items.clear();
 }
 
 /* ── Pending ops queue (offline sync) ───────────────────────── */

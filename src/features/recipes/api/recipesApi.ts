@@ -1,22 +1,12 @@
 import { request, apiRoutes } from "@/shared/api";
-import {
-  mapRecipe,
-  mapShoppingList,
-  mapShoppingListItem,
-} from "@/features/recipes/mappers/recipeMapper";
+import { mapRecipe } from "@/features/recipes/mappers/recipeMapper";
 import type {
-  AddShoppingListItemPayload,
   Recipe,
   RecipeBackend,
   RecipeFavorite,
   RecipeFavoriteBackend,
   RecipeFilters,
   RecipeListResponse,
-  ShoppingList,
-  ShoppingListBackend,
-  ShoppingListItem,
-  ShoppingListItemBackend,
-  UpdateShoppingListItemPayload,
 } from "@/features/recipes/types/recipes";
 
 export const recipesApi = {
@@ -75,47 +65,6 @@ export const recipesApi = {
 
   removeFavorite(recipeId: number): Promise<void> {
     return request<void>(apiRoutes.recipes.favorite(recipeId), {
-      method: "DELETE",
-    });
-  },
-
-  getShoppingList(): Promise<ShoppingList> {
-    return request<ShoppingListBackend>(apiRoutes.recipes.shoppingList).then(
-      mapShoppingList,
-    );
-  },
-
-  /* ── Shopping-list item CRUD ────────────────────────────────── */
-
-  listShoppingItems(): Promise<ShoppingListItem[]> {
-    return request<{ data: ShoppingListItemBackend[] }>(
-      apiRoutes.recipes.shoppingItems,
-    ).then((r) =>
-      Array.isArray(r.data)
-        ? r.data.map(mapShoppingListItem)
-        : [],
-    );
-  },
-
-  addShoppingItem(payload: AddShoppingListItemPayload): Promise<ShoppingListItem> {
-    return request<{ data: ShoppingListItemBackend }>(
-      apiRoutes.recipes.shoppingItems,
-      { method: "POST", body: payload },
-    ).then((r) => mapShoppingListItem(r.data));
-  },
-
-  updateShoppingItem(
-    id: number,
-    payload: UpdateShoppingListItemPayload,
-  ): Promise<ShoppingListItem> {
-    return request<{ data: ShoppingListItemBackend }>(
-      apiRoutes.recipes.shoppingItem(id),
-      { method: "PATCH", body: payload },
-    ).then((r) => mapShoppingListItem(r.data));
-  },
-
-  deleteShoppingItem(id: number): Promise<void> {
-    return request<void>(apiRoutes.recipes.shoppingItem(id), {
       method: "DELETE",
     });
   },
