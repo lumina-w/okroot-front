@@ -1,4 +1,5 @@
-import { Trash2, ScanLine } from "lucide-react";
+import { Trash2, ScanLine, ChevronRight, Loader2 } from "lucide-react";
+import { Link } from "react-router-dom";
 
 import { MainLayout } from "@/shared/layout/MainLayout";
 import { Header, Pill, Skeleton, Button } from "@/shared/ui";
@@ -33,7 +34,16 @@ function formatDate(iso?: string): string {
 
 export default function ScanHistoryPage() {
   usePageTitle("Historial de escaneos");
-  const { scans, isLoading, isError, remove, isRemoving } = useScanHistory();
+  const {
+    scans,
+    isLoading,
+    isError,
+    remove,
+    isRemoving,
+    hasNextPage,
+    isFetchingNextPage,
+    loadMore,
+  } = useScanHistory();
 
   return (
     <MainLayout>
@@ -90,28 +100,39 @@ export default function ScanHistoryPage() {
               key={s.id}
               className="flex items-start gap-3 bg-white rounded-xl border-hairline px-4 py-3"
             >
-              <div className="min-w-0 flex-1">
-                <p className="font-sans font-semibold text-body-sm text-text m-0 truncate">
-                  {s.product_name?.trim() || "Producto sin nombre"}
-                </p>
-                {s.brand && (
-                  <p className="font-sans text-caption text-muted m-0 truncate">
-                    {s.brand}
+              <Link
+                to={`/scanner/history/${s.id}`}
+                className="min-w-0 flex-1 flex items-center gap-2 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet"
+              >
+                <div className="min-w-0 flex-1">
+                  <p className="font-sans font-semibold text-body-sm text-text m-0 truncate">
+                    {s.productName?.trim() || "Producto sin nombre"}
                   </p>
-                )}
-                <div className="mt-1.5 flex items-center gap-2">
-                  <Pill variant={cfg.variant}>{cfg.label}</Pill>
-                  <span className="font-sans text-caption text-muted">
-                    {formatDate(s.created_at ?? s.scanned_at)}
-                  </span>
+                  {s.brand && (
+                    <p className="font-sans text-caption text-muted m-0 truncate">
+                      {s.brand}
+                    </p>
+                  )}
+                  <div className="mt-1.5 flex items-center gap-2">
+                    <Pill variant={cfg.variant}>{cfg.label}</Pill>
+                    <span className="font-sans text-caption text-muted">
+                      {formatDate(s.createdAt ?? s.scannedAt)}
+                    </span>
+                  </div>
                 </div>
-              </div>
+                <ChevronRight
+                  size={16}
+                  className="shrink-0 text-muted"
+                  strokeWidth={1.8}
+                  aria-hidden="true"
+                />
+              </Link>
               <Button
                 variant="ghost"
                 fullWidth={false}
                 onClick={() => void remove(s.id)}
                 disabled={isRemoving}
-                aria-label={`Eliminar escaneo de ${s.product_name?.trim() || "producto"}`}
+                aria-label={`Eliminar escaneo de ${s.productName?.trim() || "producto"}`}
                 className="shrink-0 p-2 min-w-[44px] min-h-[44px] flex items-center justify-center text-no"
               >
                 <Trash2 size={18} strokeWidth={1.8} aria-hidden="true" />
@@ -119,6 +140,29 @@ export default function ScanHistoryPage() {
             </article>
           );
         })}
+
+        {hasNextPage && (
+          <Button
+            variant="ghost"
+            onClick={loadMore}
+            disabled={isFetchingNextPage}
+            className="mt-1"
+          >
+            {isFetchingNextPage ? (
+              <>
+                <Loader2
+                  size={16}
+                  strokeWidth={1.8}
+                  className="animate-spin"
+                  aria-hidden="true"
+                />
+                Cargando…
+              </>
+            ) : (
+              "Cargar más"
+            )}
+          </Button>
+        )}
       </div>
     </MainLayout>
   );
