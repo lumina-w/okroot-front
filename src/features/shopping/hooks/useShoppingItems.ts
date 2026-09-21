@@ -2,6 +2,7 @@ import { useCallback, useMemo } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { isApiError } from "@/shared/api";
+import { shoppingListApi } from "@/shared/api/shoppingListApi";
 import { generateIdempotencyKey, savePendingOp } from "@/shared/db/db";
 import { connectivityManager } from "@/shared/connectivity/connectivity";
 import { shoppingApi } from "@/features/shopping/api/shoppingApi";
@@ -11,12 +12,11 @@ import {
   currentWeekNumber,
   visibleItems as computeVisibleItems,
 } from "@/features/shopping/lib/shoppingRotation";
-import { recipesApi } from "@/features/recipes/api/recipesApi";
 import type { ApiError } from "@/shared/types/http";
 import type {
   AddShoppingListItemPayload,
   UpdateShoppingListItemPayload,
-} from "@/features/recipes/types/recipes";
+} from "@/shared/api/shoppingListApi";
 import type {
   ShoppingCsvRow,
   ShoppingItem,
@@ -94,9 +94,9 @@ async function enqueue(
 
 /**
  * Persisted shopping-list items (`/recipes/shopping-list/items/`), reading
- * and writing through recipesApi's CRUD — the one working backend
- * integration for this resource. Online-first: mutations call the API
- * directly and only fall back to the offline pending-ops queue when the
+ * and writing through shared/api/shoppingListApi's CRUD — the one working
+ * backend integration for this resource. Online-first: mutations call the
+ * API directly and only fall back to the offline pending-ops queue when the
  * call fails or the device is offline (see useDiary.ts for the same shape).
  */
 export function useShoppingItems(): UseShoppingItemsResult {
@@ -129,7 +129,7 @@ export function useShoppingItems(): UseShoppingItemsResult {
         return optimisticItem(payload);
       }
       try {
-        return mapShoppingItem(await recipesApi.addShoppingItem(payload));
+        return mapShoppingItem(await shoppingListApi.addShoppingItem(payload));
       } catch (err) {
         if (isApiError(err) && err.status === 0) {
           await enqueue("create", { ...payload });
@@ -160,7 +160,7 @@ export function useShoppingItems(): UseShoppingItemsResult {
       }
       try {
         return mapShoppingItem(
-          await recipesApi.updateShoppingItem(id, payload),
+          await shoppingListApi.updateShoppingItem(id, payload),
         );
       } catch (err) {
         if (isApiError(err) && err.status === 0) {
@@ -183,7 +183,7 @@ export function useShoppingItems(): UseShoppingItemsResult {
         return id;
       }
       try {
-        await recipesApi.deleteShoppingItem(id);
+        await shoppingListApi.deleteShoppingItem(id);
         return id;
       } catch (err) {
         if (isApiError(err) && err.status === 0) await enqueue("delete", { id });

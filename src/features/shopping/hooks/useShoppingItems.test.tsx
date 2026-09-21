@@ -74,7 +74,7 @@ describe("useShoppingItems", () => {
     });
   });
 
-  it("addItem calls recipesApi POST and updates the cache on success", async () => {
+  it("addItem calls shoppingListApi POST and updates the cache on success", async () => {
     mockList([]);
     let posted: unknown = null;
     server.use(
@@ -117,7 +117,7 @@ describe("useShoppingItems", () => {
     );
   });
 
-  it("toggleChecked calls recipesApi PATCH and flips the cached item", async () => {
+  it("toggleChecked calls shoppingListApi PATCH and flips the cached item", async () => {
     mockList([
       { id: 3, name: "Leche", quantity: 1, unit: "l", category: "lacteos", checked: false },
     ]);
@@ -144,7 +144,7 @@ describe("useShoppingItems", () => {
     await waitFor(() => expect(result.current.items[0].checked).toBe(true));
   });
 
-  it("removeItem calls recipesApi DELETE and drops the cached item", async () => {
+  it("removeItem calls shoppingListApi DELETE and drops the cached item", async () => {
     mockList([
       { id: 4, name: "Pan", quantity: 1, unit: "u", category: "granos", checked: false },
     ]);
