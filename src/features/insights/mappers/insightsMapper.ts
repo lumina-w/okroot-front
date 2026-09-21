@@ -1,4 +1,6 @@
 import type {
+  FavoritesShoppingList,
+  FavoritesShoppingListBackend,
   GlycemicDay,
   GlycemicDayBackend,
   GlycemicSummary,
@@ -86,5 +88,17 @@ export function mapWaterLog(b: WaterLogBackend): WaterLog {
     glasses: b.glasses,
     goalReached: b.goal_reached,
     percentage: b.percentage,
+  };
+}
+
+export function mapFavoritesShoppingList(
+  b: FavoritesShoppingListBackend,
+): FavoritesShoppingList {
+  return {
+    recipesIncluded: (b.recipes_included ?? []).map((r) => ({
+      id: r.id,
+      name: r.name,
+    })),
+    ingredients: b.ingredients ?? [],
   };
 }
