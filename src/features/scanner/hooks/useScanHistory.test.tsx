@@ -40,7 +40,7 @@ describe("useScanHistory", () => {
 
     await waitFor(() => expect(result.current.isLoading).toBe(false));
     expect(result.current.scans).toHaveLength(2);
-    expect(result.current.scans[0].product_name).toBe("Galletas de arroz");
+    expect(result.current.scans[0].productName).toBe("Galletas de arroz");
     expect(result.current.isError).toBe(false);
   });
 

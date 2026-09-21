@@ -42,4 +42,11 @@ export const scannerApi = {
       method: "DELETE",
     });
   },
+
+  /** Single persisted scan (envelope-tolerant, same shape as listScans results). */
+  getScan(id: number | string): Promise<ScanEntry> {
+    return request<unknown>(apiRoutes.scanner.historyDetail(id), {
+      method: "GET",
+    }).then((r) => unwrapData<ScanEntry>(r));
+  },
 };

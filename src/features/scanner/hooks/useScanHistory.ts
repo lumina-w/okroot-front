@@ -7,13 +7,17 @@ import {
   listCachedScans,
   saveScansToCache,
 } from "@/shared/db/db";
+import { mapScanEntry } from "@/features/scanner/mappers/scannerMapper";
 import type { ApiError } from "@/shared/types/http";
-import type { ScanEntry } from "@/features/scanner/types/scanner";
+import type {
+  ScanEntry,
+  ScanResultDomain,
+} from "@/features/scanner/types/scanner";
 
 const HISTORY_KEY = ["scans", "history"] as const;
 
 export interface UseScanHistoryResult {
-  scans: ScanEntry[];
+  scans: ScanResultDomain[];
   isLoading: boolean;
   isError: boolean;
   error: ApiError | null;
@@ -58,7 +62,7 @@ export function useScanHistory(): UseScanHistoryResult {
   );
 
   return {
-    scans: query.data ?? [],
+    scans: (query.data ?? []).map(mapScanEntry),
     isLoading: query.isLoading,
     isError: query.isError,
     error: query.error ?? null,
