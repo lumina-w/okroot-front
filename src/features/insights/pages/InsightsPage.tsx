@@ -8,7 +8,9 @@ import { WeeklyChart } from "@/features/insights/components/WeeklyChart";
 import { StreakWidget } from "@/features/insights/components/StreakWidget";
 import { WaterLogWidget } from "@/features/insights/components/WaterLogWidget";
 import { GlycemicWidget } from "@/features/insights/components/GlycemicWidget";
+import { FavoritesShoppingListWidget } from "@/features/insights/components/FavoritesShoppingListWidget";
 import { useInsights } from "@/features/insights/hooks/useInsights";
+import { useFavoritesShoppingList } from "@/features/insights/hooks/useFavoritesShoppingList";
 import { useStaggerReveal } from "@/shared/hooks/useStaggerReveal";
 import { useAuthStore } from "@/features/auth/stores/auth";
 import { isApiError } from "@/shared/api";
@@ -67,6 +69,12 @@ export default function InsightsPage() {
     weeklyQuery,
   } = useInsights(weekAnchor);
   const isFetching = weeklyQuery.isFetching;
+
+  const {
+    list: favoritesShoppingList,
+    isLoading: isLoadingFavoritesShoppingList,
+    isError: isFavoritesShoppingListError,
+  } = useFavoritesShoppingList();
 
   const isCurrent = isCurrentWeek(weekAnchor);
   const goPrev = () => setWeekAnchor((a) => addDaysIso(a, -7));
@@ -258,6 +266,14 @@ export default function InsightsPage() {
             water={water}
             onGlassesChange={updateWater}
             isUpdating={isUpdatingWater}
+          />
+        </Card>
+
+        <Card>
+          <FavoritesShoppingListWidget
+            list={favoritesShoppingList}
+            isLoading={isLoadingFavoritesShoppingList}
+            isError={isFavoritesShoppingListError}
           />
         </Card>
 

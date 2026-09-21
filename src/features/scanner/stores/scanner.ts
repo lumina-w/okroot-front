@@ -27,7 +27,11 @@ export const useScannerStore = create<ScannerState & ScannerActions>((set) => ({
   historyHasMore: false,
   historyLoading: false,
 
-  setResult: (result) => set({ currentResult: result }),
+  setResult: (result) =>
+    set((state) => ({
+      currentResult: result,
+      history: [result, ...state.history.filter((h) => h.id !== result.id)],
+    })),
   clearError: () => set({ error: null }),
   clearResult: () => set({ currentResult: null }),
 }));

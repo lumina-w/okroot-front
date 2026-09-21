@@ -7,6 +7,7 @@ import {
 
 import { isApiError } from "@/shared/api";
 import { scannerApi } from "@/features/scanner/api/scannerApi";
+import { useScannerStore } from "@/features/scanner/stores/scanner";
 import { connectivityManager } from "@/shared/connectivity/connectivity";
 import { saveScanToCache, savePendingOp } from "@/shared/db/db";
 import {
@@ -15,10 +16,14 @@ import {
   getMediaType,
   validateImageFile,
 } from "@/shared/lib/imageUtils";
+import {
+  mapScanEntry,
+  mapScanEntryToScanResult,
+} from "@/features/scanner/mappers/scannerMapper";
 import type { ApiError } from "@/shared/types/http";
 import type {
   AnalyzeResponse,
-  ScanEntry,
+  ScanResultDomain,
 } from "@/features/scanner/types/scanner";
 
 export interface ScannerError extends ApiError {
@@ -27,7 +32,7 @@ export interface ScannerError extends ApiError {
 
 export interface UseScannerResult {
   analyze: (file: File) => Promise<AnalyzeResponse>;
-  result: ScanEntry | undefined;
+  result: ScanResultDomain | undefined;
   isPending: boolean;
   error: ScannerError | null;
   reset: () => void;
@@ -98,6 +103,7 @@ export function useScanner(): UseScannerResult {
     },
     onSuccess: (res) => {
       void saveScanToCache(res.data).catch(() => {});
+      useScannerStore.getState().setResult(mapScanEntryToScanResult(res.data));
       // Backend owns the monthly quota — refresh it after a successful scan.
       void queryClient.invalidateQueries({ queryKey: ["subscription"] });
     },
@@ -119,7 +125,7 @@ export function useScanner(): UseScannerResult {
 
   return {
     analyze,
-    result: mutation.data?.data,
+    result: mutation.data ? mapScanEntry(mutation.data.data) : undefined,
     isPending: mutation.isPending,
     error: mutation.error,
     reset,

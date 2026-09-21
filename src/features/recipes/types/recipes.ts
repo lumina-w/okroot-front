@@ -41,15 +41,6 @@ export interface RecipeFavoriteBackend {
   synced_at?: string | null;
 }
 
-export interface ShoppingListBackend {
-  ingredients: string[];
-  recipes_included: {
-    recipe_id: number;
-    recipe_name: string;
-    ingredients_from_recipe: string[];
-  }[];
-}
-
 /* ── Frontend shapes (camelCase) ────────────────────────────── */
 
 export interface Recipe {
@@ -88,50 +79,6 @@ export interface RecipeFavorite {
   recipe: number;
   idempotencyKey?: string | null;
   syncedAt?: string | null;
-}
-
-export interface ShoppingList {
-  ingredients: string[];
-  recipesIncluded: {
-    recipeId: number;
-    recipeName: string;
-    ingredientsFromRecipe: string[];
-  }[];
-}
-
-/* ── Shopping-list item (persisted) ────────────────────────── */
-
-export interface ShoppingListItemBackend {
-  id: number;
-  name: string;
-  quantity?: number | null;
-  unit?: string | null;
-  category?: string | null;
-  checked?: boolean;
-}
-
-export interface ShoppingListItem {
-  id: number;
-  name: string;
-  quantity: number | null;
-  unit: string | null;
-  category: string | null;
-  checked: boolean;
-}
-
-export interface AddShoppingListItemPayload {
-  name: string;
-  quantity?: number;
-  unit?: string;
-  category?: string;
-}
-
-export interface UpdateShoppingListItemPayload {
-  name?: string;
-  quantity?: number | null;
-  unit?: string | null;
-  category?: string | null;
-  checked?: boolean;
 }
 
 export interface RecipeFilters {

@@ -127,6 +127,30 @@ describe("insightsApi", () => {
     expect(out.goalReached).toBe(false);
   });
 
+  it("getFavoritesShoppingList returns mapped ingredients + recipes", async () => {
+    const list = await insightsApi.getFavoritesShoppingList();
+    expect(list.ingredients).toEqual([
+      "80g avena",
+      "1 taza leche",
+      "200g lentejas",
+    ]);
+    expect(list.recipesIncluded).toEqual([
+      { id: 1, name: "Avena nocturna" },
+      { id: 2, name: "Ensalada de lentejas" },
+    ]);
+  });
+
+  it("getFavoritesShoppingList handles an empty list (no favorited recipes)", async () => {
+    server.use(
+      http.get(`${API_BASE_URL}/insights/shopping-list/`, () =>
+        HttpResponse.json({ recipes_included: [], ingredients: [] }),
+      ),
+    );
+    const list = await insightsApi.getFavoritesShoppingList();
+    expect(list.ingredients).toEqual([]);
+    expect(list.recipesIncluded).toEqual([]);
+  });
+
   it("updateWaterLog clamps to [0, 8]", async () => {
     let received: { glasses?: number } | null = null;
     server.use(

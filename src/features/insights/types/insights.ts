@@ -62,6 +62,21 @@ export interface WaterLogBackend {
   percentage: number;
 }
 
+/**
+ * Shopping list derived from favorited recipes' ingredients
+ * (GET /insights/shopping-list/). No relation to plan/subscription, no date
+ * filter — unlike the rest of insights/.
+ */
+export interface FavoritesShoppingListRecipeBackend {
+  id: number;
+  name: string;
+}
+
+export interface FavoritesShoppingListBackend {
+  recipes_included: FavoritesShoppingListRecipeBackend[];
+  ingredients: string[];
+}
+
 /* ── Frontend camelCase ─────────────────────────────────────── */
 
 export interface WeeklyDay {
@@ -123,6 +138,16 @@ export interface WaterLog {
   glasses: number;
   goalReached: boolean;
   percentage: number;
+}
+
+export interface FavoritesShoppingListRecipe {
+  id: number;
+  name: string;
+}
+
+export interface FavoritesShoppingList {
+  recipesIncluded: FavoritesShoppingListRecipe[];
+  ingredients: string[];
 }
 
 /* ── UI helpers ──────────────────────────────────────────────── */
