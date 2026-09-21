@@ -7,6 +7,7 @@ import {
 
 import { isApiError } from "@/shared/api";
 import { scannerApi } from "@/features/scanner/api/scannerApi";
+import { useScannerStore } from "@/features/scanner/stores/scanner";
 import { connectivityManager } from "@/shared/connectivity/connectivity";
 import { saveScanToCache, savePendingOp } from "@/shared/db/db";
 import {
@@ -16,6 +17,7 @@ import {
   validateImageFile,
 } from "@/shared/lib/imageUtils";
 import type { ApiError } from "@/shared/types/http";
+import type { ScanResult } from "@/shared/types";
 import type {
   AnalyzeResponse,
   ScanEntry,
@@ -40,6 +42,27 @@ function validationError(message: string): ScannerError {
     code: "validation_error",
     message,
     validation: true,
+  };
+}
+
+/**
+ * Adapts the API's ScanEntry into the ScanResult shape the shared
+ * scanner store keeps (used by useRecentScans). Not a full mapper —
+ * only the fields the store already declares.
+ */
+function toScanResult(entry: ScanEntry): ScanResult {
+  return {
+    id: typeof entry.id === "number" ? entry.id : Number(entry.id),
+    verdict: entry.verdict,
+    analysis_text: entry.analysis_text,
+    thumbnail_url: entry.thumbnail_url ?? undefined,
+    risk_level: entry.risk_level,
+    cross_contamination_warning: entry.cross_contamination_warning,
+    triggered_conditions: entry.triggered_conditions,
+    hidden_ingredients: entry.hidden_ingredients,
+    tokens_used: entry.tokens_used,
+    created_at:
+      entry.created_at ?? entry.scanned_at ?? new Date().toISOString(),
   };
 }
 
@@ -98,6 +121,7 @@ export function useScanner(): UseScannerResult {
     },
     onSuccess: (res) => {
       void saveScanToCache(res.data).catch(() => {});
+      useScannerStore.getState().setResult(toScanResult(res.data));
       // Backend owns the monthly quota — refresh it after a successful scan.
       void queryClient.invalidateQueries({ queryKey: ["subscription"] });
     },

@@ -5,6 +5,7 @@ import { http, HttpResponse } from "msw";
 import type { PropsWithChildren } from "react";
 
 import { useScanner } from "./useScanner";
+import { useScannerStore } from "@/features/scanner/stores/scanner";
 import { initAuthBridge } from "@/shared/api";
 import { useAuthStore } from "@/features/auth/stores/auth";
 import { mapUserProfileToUser } from "@/features/auth/mappers/userMapper";
@@ -42,6 +43,7 @@ describe("useScanner", () => {
     } catch {
       /* ignore — happy-dom may lack indexedDB */
     }
+    useScannerStore.setState({ currentResult: null, history: [] });
   });
 
   it("analyze success unwraps ScanEntry", async () => {
@@ -55,6 +57,24 @@ describe("useScanner", () => {
       expect(result.current.result?.verdict).toBe("no");
     });
     expect(result.current.result?.triggered_conditions).toEqual(["celiac"]);
+  });
+
+  it("populates useScannerStore.history on a successful analyze (bug: was never wired)", async () => {
+    expect(useScannerStore.getState().history).toEqual([]);
+
+    const { result } = renderHook(() => useScanner(), { wrapper: wrapper() });
+
+    await act(async () => {
+      await result.current.analyze(makeFile(1024, "image/jpeg"));
+    });
+
+    await waitFor(() => {
+      expect(useScannerStore.getState().history).toHaveLength(1);
+    });
+    const [entry] = useScannerStore.getState().history;
+    expect(entry.verdict).toBe("no");
+    expect(entry.triggered_conditions).toEqual(["celiac"]);
+    expect(useScannerStore.getState().currentResult?.id).toBe(entry.id);
   });
 
   it("rejects invalid file before hitting network", async () => {
