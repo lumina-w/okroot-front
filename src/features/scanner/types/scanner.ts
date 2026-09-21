@@ -1,3 +1,5 @@
+import type { Macros } from "@/shared/types";
+
 export type ScanVerdict = "ok" | "caution" | "no" | "unknown";
 export type ScanRiskLevel = "safe" | "trace_risk" | "contains" | "unknown";
 
@@ -41,6 +43,33 @@ export interface ScanEntry {
   created_at?: string;
   image_url?: string | null;
   thumbnail_url?: string | null;
+}
+
+/**
+ * Domain-level (camelCase) shape of a scan, resolved from `ScanEntry` by
+ * `mapScanEntry` in mappers/scannerMapper.ts. Consumed by ScannerPage,
+ * ScanHistoryPage, ScanDetailPage and their hooks — never build this by
+ * hand outside the mapper.
+ */
+export interface ScanResultDomain {
+  id: number | string;
+  verdict: ScanVerdict;
+  riskLevel: ScanRiskLevel;
+  analysisText: string;
+  triggeredConditions: string[];
+  productName?: string | null;
+  brand?: string | null;
+  unreadableReason?: UnreadableReason | null;
+  crossContaminationWarning?: boolean;
+  hiddenIngredients?: string[];
+  suggestedComplements?: string[];
+  /** Resolved from ScanMacros; only set when calories/protein/carbs/fat are all present. */
+  macros?: Macros;
+  tokensUsed?: number;
+  scannedAt?: string;
+  createdAt?: string;
+  imageUrl?: string | null;
+  thumbnailUrl?: string | null;
 }
 
 export interface AnalyzeRequest {

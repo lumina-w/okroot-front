@@ -19,10 +19,10 @@ import { useScanQuota } from "@/shared/hooks/useScanQuota";
 import { isApiError } from "@/shared/api";
 import { usePageTitle } from "@/shared/lib/usePageTitle";
 import type {
-  ScanMacros,
   ScanRiskLevel,
   ScanVerdict,
 } from "@/features/scanner/types/scanner";
+import type { Macros } from "@/shared/types";
 
 const VERDICT_CONFIG: Record<
   ScanVerdict,
@@ -78,11 +78,11 @@ const RISK_LABEL: Record<ScanRiskLevel, string> = {
 const UNKNOWN_FALLBACK =
   "No pudimos leer la etiqueta con claridad. Suele pasar por foto borrosa, poca luz, reflejos sobre el envase o texto cortado. Volvé a intentar enfocando la lista de ingredientes con buena iluminación.";
 
-const MACRO_FIELDS: { key: keyof ScanMacros; label: string; unit: string }[] = [
-  { key: "calories", label: "Cal", unit: "" },
-  { key: "protein_g", label: "Proteína", unit: "g" },
-  { key: "carbs_g", label: "Carbo", unit: "g" },
-  { key: "fat_g", label: "Grasa", unit: "g" },
+const MACRO_FIELDS: { key: keyof Macros; label: string; unit: string }[] = [
+  { key: "kcal", label: "Cal", unit: "" },
+  { key: "protein", label: "Proteína", unit: "g" },
+  { key: "carbs", label: "Carbo", unit: "g" },
+  { key: "fat", label: "Grasa", unit: "g" },
 ];
 
 function errorMessage(err: unknown): string {
@@ -294,7 +294,7 @@ export default function ScannerPage() {
         {result && verdictCfg && (
           <article
             className="bg-white rounded-xl border-hairline overflow-hidden shadow-floating animate-slide-up"
-            aria-label={`Resultado del análisis: ${result.product_name ?? "producto"}`}
+            aria-label={`Resultado del análisis: ${result.productName ?? "producto"}`}
           >
             <div
               style={{ height: 4, background: verdictCfg.bar }}
@@ -320,14 +320,14 @@ export default function ScannerPage() {
                 {verdictCfg.label}
               </p>
               <span className="ml-auto font-sans text-caption text-muted">
-                {RISK_LABEL[result.risk_level]}
+                {RISK_LABEL[result.riskLevel]}
               </span>
             </div>
 
             <div className="p-4 flex flex-col gap-3">
               <div>
                 <h2 className="font-display font-semibold text-display-md text-text m-0 mb-1.5 leading-[1.2]">
-                  {result.product_name ?? "Producto sin nombre"}
+                  {result.productName ?? "Producto sin nombre"}
                 </h2>
                 {result.brand && (
                   <p className="font-sans text-caption text-muted m-0 mb-1.5">
@@ -335,17 +335,17 @@ export default function ScannerPage() {
                   </p>
                 )}
                 <p className="font-sans text-body-sm text-muted leading-[1.5] m-0 whitespace-pre-line">
-                  {result.analysis_text?.trim() ||
+                  {result.analysisText?.trim() ||
                     (result.verdict === "unknown" ? UNKNOWN_FALLBACK : "")}
                 </p>
               </div>
 
-              {result.triggered_conditions.length > 0 && (
+              {result.triggeredConditions.length > 0 && (
                 <ul
                   className="flex flex-wrap gap-[5px] p-0 m-0 list-none"
                   aria-label="Condiciones afectadas"
                 >
-                  {result.triggered_conditions.map((tag) => (
+                  {result.triggeredConditions.map((tag) => (
                     <li key={tag}>
                       <Pill variant="no">{tag}</Pill>
                     </li>
@@ -353,7 +353,7 @@ export default function ScannerPage() {
                 </ul>
               )}
 
-              {result.cross_contamination_warning && (
+              {result.crossContaminationWarning && (
                 <p className="font-sans text-caption text-amber-900 bg-amber-50 border border-amber-200 rounded-md px-2 py-1.5 m-0">
                   Posible contaminación cruzada en la elaboración.
                 </p>
@@ -388,12 +388,12 @@ export default function ScannerPage() {
                   </div>
                 )}
 
-              {result.hidden_ingredients &&
-                result.hidden_ingredients.length > 0 && (
+              {result.hiddenIngredients &&
+                result.hiddenIngredients.length > 0 && (
                   <div>
                     <p className="t-micro mb-1">Ingredientes ocultos</p>
                     <ul className="flex flex-wrap gap-[5px] p-0 m-0 list-none">
-                      {result.hidden_ingredients.map((h) => (
+                      {result.hiddenIngredients.map((h) => (
                         <li key={h}>
                           <Pill variant="caution">{h}</Pill>
                         </li>
@@ -402,12 +402,12 @@ export default function ScannerPage() {
                   </div>
                 )}
 
-              {result.suggested_complements &&
-                result.suggested_complements.length > 0 && (
+              {result.suggestedComplements &&
+                result.suggestedComplements.length > 0 && (
                   <div>
                     <p className="t-micro mb-1">Complementos sugeridos</p>
                     <ul className="flex flex-wrap gap-[5px] p-0 m-0 list-none">
-                      {result.suggested_complements.map((s) => (
+                      {result.suggestedComplements.map((s) => (
                         <li key={s}>
                           <Pill variant="ok">{s}</Pill>
                         </li>
