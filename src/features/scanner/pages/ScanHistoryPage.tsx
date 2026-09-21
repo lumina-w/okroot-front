@@ -1,4 +1,4 @@
-import { Trash2, ScanLine, ChevronRight } from "lucide-react";
+import { Trash2, ScanLine, ChevronRight, Loader2 } from "lucide-react";
 import { Link } from "react-router-dom";
 
 import { MainLayout } from "@/shared/layout/MainLayout";
@@ -34,7 +34,16 @@ function formatDate(iso?: string): string {
 
 export default function ScanHistoryPage() {
   usePageTitle("Historial de escaneos");
-  const { scans, isLoading, isError, remove, isRemoving } = useScanHistory();
+  const {
+    scans,
+    isLoading,
+    isError,
+    remove,
+    isRemoving,
+    hasNextPage,
+    isFetchingNextPage,
+    loadMore,
+  } = useScanHistory();
 
   return (
     <MainLayout>
@@ -131,6 +140,29 @@ export default function ScanHistoryPage() {
             </article>
           );
         })}
+
+        {hasNextPage && (
+          <Button
+            variant="ghost"
+            onClick={loadMore}
+            disabled={isFetchingNextPage}
+            className="mt-1"
+          >
+            {isFetchingNextPage ? (
+              <>
+                <Loader2
+                  size={16}
+                  strokeWidth={1.8}
+                  className="animate-spin"
+                  aria-hidden="true"
+                />
+                Cargando…
+              </>
+            ) : (
+              "Cargar más"
+            )}
+          </Button>
+        )}
       </div>
     </MainLayout>
   );

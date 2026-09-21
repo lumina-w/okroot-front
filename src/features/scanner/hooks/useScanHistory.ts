@@ -1,5 +1,9 @@
 import { useCallback } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  useInfiniteQuery,
+  useMutation,
+  useQueryClient,
+} from "@tanstack/react-query";
 
 import { scannerApi } from "@/features/scanner/api/scannerApi";
 import {
@@ -10,7 +14,7 @@ import {
 import { mapScanEntry } from "@/features/scanner/mappers/scannerMapper";
 import type { ApiError } from "@/shared/types/http";
 import type {
-  ScanEntry,
+  ScanHistoryResponse,
   ScanResultDomain,
 } from "@/features/scanner/types/scanner";
 
@@ -24,25 +28,36 @@ export interface UseScanHistoryResult {
   remove: (id: number | string) => Promise<void>;
   isRemoving: boolean;
   refetch: () => void;
+  hasNextPage: boolean;
+  isFetchingNextPage: boolean;
+  loadMore: () => void;
 }
 
 export function useScanHistory(): UseScanHistoryResult {
   const queryClient = useQueryClient();
 
-  const query = useQuery<ScanEntry[], ApiError>({
+  const query = useInfiniteQuery<ScanHistoryResponse, ApiError>({
     queryKey: HISTORY_KEY,
-    queryFn: async () => {
+    initialPageParam: 1,
+    queryFn: async ({ pageParam }) => {
+      const page = pageParam as number;
       try {
-        const res = await scannerApi.listScans();
+        const res = await scannerApi.listScans(page);
         void saveScansToCache(res.results).catch(() => {});
-        return res.results;
+        return res;
       } catch (err) {
-        // Offline / server error → serve the local cache if we have it.
-        const cached = await listCachedScans().catch(() => []);
-        if (cached.length > 0) return cached;
+        // Offline / server error on the first page → serve the local cache if we have it.
+        if (page === 1) {
+          const cached = await listCachedScans().catch(() => []);
+          if (cached.length > 0) {
+            return { count: cached.length, next: null, previous: null, results: cached };
+          }
+        }
         throw err;
       }
     },
+    getNextPageParam: (lastPage, allPages) =>
+      lastPage.next ? allPages.length + 1 : undefined,
     staleTime: 30 * 1000,
   });
 
@@ -61,13 +76,20 @@ export function useScanHistory(): UseScanHistoryResult {
     [removeMutation],
   );
 
+  const loadMore = useCallback(() => {
+    void query.fetchNextPage();
+  }, [query]);
+
   return {
-    scans: (query.data ?? []).map(mapScanEntry),
+    scans: (query.data?.pages ?? []).flatMap((p) => p.results).map(mapScanEntry),
     isLoading: query.isLoading,
     isError: query.isError,
     error: query.error ?? null,
     remove,
     isRemoving: removeMutation.isPending,
     refetch: () => void query.refetch(),
+    hasNextPage: Boolean(query.hasNextPage),
+    isFetchingNextPage: query.isFetchingNextPage,
+    loadMore,
   };
 }
