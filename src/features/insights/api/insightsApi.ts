@@ -1,11 +1,14 @@
 import { request, apiRoutes } from "@/shared/api";
 import {
+  mapFavoritesShoppingList,
   mapGlycemicSummary,
   mapStreak,
   mapWaterLog,
   mapWeeklySummary,
 } from "@/features/insights/mappers/insightsMapper";
 import type {
+  FavoritesShoppingList,
+  FavoritesShoppingListBackend,
   GlycemicSummary,
   GlycemicSummaryBackend,
   Streak,
@@ -45,5 +48,11 @@ export const insightsApi = {
       method: "PATCH",
       body: { glasses: clamped },
     }).then(mapWaterLog);
+  },
+
+  getFavoritesShoppingList(): Promise<FavoritesShoppingList> {
+    return request<FavoritesShoppingListBackend>(
+      apiRoutes.insights.shoppingList,
+    ).then(mapFavoritesShoppingList);
   },
 };

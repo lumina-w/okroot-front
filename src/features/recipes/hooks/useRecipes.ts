@@ -9,6 +9,7 @@ import {
 } from "@tanstack/react-query";
 
 import { recipesApi } from "@/features/recipes/api/recipesApi";
+import { shoppingListApi } from "@/shared/api/shoppingListApi";
 import {
   removeFavoriteFromCache,
   saveFavoriteToCache,
@@ -20,8 +21,8 @@ import type {
   RecipeFavorite,
   RecipeFilters,
   RecipeListResponse,
-  ShoppingList,
 } from "@/features/recipes/types/recipes";
+import type { ShoppingList } from "@/shared/api/shoppingListApi";
 
 export interface UseRecipesResult {
   recipes: Recipe[];
@@ -86,7 +87,7 @@ export function useRecipes(filters?: RecipeFilters): UseRecipesResult {
 
   const shoppingListQuery = useQuery<ShoppingList, ApiError>({
     queryKey: shoppingKey,
-    queryFn: () => recipesApi.getShoppingList(),
+    queryFn: () => shoppingListApi.getShoppingList(),
     staleTime: 60 * 1000,
   });
 
