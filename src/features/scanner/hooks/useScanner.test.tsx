@@ -46,7 +46,7 @@ describe("useScanner", () => {
     useScannerStore.setState({ currentResult: null, history: [] });
   });
 
-  it("analyze success unwraps ScanEntry", async () => {
+  it("analyze success maps the result to the camelCase domain shape", async () => {
     const { result } = renderHook(() => useScanner(), { wrapper: wrapper() });
 
     await act(async () => {
@@ -56,7 +56,8 @@ describe("useScanner", () => {
     await waitFor(() => {
       expect(result.current.result?.verdict).toBe("no");
     });
-    expect(result.current.result?.triggered_conditions).toEqual(["celiac"]);
+    expect(result.current.result?.triggeredConditions).toEqual(["celiac"]);
+    expect(result.current.result?.riskLevel).toBe("contains");
   });
 
   it("populates useScannerStore.history on a successful analyze (bug: was never wired)", async () => {

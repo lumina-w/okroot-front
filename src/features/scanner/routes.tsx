@@ -5,6 +5,7 @@ import { ProtectedRoute } from "@/shared/components/ProtectedRoute";
 
 const ScannerPage = lazy(() => import("./pages/ScannerPage"));
 const ScanHistoryPage = lazy(() => import("./pages/ScanHistoryPage"));
+const ScanDetailPage = lazy(() => import("./pages/ScanDetailPage"));
 
 export const scannerRoutes: RouteObject[] = [
   {
@@ -20,6 +21,14 @@ export const scannerRoutes: RouteObject[] = [
     element: (
       <ProtectedRoute>
         <ScanHistoryPage />
+      </ProtectedRoute>
+    ),
+  },
+  {
+    path: "/scanner/history/:id",
+    element: (
+      <ProtectedRoute>
+        <ScanDetailPage />
       </ProtectedRoute>
     ),
   },

@@ -166,4 +166,46 @@ describe("scannerApi history", () => {
   it("deleteScan resolves on 204", async () => {
     await expect(scannerApi.deleteScan(7)).resolves.toBeNull();
   });
+
+  it("getScan returns the raw ScanEntry for a single id", async () => {
+    server.use(
+      http.get(`${API_BASE_URL}/scanner/history/:id/`, () =>
+        HttpResponse.json({
+          data: {
+            id: 7,
+            product_name: "Galletas de arroz",
+            brand: "Marca X",
+            verdict: "ok",
+            risk_level: "safe",
+            analysis_text: "Sin TACC.",
+            triggered_conditions: [],
+            created_at: "2026-05-24T14:03:11Z",
+          },
+        }),
+      ),
+    );
+
+    const scan = await scannerApi.getScan(7);
+    expect(scan.id).toBe(7);
+    expect(scan.product_name).toBe("Galletas de arroz");
+    expect(scan.verdict).toBe("ok");
+  });
+
+  it("getScan tolerates an unwrapped (envelope-free) response", async () => {
+    server.use(
+      http.get(`${API_BASE_URL}/scanner/history/:id/`, () =>
+        HttpResponse.json({
+          id: 9,
+          verdict: "caution",
+          risk_level: "trace_risk",
+          analysis_text: "Puede contener trazas.",
+          triggered_conditions: [],
+        }),
+      ),
+    );
+
+    const scan = await scannerApi.getScan(9);
+    expect(scan.id).toBe(9);
+    expect(scan.verdict).toBe("caution");
+  });
 });
