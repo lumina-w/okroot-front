@@ -30,6 +30,7 @@ export const fakeProfile: UserProfile = {
   prefer_local_ingredients: false,
   onboarding_complete: true,
   date_joined: "2024-01-01T00:00:00Z",
+  free_monthly_scan_limit: 30,
 };
 
 function makeAccess(): string {
