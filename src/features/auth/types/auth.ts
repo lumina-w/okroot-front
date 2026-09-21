@@ -29,6 +29,8 @@ export interface UserProfile {
   prefer_local_ingredients: boolean;
   onboarding_complete: boolean;
   date_joined: string;
+  /** Free-plan monthly scan cap. Backend source of truth (see FREE_MONTHLY_SCAN_LIMIT). */
+  free_monthly_scan_limit: number;
 }
 
 /* ── Tokens / auth responses ─────────────────────────────────── */

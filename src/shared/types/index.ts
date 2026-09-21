@@ -45,6 +45,8 @@ export interface User {
   preferLocalIngredients?: boolean;
   onboardingComplete?: boolean;
   dateJoined?: Date;
+  /** Optional: absent on a user persisted before the backend started sending it. */
+  freeMonthlyScanLimit?: number;
 }
 
 /* ── Scanner ────────────────────────────────────────────── */
