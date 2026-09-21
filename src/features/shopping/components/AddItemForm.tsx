@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import { Button, Input } from "@/shared/ui";
-import { useShoppingStore } from "@/features/shopping/stores/shoppingStore";
+import { useShoppingItems } from "@/features/shopping/hooks/useShoppingItems";
 import {
   SHOPPING_CATEGORIES,
   type ShoppingCategory,
@@ -34,11 +34,11 @@ const SELECT_CLASS =
   "rounded-md border-hairline bg-white px-2 py-2 font-sans text-body-sm capitalize outline-none focus-visible:ring-2 focus-visible:ring-violet";
 
 /**
- * Add a single item to the shopping list (offline-first, via the store).
- * Reused on both list views.
+ * Add a single item to the shopping list (online-first via recipesApi,
+ * queued offline). Reused on both list views.
  */
 export function AddItemForm({ onAdded }: { onAdded?: () => void }) {
-  const importRows = useShoppingStore((s) => s.importRows);
+  const { addItem } = useShoppingItems();
   const [name, setName] = useState("");
   const [quantity, setQuantity] = useState("1");
   const [unit, setUnit] = useState("unidad");
@@ -50,9 +50,7 @@ export function AddItemForm({ onAdded }: { onAdded?: () => void }) {
     if (!name.trim() || Number.isNaN(q) || q <= 0 || !unit.trim()) return;
     setBusy(true);
     try {
-      await importRows([
-        { name: name.trim(), quantity: q, unit: unit.trim(), category },
-      ]);
+      await addItem({ name: name.trim(), quantity: q, unit: unit.trim(), category });
       setName("");
       setQuantity("1");
       setUnit("unidad");

@@ -1,17 +1,17 @@
 import { Trash2, RotateCw } from "lucide-react";
 
-import type { ShoppingItem } from "@/features/shopping/types/shopping";
+import type { ShoppingItemWithRotation } from "@/features/shopping/types/shopping";
 
 interface ShoppingListItemProps {
-  item: ShoppingItem;
-  onToggleBought: (id: number) => void;
+  item: ShoppingItemWithRotation;
+  onToggleChecked: (id: number) => void;
   onUpdateQuantity: (id: number, quantity: number) => void;
   onRemove: (id: number) => void;
 }
 
 export function ShoppingListItem({
   item,
-  onToggleBought,
+  onToggleChecked,
   onUpdateQuantity,
   onRemove,
 }: ShoppingListItemProps) {
@@ -22,8 +22,8 @@ export function ShoppingListItem({
     <li className="flex items-center gap-3 rounded-xl border-hairline bg-white px-4 py-3">
       <input
         type="checkbox"
-        checked={item.bought}
-        onChange={() => onToggleBought(id)}
+        checked={item.checked}
+        onChange={() => onToggleChecked(id)}
         className="h-4 w-4 shrink-0"
         aria-label={`Marcar ${item.name} como comprado`}
       />
@@ -33,7 +33,7 @@ export function ShoppingListItem({
           <span
             className={[
               "font-sans text-body-sm font-medium truncate",
-              item.bought ? "text-muted line-through" : "text-text",
+              item.checked ? "text-muted line-through" : "text-text",
             ].join(" ")}
           >
             {item.name}
