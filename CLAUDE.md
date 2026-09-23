@@ -66,8 +66,8 @@ Auto-merge is armed with the `PROMOTE_TOKEN` secret, not with the workflow's `GI
 
 <!-- shared-git-flow:end -->
 
-Never push or merge directly to `dev`, `stg` or `main`: Netlify auto-deploys
-`main` to production (see AGENTS.md → Deploy). All changes go through a PR.
+Never push or merge directly to `dev`, `stg` or `main`: a push to `main` builds
+the production image for the VPS (see AGENTS.md → Deploy). All changes go through a PR.
 
 ### Issue labels
 
@@ -84,8 +84,9 @@ Never push or merge directly to `dev`, `stg` or `main`: Netlify auto-deploys
   build env label — none of them are credentials.
 - Auth is JWT with silent refresh (see AGENTS.md → Backend); the token lives
   client-side via the auth store, not in a cookie set by this app.
-- `netlify.toml` sets CSP headers, including a `connect-src` allowlist for the
-  API origin — update it in the same change if the API origin changes.
+- `nginx.prod.conf` / `nginx.stg.conf` set CSP headers, including a `connect-src`
+  allowlist for the API origin — update both in the same change if the API
+  origin changes.
 
 ## Allowed without confirmation
 
@@ -94,8 +95,8 @@ Never push or merge directly to `dev`, `stg` or `main`: Netlify auto-deploys
 
 ## Never do
 
-- Push or merge directly to `dev`, `stg` or `main` (`main` triggers a production
-  Netlify deploy).
+- Push or merge directly to `dev`, `stg` or `main` (`main` builds the production
+  image for the VPS).
 - Commit `.env` or real secrets.
 - Weaken a gate to go green: no `any`, `@ts-ignore`, `eslint-disable`, or
   skipped tests (see AGENTS.md → Conventions).

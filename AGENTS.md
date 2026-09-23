@@ -9,7 +9,7 @@ in Spanish (es-CO); code, comments, and docs are in English.
 
 ## Commands
 
-This repo uses **pnpm** (Node ≥ 20). Netlify pins pnpm 9.12.0.
+This repo uses **pnpm** (Node ≥ 20), pinned to 9.12.0 by `packageManager` in `package.json`.
 
 | Command            | Purpose                                             |
 | ------------------ | --------------------------------------------------- |
@@ -101,10 +101,13 @@ Build output goes to `dist/root` (matching the `/root/` base path). Vite target 
 
 ## Deploy
 
-Netlify auto-builds from `main`. Config in `netlify.toml`: pnpm install +
-`pnpm build`, publish `dist`, SPA fallback under `/root/*`, security headers + CSP
-(the `connect-src` whitelists `https://root-api.wavival.dev` — update it if the API
-origin changes). The app is served under the `/root/` base path in dev and prod.
+Runs on the Hostinger VPS as a Docker image. `docker-build-push.yml` builds
+`Dockerfile.prod` on every push to `stg` or `main`, with that environment's
+`VITE_*` build-args, and pushes it to GHCR. nginx inside the image
+(`nginx.prod.conf` / `nginx.stg.conf`) serves `dist/root/` with the SPA fallback
+under `/root/*`, security headers + CSP (the `connect-src` whitelists the API
+origin, `https://api.okroot.co` in production — update it if the API origin
+changes). The app is served under the `/root/` base path in dev and prod.
 
 ## Backend
 
