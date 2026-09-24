@@ -1,0 +1,38 @@
+name: Build and push frontend image
+
+# Bakes the environment's VITE_* config into the image at build time (Vite
+# inlines them into the bundle — they can't be runtime env vars), tags it by
+# git SHA, and self-dispatches frontend-image-updated so the VPS deploy
+# pipeline can pick it up. Mirrors the okroot-back image build/push flow.
+
+on:
+  push:
+    branches:
+      - main
+      - stg
+
+concurrency:
+  group: docker-build-${{ github.ref_name }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  # main -> prod image and api.okroot.co; stg -> stg image and api-stg.okroot.co.
+  # The dispatch payload carries environment (prod/stg), sha and image, plus
+  # image_digest. Logic in lumina-w/agents (shared-cd-docker-publish.yml).
+  build-and-push:
+    uses: lumina-w/agents/.github/workflows/shared-cd-docker-publish.yml@v4
+    with:
+      dockerfile: Dockerfile.prod
+      tag-prefix: ${{ github.ref_name == 'main' && 'prod' || 'stg' }}
+      build-args: |
+        VITE_API_BASE_URL=${{ github.ref_name == 'main' && 'https://api.okroot.co/api' || 'https://api-stg.okroot.co/api' }}
+        VITE_APP_ENV=${{ github.ref_name == 'main' && 'production' || 'staging' }}
+        VITE_AUTH_STORAGE_KEY=root.auth
+        VITE_TOKEN_REFRESH_BUFFER_SEC=300
+      trivy-scan: false
+      dispatch-event: frontend-image-updated
+      timeout-minutes: 20

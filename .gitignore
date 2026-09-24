@@ -57,8 +57,6 @@ postcss.config.d.ts
 .parcel-cache/
 .turbo/
 
-# Netlify
-.netlify/
 
 # Misc
 *.pem
