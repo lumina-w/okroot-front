@@ -37,7 +37,7 @@ export function MealAccordion({
 
   return (
     <section
-      className="bg-white rounded-xl border-hairline overflow-hidden"
+      className="bg-white rounded-[24px] border-hairline overflow-hidden"
       aria-labelledby={buttonId}
     >
       <button

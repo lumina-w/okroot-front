@@ -140,7 +140,7 @@ export function AddFoodSheet({
                     type="button"
                     disabled={isAddingMeal}
                     onClick={() => handleAddFromHistory(item)}
-                    className="w-full flex items-center gap-3 bg-white rounded-xl border-hairline px-4 py-3 text-left transition-colors duration-[150ms] hover:bg-mist focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet active:scale-[0.99] disabled:opacity-50"
+                    className="w-full flex items-center gap-3 bg-white rounded-[24px] border-hairline px-4 py-3 text-left transition-colors duration-[150ms] hover:bg-violet-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary active:scale-[0.99] disabled:opacity-50"
                   >
                     <div className="flex-1 min-w-0">
                       <p className="font-sans font-medium text-body-sm text-text m-0 truncate">

@@ -24,12 +24,15 @@ export function Sheet({
       <Dialog.Portal>
         <Dialog.Overlay
           className="fixed inset-0 z-40 animate-fade-in"
-          style={{ background: "rgba(42, 22, 80, 0.25)" }}
+          style={{
+            background:
+              "color-mix(in srgb, var(--color-accent) 25%, transparent)",
+          }}
         />
         <Dialog.Content
           className={cn(
             "fixed bottom-0 inset-x-0 z-50 mx-auto w-full max-w-md",
-            "bg-cream rounded-t-2xl shadow-floating outline-none",
+            "bg-cream rounded-t-[24px] shadow-floating outline-none",
             "animate-sheet-in",
             "data-[state=closed]:animate-sheet-out",
             className,
@@ -44,7 +47,7 @@ export function Sheet({
 
           {/* Header */}
           <div className="flex items-center justify-between px-6 pt-4 pb-2">
-            <Dialog.Title className="font-display font-semibold text-display-sm text-deep m-0">
+            <Dialog.Title className="font-display font-semibold text-display-sm text-ink m-0">
               {title}
             </Dialog.Title>
             <Dialog.Close

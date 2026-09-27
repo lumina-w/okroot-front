@@ -22,7 +22,7 @@ and applies in full here.
 ## Database
 
 No database in this frontend. The app is a PWA calling the Django API at
-`root-api.wavival.dev/api` (see AGENTS.md → Backend) for all persistence.
+`app.okroot.co/api` (see AGENTS.md → Backend) for all persistence.
 Offline data lives client-side in a single Dexie (IndexedDB) instance under
 `@/shared/db` — there is no server-side migration story for it.
 
@@ -98,7 +98,7 @@ the production image for the VPS (see AGENTS.md → Deploy). All changes go thro
 ## Security
 
 - No secrets belong in this repo. Runtime config is `VITE_*` env vars (see
-  `.env.example`): API base URL, auth storage key name, token refresh buffer,
+  `.env.example`): API base URL, Google OAuth client ID, auth storage key name, token refresh buffer,
   build env label — none of them are credentials.
 - Auth is JWT with silent refresh (see AGENTS.md → Backend); the token lives
   client-side via the auth store, not in a cookie set by this app.

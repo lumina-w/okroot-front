@@ -48,7 +48,7 @@ export function AddMarketItemForm({ onAdd }: AddMarketItemFormProps) {
             id="market-category"
             value={category}
             onChange={(e) => setCategory(e.target.value as MarketCategory | "")}
-            className="h-[46px] rounded-lg border-[0.5px] border-border bg-white px-3 font-sans text-body-md text-text outline-none focus:border-violet"
+            className="h-[46px] rounded-xl border-2 border-line-strong bg-white px-3 font-sans text-body-md text-text outline-none focus:border-primary focus:shadow-[0_0_0_2px_var(--color-violet-30)]"
           >
             <option value="">Sin categoría</option>
             {MARKET_CATEGORIES.map((cat) => (

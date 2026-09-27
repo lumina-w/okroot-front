@@ -116,7 +116,7 @@ export default function PaymentSuccess() {
                 ¡Éxito! Ya eres Pro
               </h2>
               <p className="mt-2 mb-0 max-w-[32ch] font-sans text-body-sm text-muted">
-                Tu suscripción Root Pro está activa. Disfruta de escaneos
+                Tu suscripción OKroot Pro está activa. Disfruta de escaneos
                 ilimitados y más.
               </p>
             </div>
@@ -144,8 +144,8 @@ export default function PaymentSuccess() {
               </h2>
               <p className="mt-2 mb-0 max-w-[34ch] font-sans text-body-sm text-muted">
                 A veces tarda unos minutos. Tu plan se actualizará
-                automáticamente cuando se confirme. Puedes volver y seguir usando
-                Root.
+                automáticamente cuando se confirme. Puedes volver y seguir
+                usando OKroot.
               </p>
             </div>
             <Link

@@ -1,4 +1,4 @@
-// Root — Domain types (v1.0 · Lúmina W)
+// OKroot — Domain types (v1.0 · Lúmina W)
 
 /* ── Shared ─────────────────────────────────────────────── */
 

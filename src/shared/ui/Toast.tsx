@@ -22,7 +22,7 @@ const VARIANT_CLASSES: Record<ToastVariant, string> = {
 
 /**
  * Transient feedback pinned near the bottom of the app column. Auto-dismisses
- * and is dismissible. On-brand (Root tokens) — no shadcn.
+ * and is dismissible. On-brand (OKroot tokens) — no shadcn.
  */
 export function Toast({
   message,

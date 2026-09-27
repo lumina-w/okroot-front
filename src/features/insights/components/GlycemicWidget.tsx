@@ -82,7 +82,7 @@ export function GlycemicWidget({ glycemic }: GlycemicWidgetProps) {
       </div>
 
       {glycemic.alert && (
-        <p className="font-sans text-caption text-amber-900 bg-amber-50 border border-amber-200 rounded-md px-2 py-1.5 m-0">
+        <p className="m-0 rounded-md border border-cream-edge bg-cream-warm px-2 py-1.5 font-sans text-caption text-faint">
           {glycemic.alert}
         </p>
       )}

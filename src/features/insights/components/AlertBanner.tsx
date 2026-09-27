@@ -12,7 +12,7 @@ interface AlertBannerProps {
 
 const COLOR_CLASSES: Record<ReturnType<typeof getAlertColor>, string> = {
   red: "bg-red-50 border-red-200 text-red-900",
-  yellow: "bg-amber-50 border-amber-200 text-amber-900",
+  yellow: "bg-cream-warm border-cream-edge text-faint",
   orange: "bg-orange-50 border-orange-200 text-orange-900",
   blue: "bg-blue-50 border-blue-200 text-blue-900",
 };

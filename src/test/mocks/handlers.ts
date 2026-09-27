@@ -148,6 +148,21 @@ export const handlers = [
     );
   }),
 
+  http.post(`${API_BASE_URL}/auth/google/`, async ({ request }) => {
+    const body = (await request.json()) as { credential?: string };
+    if (body.credential !== "valid-google-credential") {
+      return HttpResponse.json(
+        { error: "Google authentication failed", detail: "Invalid credential" },
+        { status: 401 },
+      );
+    }
+    return HttpResponse.json({
+      access: fakeAccess,
+      refresh: fakeRefresh,
+      user: { ...fakeProfile, onboarding_complete: false },
+    });
+  }),
+
   http.post(`${API_BASE_URL}/auth/register/`, async ({ request }) => {
     const body = (await request.json()) as {
       email?: string;
@@ -183,6 +198,38 @@ export const handlers = [
       { status: 201 },
     );
   }),
+
+  http.post(`${API_BASE_URL}/auth/password-reset/`, () =>
+    HttpResponse.json({ data: null, message: "Reset email sent." }),
+  ),
+
+  http.post(
+    `${API_BASE_URL}/auth/password-reset-confirm/`,
+    async ({ request }) => {
+      const body = (await request.json()) as {
+        uid?: string;
+        token?: string;
+        new_password?: string;
+      };
+      if (
+        body.uid === "valid-uid" &&
+        body.token === "valid-token" &&
+        (body.new_password?.length ?? 0) >= 8
+      ) {
+        return HttpResponse.json({
+          data: null,
+          message: "Password reset successful.",
+        });
+      }
+      return HttpResponse.json(
+        {
+          error: "Invalid or expired token",
+          detail: "El link de restablecimiento no es válido o expiró.",
+        },
+        { status: 400 },
+      );
+    },
+  ),
 
   http.post(`${API_BASE_URL}/auth/refresh/`, async ({ request }) => {
     const body = (await request.json()) as { refresh?: string };
@@ -449,52 +496,64 @@ export const handlers = [
 
   http.get(`${API_BASE_URL}/insights/weekly/`, () =>
     HttpResponse.json({
-      date_from: "2026-05-13",
-      date_to: "2026-05-19",
-      days: fakeWeeklyDays,
-      avg_calories: 1700,
-      avg_protein: 85.7,
-      avg_carbs: 200.0,
-      avg_fat: 60.0,
-      avg_fiber: 20.0,
-      days_on_target_calories: 5,
-      days_on_target_protein: 7,
-      days_logged: 7,
-      current_streak: 7,
-      alerts: ["Proteína baja ayer", "Hidratación deficiente"],
-      skin_alert: {
-        days_count: 2,
-        top_foods: ["Pan", "Galletas"],
-        message: "Posibles alimentos que irritan la piel",
+      data: {
+        date_from: "2026-05-13",
+        date_to: "2026-05-19",
+        days: fakeWeeklyDays,
+        avg_calories: 1700,
+        avg_protein: 85.7,
+        avg_carbs: 200.0,
+        avg_fat: 60.0,
+        avg_fiber: 20.0,
+        days_on_target_calories: 5,
+        days_on_target_protein: 7,
+        days_logged: 7,
+        current_streak: 7,
+        alerts: ["Proteína baja ayer", "Hidratación deficiente"],
+        skin_alert: {
+          days_count: 2,
+          top_foods: ["Pan", "Galletas"],
+          message: "Posibles alimentos que irritan la piel",
+        },
+        avg_glucose: 99,
       },
-      avg_glucose: 99,
+      message: "Weekly summary retrieved.",
     }),
   ),
 
   http.get(`${API_BASE_URL}/insights/streak/`, () =>
     HttpResponse.json({
-      current_streak: 7,
-      longest_streak: 14,
-      last_logged: "2026-05-19",
+      data: {
+        current_streak: 7,
+        longest_streak: 14,
+        last_logged: "2026-05-19",
+      },
+      message: "Streak retrieved.",
     }),
   ),
 
   http.get(`${API_BASE_URL}/insights/glycemic/`, () =>
     HttpResponse.json({
-      days: fakeGlycemicDays,
-      weekly_avg_gl: 17.1,
-      weekly_classification: "medium",
-      alert: "Dos días con carga alta esta semana",
+      data: {
+        days: fakeGlycemicDays,
+        weekly_avg_gl: 17.1,
+        weekly_classification: "medium",
+        alert: "Dos días con carga alta esta semana",
+      },
+      message: "Glycemic data retrieved.",
     }),
   ),
 
   http.get(`${API_BASE_URL}/insights/water/`, () =>
     HttpResponse.json({
-      id: 1,
-      date: "2026-05-19",
-      glasses: 4,
-      goal_reached: false,
-      percentage: 50,
+      data: {
+        id: 1,
+        date: "2026-05-19",
+        glasses: 4,
+        goal_reached: false,
+        percentage: 50,
+      },
+      message: "Water log retrieved.",
     }),
   ),
 
@@ -570,9 +629,39 @@ export const handlers = [
         date: "2026-06-04",
         user: 1,
         items: [
-          { id: 1, name: "Pechuga de pollo", quantity: 1, unit: "kg", category: "proteinas", is_rotative: false, rotation_index: null, bought: false, source: "ai" },
-          { id: 2, name: "Plátanos", quantity: 6, unit: "unidades", category: "frutas", is_rotative: true, rotation_index: 0, bought: true, source: "ai" },
-          { id: 3, name: "Arroz integral", quantity: 1, unit: "kg", category: "cereales", is_rotative: false, rotation_index: null, bought: false, source: "user" },
+          {
+            id: 1,
+            name: "Pechuga de pollo",
+            quantity: 1,
+            unit: "kg",
+            category: "proteinas",
+            is_rotative: false,
+            rotation_index: null,
+            bought: false,
+            source: "ai",
+          },
+          {
+            id: 2,
+            name: "Plátanos",
+            quantity: 6,
+            unit: "unidades",
+            category: "frutas",
+            is_rotative: true,
+            rotation_index: 0,
+            bought: true,
+            source: "ai",
+          },
+          {
+            id: 3,
+            name: "Arroz integral",
+            quantity: 1,
+            unit: "kg",
+            category: "cereales",
+            is_rotative: false,
+            rotation_index: null,
+            bought: false,
+            source: "user",
+          },
         ],
       },
     });
@@ -587,8 +676,28 @@ export const handlers = [
         date: "2026-06-04",
         user: 1,
         items: [
-          { id: 4, name: "Salmón", quantity: 500, unit: "g", category: "proteinas", is_rotative: false, rotation_index: null, bought: false, source: "ai" },
-          { id: 5, name: "Espinacas", quantity: 1, unit: "manojo", category: "verduras", is_rotative: true, rotation_index: 1, bought: false, source: "ai" },
+          {
+            id: 4,
+            name: "Salmón",
+            quantity: 500,
+            unit: "g",
+            category: "proteinas",
+            is_rotative: false,
+            rotation_index: null,
+            bought: false,
+            source: "ai",
+          },
+          {
+            id: 5,
+            name: "Espinacas",
+            quantity: 1,
+            unit: "manojo",
+            category: "verduras",
+            is_rotative: true,
+            rotation_index: 1,
+            bought: false,
+            source: "ai",
+          },
         ],
       },
     });
@@ -610,39 +719,45 @@ export const handlers = [
     const unauth = requireAuth(request);
     if (unauth) return unauth;
     const body = (await request.json()) as Record<string, unknown>;
-    return HttpResponse.json({
-      data: {
-        id: 10,
-        name: body.name ?? "Nuevo ítem",
-        quantity: body.quantity ?? null,
-        unit: body.unit ?? null,
-        category: body.category ?? "otros",
-        is_rotative: body.is_rotative ?? false,
-        rotation_index: null,
-        bought: false,
-        source: "user",
+    return HttpResponse.json(
+      {
+        data: {
+          id: 10,
+          name: body.name ?? "Nuevo ítem",
+          quantity: body.quantity ?? null,
+          unit: body.unit ?? null,
+          category: body.category ?? "otros",
+          is_rotative: body.is_rotative ?? false,
+          rotation_index: null,
+          bought: false,
+          source: "user",
+        },
       },
-    }, { status: 201 });
+      { status: 201 },
+    );
   }),
 
-  http.patch(`${API_BASE_URL}/market/items/:id/`, async ({ params, request }) => {
-    const unauth = requireAuth(request);
-    if (unauth) return unauth;
-    const body = (await request.json()) as Record<string, unknown>;
-    return HttpResponse.json({
-      data: {
-        id: Number(params.id),
-        name: body.name ?? "Item actualizado",
-        quantity: body.quantity ?? null,
-        unit: body.unit ?? null,
-        category: body.category ?? null,
-        is_rotative: body.is_rotative ?? false,
-        rotation_index: null,
-        bought: body.bought ?? false,
-        source: "user",
-      },
-    });
-  }),
+  http.patch(
+    `${API_BASE_URL}/market/items/:id/`,
+    async ({ params, request }) => {
+      const unauth = requireAuth(request);
+      if (unauth) return unauth;
+      const body = (await request.json()) as Record<string, unknown>;
+      return HttpResponse.json({
+        data: {
+          id: Number(params.id),
+          name: body.name ?? "Item actualizado",
+          quantity: body.quantity ?? null,
+          unit: body.unit ?? null,
+          category: body.category ?? null,
+          is_rotative: body.is_rotative ?? false,
+          rotation_index: null,
+          bought: body.bought ?? false,
+          source: "user",
+        },
+      });
+    },
+  ),
 
   http.delete(`${API_BASE_URL}/market/items/:id/`, ({ params }) => {
     if (String(params.id) === "666") {

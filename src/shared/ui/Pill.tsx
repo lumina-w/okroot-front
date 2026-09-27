@@ -9,12 +9,12 @@ export type PillVariant =
   | "onDeep";
 
 const VARIANT_CLASSES: Record<PillVariant, string> = {
-  condition: "bg-lavender text-violet",
-  warning: "bg-stone text-honey",
+  condition: "bg-violet-soft text-purple",
+  warning: "bg-cream-warm text-faint",
   ok: "bg-ok-bg text-ok-text",
   caution: "bg-caution-bg text-caution",
   no: "bg-no-bg text-no-text",
-  onDeep: "bg-violet-20 text-cream-80",
+  onDeep: "bg-violet-20 text-violet-on",
 };
 
 interface PillProps {

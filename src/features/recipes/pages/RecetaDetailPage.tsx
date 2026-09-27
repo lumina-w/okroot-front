@@ -95,7 +95,7 @@ export default function RecetaDetailPage() {
   return (
     <>
       <div className="screen min-h-dvh bg-cream pb-10 banner-pt">
-        <div className="sticky banner-top z-20 bg-lavender/95 backdrop-blur-none px-6 py-4 flex items-center justify-between border-b-hairline">
+        <div className="sticky banner-top z-20 bg-cream px-6 py-4 flex items-center justify-between border-b-hairline">
           <BackButton to="/recetas" label="Recetas" />
           <button
             type="button"
@@ -140,7 +140,7 @@ export default function RecetaDetailPage() {
             ) : (
               <div
                 className="w-full h-40 rounded-xl grid place-items-center text-[64px] border-hairline"
-                style={{ background: "rgba(237, 232, 248, 0.55)" }}
+                style={{ background: "var(--color-violet-soft)" }}
                 aria-hidden="true"
               >
                 🍽️
@@ -199,7 +199,7 @@ export default function RecetaDetailPage() {
               <div
                 key={label}
                 role="listitem"
-                className="bg-white rounded-xl border-hairline py-3 px-2 flex flex-col items-center gap-1"
+                className="bg-white rounded-[24px] border-hairline py-3 px-2 flex flex-col items-center gap-1"
               >
                 {icon && <span className="text-muted">{icon}</span>}
                 <span className="font-display font-semibold text-[14px] text-deep leading-tight">
@@ -211,7 +211,7 @@ export default function RecetaDetailPage() {
           </div>
 
           <div
-            className="bg-white rounded-xl border-hairline p-4 grid grid-cols-4 gap-3"
+            className="bg-white rounded-[24px] border-hairline p-4 grid grid-cols-4 gap-3"
             aria-label="Macros por porción"
           >
             {[
@@ -242,7 +242,7 @@ export default function RecetaDetailPage() {
                 {recipe.ingredients.map((ing, i) => (
                   <li
                     key={i}
-                    className="flex items-start gap-3 bg-white rounded-xl border-hairline px-4 py-3"
+                    className="flex items-start gap-3 bg-white rounded-[24px] border-hairline px-4 py-3"
                   >
                     <div
                       className="w-5 h-5 rounded-full bg-lavender grid place-items-center shrink-0 mt-0.5"
@@ -258,7 +258,7 @@ export default function RecetaDetailPage() {
               </ul>
             </section>
           ) : (
-            <div className="bg-white rounded-xl border-hairline px-4 py-3">
+            <div className="bg-white rounded-[24px] border-hairline px-4 py-3">
               <p className="font-sans text-body-sm text-muted m-0">
                 Los ingredientes estarán disponibles próximamente.
               </p>
@@ -277,7 +277,7 @@ export default function RecetaDetailPage() {
                 {recipe.steps.map((step, i) => (
                   <li
                     key={i}
-                    className="flex items-start gap-3 bg-white rounded-xl border-hairline px-4 py-3"
+                    className="flex items-start gap-3 bg-white rounded-[24px] border-hairline px-4 py-3"
                   >
                     <div
                       className="w-6 h-6 rounded-full bg-deep grid place-items-center shrink-0 mt-0.5 font-display font-semibold text-[11px] text-cream"
@@ -293,7 +293,7 @@ export default function RecetaDetailPage() {
               </ol>
             </section>
           ) : (
-            <div className="bg-white rounded-xl border-hairline px-4 py-3">
+            <div className="bg-white rounded-[24px] border-hairline px-4 py-3">
               <p className="font-sans text-body-sm text-muted m-0">
                 Los pasos de preparación estarán disponibles próximamente.
               </p>
@@ -356,7 +356,7 @@ export default function RecetaDetailPage() {
                 type="button"
                 onClick={() => void handleAddToMeal(slot)}
                 className={cn(
-                  "flex items-center gap-3 w-full bg-white rounded-xl border-hairline px-4 py-3.5",
+                  "flex items-center gap-3 w-full bg-white rounded-[24px] border-hairline px-4 py-3.5",
                   "text-left transition-colors duration-[150ms] hover:bg-mist",
                   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet",
                   "active:scale-[0.99]",

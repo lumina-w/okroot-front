@@ -1,4 +1,4 @@
-import { request, apiRoutes } from "@/shared/api";
+import { request, apiRoutes, unwrapData } from "@/shared/api";
 import {
   mapFavoritesShoppingList,
   mapGlycemicSummary,
@@ -22,32 +22,42 @@ import type {
 export const insightsApi = {
   getWeekly(weekAnchor?: string): Promise<WeeklySummary> {
     const qs = weekAnchor ? `?week=${weekAnchor}` : "";
-    return request<WeeklySummaryBackend>(
+    return request<unknown>(
       `${apiRoutes.insights.weekly}${qs}`,
-    ).then(mapWeeklySummary);
+    ).then((response) =>
+      mapWeeklySummary(unwrapData<WeeklySummaryBackend>(response)),
+    );
   },
 
   getStreak(): Promise<Streak> {
-    return request<StreakBackend>(apiRoutes.insights.streak).then(mapStreak);
+    return request<unknown>(apiRoutes.insights.streak).then((response) =>
+      mapStreak(unwrapData<StreakBackend>(response)),
+    );
   },
 
   getGlycemic(weekAnchor?: string): Promise<GlycemicSummary> {
     const qs = weekAnchor ? `?week=${weekAnchor}` : "";
-    return request<GlycemicSummaryBackend>(
+    return request<unknown>(
       `${apiRoutes.insights.glycemic}${qs}`,
-    ).then(mapGlycemicSummary);
+    ).then((response) =>
+      mapGlycemicSummary(unwrapData<GlycemicSummaryBackend>(response)),
+    );
   },
 
   getWaterLog(): Promise<WaterLog> {
-    return request<WaterLogBackend>(apiRoutes.insights.water).then(mapWaterLog);
+    return request<unknown>(apiRoutes.insights.water).then((response) =>
+      mapWaterLog(unwrapData<WaterLogBackend>(response)),
+    );
   },
 
   updateWaterLog(glasses: number): Promise<WaterLog> {
     const clamped = Math.max(0, Math.min(8, glasses));
-    return request<WaterLogBackend>(apiRoutes.insights.water, {
+    return request<unknown>(apiRoutes.insights.water, {
       method: "PATCH",
       body: { glasses: clamped },
-    }).then(mapWaterLog);
+    }).then((response) =>
+      mapWaterLog(unwrapData<WaterLogBackend>(response)),
+    );
   },
 
   getFavoritesShoppingList(): Promise<FavoritesShoppingList> {

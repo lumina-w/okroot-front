@@ -294,7 +294,7 @@ export default function ProfilePage() {
 
   return (
     <div className="screen min-h-dvh bg-cream pb-10 banner-pt">
-      <div className="sticky banner-top z-20 bg-lavender/95 px-6 py-4 flex items-center justify-between border-b-hairline">
+      <div className="sticky banner-top z-20 bg-cream px-6 py-4 flex items-center justify-between border-b-hairline">
         <BackButton label="Volver" />
         <h1 className="font-display font-semibold text-display-sm text-deep m-0">
           Mi perfil
@@ -307,7 +307,7 @@ export default function ProfilePage() {
           <div
             className="w-16 h-16 rounded-full grid place-items-center font-display font-semibold text-[22px]"
             style={{
-              background: "rgba(123, 79, 216, 0.20)",
+              background: "var(--color-violet-soft)",
               color: "var(--color-violet)",
             }}
             aria-hidden="true"
@@ -398,7 +398,7 @@ export default function ProfilePage() {
               {triggers.map((t) => (
                 <li
                   key={t.id}
-                  className="flex justify-between items-center bg-white rounded-xl border-hairline px-4 py-3"
+                  className="flex justify-between items-center bg-white rounded-[24px] border-hairline px-4 py-3"
                 >
                   <div className="min-w-0">
                     <p className="font-sans font-semibold text-body-sm text-text m-0 truncate">
@@ -427,7 +427,7 @@ export default function ProfilePage() {
           )}
 
           {triggerFormOpen ? (
-            <div className="mt-3 flex flex-col gap-2 bg-white rounded-xl border-hairline px-4 py-3">
+            <div className="mt-3 flex flex-col gap-2 bg-white rounded-[24px] border-hairline px-4 py-3">
               <Input
                 label="Ingrediente"
                 placeholder="Ej: Maní, soja, coco"

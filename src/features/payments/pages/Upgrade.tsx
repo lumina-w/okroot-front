@@ -40,7 +40,7 @@ export default function Upgrade() {
 
   return (
     <MainLayout>
-      <Header eyebrow="Plan premium" title="Root Pro" />
+      <Header eyebrow="Plan premium" title="OKroot Pro" />
 
       <div className="flex flex-col items-center gap-6 px-6 pt-6 text-center">
         <div className="flex flex-col items-center gap-2">

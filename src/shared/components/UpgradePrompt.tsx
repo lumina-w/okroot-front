@@ -41,11 +41,11 @@ export function UpgradePrompt({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-lavender">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-violet-soft">
             <Crown
               size={20}
               strokeWidth={1.8}
-              className="text-violet"
+              className="text-primary"
               aria-hidden="true"
             />
           </span>

@@ -202,7 +202,7 @@ export default function RecetasPage() {
       {glycemicNote && (
         <div
           role="status"
-          className="mx-6 mt-3 bg-amber-50 border border-amber-200 text-amber-900 rounded-lg px-3 py-2 flex items-start gap-2"
+          className="mx-6 mt-3 flex items-start gap-2 rounded-xl border border-cream-edge bg-cream-warm px-3 py-2 text-ink"
         >
           <Info
             size={16}
@@ -235,7 +235,7 @@ export default function RecetasPage() {
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Buscar receta…"
             aria-label="Buscar receta"
-            className="w-full py-[11px] pl-[38px] pr-[14px] rounded-lg font-sans text-body-md bg-white border-hairline outline-none focus-visible:ring-2 focus-visible:ring-violet"
+            className="w-full rounded-xl border-2 border-line-strong bg-white py-[11px] pl-[38px] pr-[14px] font-sans text-body-md outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary"
           />
         </div>
       </div>
@@ -262,7 +262,7 @@ export default function RecetasPage() {
         </button>
 
         {filtersOpen && (
-          <div className="bg-white rounded-xl border-hairline p-4 flex flex-col gap-3">
+          <div className="bg-white rounded-[24px] border-hairline p-4 flex flex-col gap-3">
             <div className="flex flex-col gap-2">
               <span className="t-micro">Dificultad</span>
               <ChipGroup
@@ -377,11 +377,11 @@ export default function RecetasPage() {
           {Array.from({ length: 4 }).map((_, i) => (
             <li
               key={i}
-              className="bg-white rounded-xl border-hairline overflow-hidden"
+              className="bg-white rounded-[24px] border-hairline overflow-hidden"
             >
               <div
                 className="flex items-center gap-3 px-4 py-[14px] border-b-hairline"
-                style={{ background: "rgba(237,232,248,0.55)" }}
+                style={{ background: "var(--color-violet-soft)" }}
               >
                 <Skeleton className="w-12 h-12 rounded-xl shrink-0" />
                 <div className="flex-1 min-w-0">
@@ -408,11 +408,11 @@ export default function RecetasPage() {
             return (
               <li
                 key={recipe.id}
-                className="bg-white rounded-xl border-hairline overflow-hidden"
+                className="bg-white rounded-[24px] border-hairline overflow-hidden"
               >
                 <div
                   className="flex items-center gap-3 px-4 py-[14px] border-b-hairline"
-                  style={{ background: "rgba(237,232,248,0.55)" }}
+                  style={{ background: "var(--color-violet-soft)" }}
                 >
                   {recipe.imageUrl ? (
                     <img
@@ -513,7 +513,7 @@ export default function RecetasPage() {
 
                   <Link
                     to={`/recetas/${recipe.id}`}
-                    className="mt-1 flex items-center justify-center w-full py-[14px] px-5 rounded-lg bg-deep text-cream font-sans font-semibold text-body-sm transition-opacity duration-150 hover:opacity-90 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet"
+                    className="mt-1 flex w-full items-center justify-center rounded-full bg-primary px-5 py-[14px] font-sans text-body-sm font-semibold text-white shadow-[0_8px_24px_-8px_rgb(148_51_234_/_0.55)] transition-[background-color,box-shadow,transform] duration-200 hover:bg-accent active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   >
                     Ver receta completa
                   </Link>
