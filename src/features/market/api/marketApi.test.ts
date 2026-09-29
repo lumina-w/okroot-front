@@ -37,7 +37,11 @@ describe("marketApi", () => {
   });
 
   it("addItem returns the new item", async () => {
-    const item = await marketApi.addItem({ name: "Tomates", quantity: 2, unit: "kg", category: "verduras" });
+    const item = await marketApi.addItem({
+      name: "Tomates",
+      quantity: 2,
+      unit: "kg",
+    });
     expect(item.id).toBe(10);
     expect(item.name).toBe("Tomates");
     expect(item.bought).toBe(false);

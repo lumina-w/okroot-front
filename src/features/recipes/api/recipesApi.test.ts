@@ -83,8 +83,12 @@ describe("recipesApi", () => {
   it("getDetail returns mapped recipe", async () => {
     const r = await recipesApi.getDetail(1);
     expect(r.id).toBe(1);
+    expect(r.prepTimeMin).toBe(10);
+    expect(r.difficulty).toBe("easy");
+    expect(r.calories).toBe(350);
     expect(r.proteinG).toBe("14.0");
     expect(r.ingredients).toEqual(["80g avena"]);
+    expect(r.steps).toEqual(["Mezclar ingredientes"]);
   });
 
   it("getDetail 404 surfaces error", async () => {

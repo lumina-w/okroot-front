@@ -53,7 +53,7 @@ export function WaterLogWidget({
               className="flex-1 aspect-square rounded-md grid place-items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet disabled:opacity-50"
               style={{
                 background: filled
-                  ? "rgba(123,79,216,0.15)"
+                  ? "var(--color-violet-soft)"
                   : "var(--color-white)",
                 border: filled
                   ? "1px solid var(--color-violet)"

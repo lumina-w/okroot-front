@@ -62,7 +62,7 @@ export function AddItemForm({ onAdded }: { onAdded?: () => void }) {
   };
 
   return (
-    <div className="flex flex-col gap-2 rounded-xl border-hairline bg-white p-4">
+    <div className="flex flex-col gap-2 rounded-[24px] border-hairline bg-white p-4">
       <Input
         label="Alimento"
         value={name}

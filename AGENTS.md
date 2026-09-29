@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Working guide for AI agents and contributors on **root-front** — the Root PWA
+Working guide for AI agents and contributors on **root-front** — the OKroot PWA
 frontend (personalized nutrition for people with celiac disease, diabetes, and
 lactose intolerance in LATAM, by Lúmina W).
 
@@ -9,11 +9,11 @@ in Spanish (es-CO); code, comments, and docs are in English.
 
 ## Commands
 
-This repo uses **pnpm** (Node ≥ 20), pinned to 9.12.0 by `packageManager` in `package.json`.
+This repo uses **pnpm** (Node ≥ 20). Docker and CI pin pnpm 9.12.0.
 
 | Command            | Purpose                                             |
 | ------------------ | --------------------------------------------------- |
-| `pnpm dev`         | Vite dev server (http://localhost:5173/root/)       |
+| `pnpm dev`         | Vite dev server (http://localhost:5173/)            |
 | `pnpm build`       | `tsc --noEmit -p tsconfig.app.json && vite build`   |
 | `pnpm typecheck`   | `tsc --noEmit -p tsconfig.app.json`                 |
 | `pnpm lint`        | ESLint (`--max-warnings 0`, `--report-unused-disable-directives`) |
@@ -29,7 +29,7 @@ Before committing a change, the four gates must pass: **typecheck, lint, test, b
 src/
 ├── app/            App.tsx (useRoutes), main.tsx (BrowserRouter + ErrorBoundary)
 ├── features/<f>/   one folder per domain: auth, scanner, diary, recipes,
-│                   shopping, insights, payments, market
+│                   shopping, insights, payments
 │   ├── pages/ hooks/ stores/ api/ mappers/ types/ components/ lib/ routes.tsx
 ├── shared/         cross-cutting code used by ≥2 features
 │   ├── api/        request() fetch wrapper, apiRoutes, isApiError, authBridge
@@ -53,7 +53,7 @@ src/
 
 Path alias: `@/*` → `src/*`.
 
-Build output goes to `dist/root` (matching the `/root/` base path). Vite target is `es2022`.
+Build output goes to `dist`. The app uses the domain root as its base path. Vite target is `es2022`.
 
 ### Hard rules
 
@@ -68,20 +68,14 @@ Build output goes to `dist/root` (matching the `/root/` base path). Vite target 
   base URL already includes `/api`.
 - **Server state** = TanStack Query. **Client/UI state** = Zustand (one store per
   feature, plus shared stores like sync/subscription). Don't put server data in
-  Zustand except as a mirror fed by a query. `shopping/` is the reference example:
-  it has no store at all — `shopping/hooks/useShoppingItems.ts` reads and writes
-  shopping-list items entirely through TanStack Query, calling the shared
-  `shared/api/shoppingListApi.ts` CRUD directly, with the offline pending-ops
-  queue in `@/shared/db` as its only fallback (see `useDiary.ts` for the same
-  online-first-with-offline-fallback shape).
+  Zustand except as a mirror fed by a query.
 - **Offline** = a single Dexie instance in `@/shared/db`. Feature-specific cache
   helpers may live in a feature, but they import the shared instance — never new
   `Dexie()` instances.
 - **Routing**: each feature exports `RouteObject[]` from `routes.tsx`; `app/App.tsx`
-  composes them with the `useRoutes` hook. Keep `BrowserRouter` (basename `/root/`)
+  composes them with the `useRoutes` hook. Keep `BrowserRouter` driven by Vite's root `BASE_URL`
   in `main.tsx`. Do **not** migrate to `createBrowserRouter`. Protected screens wrap
-  in `<ProtectedRoute>`. `/pro` is a back-compat redirect to `/upgrade` (payments),
-  defined directly in `app/App.tsx`.
+  in `<ProtectedRoute>`.
 - **Mappers**: backend (snake_case) ↔ domain (camelCase) conversion lives in each
   feature's `mappers/`. Normalize nullables here (e.g. coalesce a nullable number
   to a safe default) so components never crash on `null`.
@@ -101,17 +95,18 @@ Build output goes to `dist/root` (matching the `/root/` base path). Vite target 
 
 ## Deploy
 
-Runs on the Hostinger VPS as a Docker image. `docker-build-push.yml` builds
-`Dockerfile.prod` on every push to `stg` or `main`, with that environment's
-`VITE_*` build-args, and pushes it to GHCR. nginx inside the image
-(`nginx.prod.conf` / `nginx.stg.conf`) serves `dist/root/` with the SPA fallback
-under `/root/*`, security headers + CSP (the `connect-src` whitelists the API
-origin, `https://api.okroot.co` in production — update it if the API origin
-changes). The app is served under the `/root/` base path in dev and prod.
+Pushes to `stg` and `main` verify the app, build and scan `Dockerfile`, then
+publish immutable images to GHCR. When enabled, the workflow dispatches the
+digest to the matching isolated backend stack. Host Nginx terminates TLS for
+`stg.okroot.co` and `app.okroot.co`; Compose routes `/api` and the frontend on
+separate loopback ports. The VPS runbook lives in
+`okroot-back/docs/DEPLOYMENT.md`.
 
 ## Backend
 
-Django API at `root-api.wavival.dev/api` (repo: `github.com/wavival/root-api`).
-Key contracts: JWT auth with silent refresh, monthly scan quota at
+Django API at `stg.okroot.co/api` or `app.okroot.co/api` (repo:
+`github.com/lumina-w/okroot-back`).
+Key contracts: JWT auth with silent refresh, Google ID-token exchange at
+`POST /auth/google/`, monthly scan quota at
 `GET /payments/subscription/`, scan history at `/scanner/history/`. When a backend
 contract changes, update the matching feature `api/` + `types/` + mappers together.

@@ -1,4 +1,4 @@
-// Root — Domain types (v1.0 · Lúmina W)
+// OKroot — Domain types (v1.0 · Lúmina W)
 
 /* ── Shared ─────────────────────────────────────────────── */
 
@@ -51,9 +51,14 @@ export interface User {
 
 /* ── Scanner ────────────────────────────────────────────── */
 
-export type Verdict = "ok" | "caution" | "no" | "unknown";
+export type Verdict = "ok" | "caution" | "no" | "needs_complement" | "unknown";
 
-export type RiskLevel = "safe" | "trace_risk" | "contains" | "unknown";
+export type RiskLevel =
+  | "safe"
+  | "trace_risk"
+  | "contains"
+  | "needs_complement"
+  | "unknown";
 
 export interface ScanResult {
   id: number;
@@ -268,4 +273,3 @@ export interface OnboardingData {
   height: number;
   activityLevel: ActivityLevel;
 }
-

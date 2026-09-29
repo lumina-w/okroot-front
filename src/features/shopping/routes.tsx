@@ -9,7 +9,7 @@ const ShoppingListUpload = lazy(() => import("./pages/ShoppingListUpload"));
 
 export const shoppingRoutes: RouteObject[] = [
   {
-    path: "/recetas/shopping-list",
+    path: "/recipes/shopping-list",
     element: (
       <ProtectedRoute>
         <ShoppingListPage />
@@ -17,7 +17,7 @@ export const shoppingRoutes: RouteObject[] = [
     ),
   },
   {
-    path: "/lista",
+    path: "/shopping-list",
     element: (
       <ProtectedRoute>
         <ShoppingList />
@@ -25,7 +25,7 @@ export const shoppingRoutes: RouteObject[] = [
     ),
   },
   {
-    path: "/lista/subir",
+    path: "/shopping-list/upload",
     element: (
       <ProtectedRoute>
         <ShoppingListUpload />

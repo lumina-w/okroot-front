@@ -10,10 +10,12 @@ export const apiRoutes = {
   auth: {
     register: "/auth/register/",
     login: "/auth/login/",
+    google: "/auth/google/",
     refresh: "/auth/refresh/",
     logout: "/auth/logout/",
     passwordReset: "/auth/password-reset/",
     passwordResetConfirm: "/auth/password-reset-confirm/",
+    confirmEmail: "/auth/confirm-email/",
     me: "/auth/me/",
     profile: "/auth/profile/",
     onboarding: "/auth/onboarding/",

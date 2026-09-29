@@ -14,7 +14,7 @@ describe("insightsApi", () => {
     });
   });
 
-  it("getWeekly returns mapped summary (no {data} wrapper)", async () => {
+  it("getWeekly unwraps and maps the backend response envelope", async () => {
     const w = await insightsApi.getWeekly();
     expect(w.dateFrom).toBe("2026-05-13");
     expect(w.dateTo).toBe("2026-05-19");

@@ -36,16 +36,16 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy}
           className={cn(
-            "w-full px-4 py-3 rounded-lg bg-white",
+            "w-full px-4 py-3 rounded-xl bg-white",
             "font-sans text-body-md text-text",
-            "border-[0.5px] border-border outline-none",
-            "placeholder:text-muted",
+            "border-2 border-line-strong outline-none",
+            "placeholder:text-faint",
             "transition-[border-color,box-shadow] duration-[150ms]",
             "focus:border-violet focus:shadow-[0_0_0_2px_var(--color-violet-30)]",
             suffix && "pr-[52px]",
             error && [
               "border-no",
-              "focus:border-no focus:shadow-[0_0_0_2px_rgba(220,38,38,0.20)]",
+              "focus:border-no focus:shadow-[0_0_0_2px_rgb(178_59_59_/_0.20)]",
             ],
             className,
           )}

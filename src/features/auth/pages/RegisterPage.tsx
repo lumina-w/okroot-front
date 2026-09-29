@@ -8,6 +8,7 @@ import { Button, Input, PasswordInput } from "@/shared/ui";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { usePageTitle } from "@/shared/lib/usePageTitle";
 import { isApiError } from "@/shared/api";
+import { GoogleSignInButton } from "@/features/auth/components/GoogleSignInButton";
 
 const schema = z
   .object({
@@ -26,8 +27,14 @@ type FormData = z.infer<typeof schema>;
 export default function RegisterPage() {
   usePageTitle("Crear cuenta");
   const navigate = useNavigate();
-  const { register: registerUser, registerMutation } = useAuth();
-  const { isPending, error } = registerMutation;
+  const {
+    register: registerUser,
+    googleLogin,
+    registerMutation,
+    googleMutation,
+  } = useAuth();
+  const isPending = registerMutation.isPending || googleMutation.isPending;
+  const error = registerMutation.error ?? googleMutation.error;
 
   const {
     register,
@@ -60,6 +67,13 @@ export default function RegisterPage() {
         }
       }
     }
+  };
+
+  const onGoogleCredential = async (credential: string) => {
+    const res = await googleLogin({ credential });
+    navigate(res.user.onboardingComplete ? "/scanner" : "/onboarding", {
+      replace: true,
+    });
   };
 
   return (
@@ -148,6 +162,17 @@ export default function RegisterPage() {
         >
           {isPending ? "Creando cuenta…" : "Crear cuenta y continuar"}
         </Button>
+
+        <div className="flex items-center gap-3 my-2" aria-hidden="true">
+          <div className="flex-1 h-[0.5px] bg-border" />
+          <span className="t-micro">o</span>
+          <div className="flex-1 h-[0.5px] bg-border" />
+        </div>
+
+        <GoogleSignInButton
+          onCredential={onGoogleCredential}
+          disabled={isPending}
+        />
       </form>
 
       <div className="flex-1" aria-hidden="true" />

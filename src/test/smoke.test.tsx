@@ -16,7 +16,8 @@ import NotFoundPage from "@/shared/pages/NotFoundPage";
 initAuthBridge();
 
 const fakeAuth = {
-  access: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjk5OTk5OTk5OTksInVzZXJfaWQiOiJ1XzEifQ.sig",
+  access:
+    "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjk5OTk5OTk5OTksInVzZXJfaWQiOiJ1XzEifQ.sig",
   refresh: "refresh.test",
   user: {
     id: "u_1",
@@ -64,13 +65,13 @@ describe("Smoke tests — key pages render without crashing", () => {
 
   it("RecetasPage renders without crashing", () => {
     render(<RecetasPage />, {
-      wrapper: (props) => <TestWrapper route="/recetas" {...props} />,
+      wrapper: (props) => <TestWrapper route="/recipes" {...props} />,
     });
   });
 
   it("MercadoPage renders without crashing", () => {
     render(<MercadoPage />, {
-      wrapper: (props) => <TestWrapper route="/mercado" {...props} />,
+      wrapper: (props) => <TestWrapper route="/market" {...props} />,
     });
   });
 

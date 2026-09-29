@@ -1,10 +1,5 @@
 import { useParams } from "react-router-dom";
-import {
-  CheckCircle,
-  AlertTriangle,
-  XCircle,
-  HelpCircle,
-} from "lucide-react";
+import { CheckCircle, AlertTriangle, XCircle, HelpCircle } from "lucide-react";
 
 import { BackButton, Pill, Spinner } from "@/shared/ui";
 import type { PillVariant } from "@/shared/ui";
@@ -23,6 +18,11 @@ const VERDICT_CONFIG: Record<
   ok: { label: "Puedes comerlo", variant: "ok", Icon: CheckCircle },
   caution: { label: "Tener cuidado", variant: "caution", Icon: AlertTriangle },
   no: { label: "No recomendado", variant: "no", Icon: XCircle },
+  needs_complement: {
+    label: "Requiere complemento",
+    variant: "condition",
+    Icon: AlertTriangle,
+  },
   unknown: {
     label: "Sin determinar",
     variant: "condition",
@@ -34,6 +34,7 @@ const RISK_LABEL: Record<ScanRiskLevel, string> = {
   safe: "Seguro",
   trace_risk: "Trazas posibles",
   contains: "Contiene",
+  needs_complement: "Requiere complemento",
   unknown: "Sin determinar",
 };
 

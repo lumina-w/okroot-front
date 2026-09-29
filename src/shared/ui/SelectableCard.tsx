@@ -29,12 +29,12 @@ export function SelectableCard({
       role={role}
       aria-checked={selected}
       className={cn(
-        "w-full flex items-center gap-3.5 rounded-xl px-4 py-[14px]",
+        "w-full flex items-center gap-3.5 rounded-2xl px-4 py-[14px]",
         "text-left cursor-pointer",
         "transition-all duration-200",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet focus-visible:ring-offset-2",
         selected
-          ? "bg-lavender border-[1.5px] border-violet"
+          ? "bg-violet-soft border-[1.5px] border-primary"
           : "bg-white border-hairline",
       )}
     >
@@ -43,7 +43,7 @@ export function SelectableCard({
           aria-hidden="true"
           className={cn(
             "w-10 h-10 rounded-[10px] shrink-0 grid place-items-center",
-            selected ? "bg-white" : "bg-lavender",
+            selected ? "bg-white" : "bg-violet-soft",
           )}
         >
           {icon}
@@ -66,8 +66,8 @@ export function SelectableCard({
         className={cn(
           "w-5 h-5 rounded-full shrink-0 grid place-items-center",
           selected
-            ? "bg-violet"
-            : "border border-[1.5px] border-border bg-transparent",
+            ? "bg-primary"
+            : "border border-[1.5px] border-line-strong bg-transparent",
         )}
       >
         {selected && (

@@ -4,7 +4,7 @@ import { gsap, useGSAP } from "@/shared/lib/gsap";
 /**
  * Subtle staggered entrance for the direct children of the returned ref.
  *
- * Built for in-app (PWA) surfaces, so it honors Root's motion rules:
+ * Built for in-app (PWA) surfaces, so it honors OKroot's motion rules:
  * each tween stays ≤300ms, uses the brand ease, and is fully disabled
  * under `prefers-reduced-motion`. Re-runs when `deps` change.
  *

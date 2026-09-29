@@ -5,7 +5,7 @@ export default function TermsPage() {
   usePageTitle("Términos y condiciones");
   return (
     <div className="screen min-h-dvh bg-cream banner-pt">
-      <div className="sticky banner-top z-20 bg-lavender/95 px-6 py-4 flex items-center gap-3 border-b-hairline">
+      <div className="sticky banner-top z-20 bg-cream px-6 py-4 flex items-center gap-3 border-b-hairline">
         <BackButton label="Volver" />
         <h1 className="font-display font-semibold text-display-sm text-deep m-0">
           Términos y condiciones
@@ -28,8 +28,8 @@ export default function TermsPage() {
             1. Aceptación
           </h2>
           <p className="m-0">
-            Al usar Root, aceptas estos términos en su totalidad. Si no estás de
-            acuerdo con alguna parte, por favor no uses la aplicación.
+            Al usar OKroot, aceptas estos términos en su totalidad. Si no estás
+            de acuerdo con alguna parte, por favor no uses la aplicación.
           </p>
         </section>
 
@@ -41,7 +41,7 @@ export default function TermsPage() {
             2. Descripción del servicio
           </h2>
           <p className="m-0">
-            Root es una aplicación de nutrición personalizada que usa
+            OKroot es una aplicación de nutrición personalizada que usa
             inteligencia artificial para analizar etiquetas de alimentos y
             brindar recomendaciones adaptadas a condiciones como celiaquía,
             diabetes tipo 2 e intolerancia a la lactosa.
@@ -56,7 +56,7 @@ export default function TermsPage() {
             3. Uso permitido
           </h2>
           <p className="m-0">
-            Root está pensado para uso personal, informativo y no clínico. Las
+            OKroot está pensado para uso personal, informativo y no clínico. Las
             recomendaciones no reemplazan el consejo de un profesional de la
             salud. Siempre consulta con tu médico o nutricionista ante dudas
             sobre tu dieta.
@@ -71,9 +71,9 @@ export default function TermsPage() {
             4. Cuenta de usuario
           </h2>
           <p className="m-0">
-            Eres responsable de mantener la confidencialidad de tus credenciales.
-            Danos aviso inmediatamente si detectas acceso no autorizado a tu
-            cuenta.
+            Eres responsable de mantener la confidencialidad de tus
+            credenciales. Danos aviso inmediatamente si detectas acceso no
+            autorizado a tu cuenta.
           </p>
         </section>
 
@@ -85,7 +85,7 @@ export default function TermsPage() {
             5. Propiedad intelectual
           </h2>
           <p className="m-0">
-            Todo el contenido de Root — incluyendo el diseño, el código y los
+            Todo el contenido de OKroot — incluyendo el diseño, el código y los
             textos — es propiedad de Lúmina W. No puedes reproducirlo ni
             distribuirlo sin autorización escrita.
           </p>
@@ -99,8 +99,8 @@ export default function TermsPage() {
             6. Limitación de responsabilidad
           </h2>
           <p className="m-0">
-            Root no garantiza la exactitud de los análisis de IA. Lúmina W no se
-            responsabiliza por daños derivados del uso de la información
+            OKroot no garantiza la exactitud de los análisis de IA. Lúmina W no
+            se responsabiliza por daños derivados del uso de la información
             provista por la aplicación.
           </p>
         </section>
@@ -115,7 +115,7 @@ export default function TermsPage() {
           <p className="m-0">
             Podemos modificar estos términos en cualquier momento. Te
             notificaremos por email ante cambios significativos. Continuar
-            usando Root implica aceptar los nuevos términos.
+            usando OKroot implica aceptar los nuevos términos.
           </p>
         </section>
 

@@ -1,15 +1,15 @@
 <h1 align="left">
   <img src="assets/icon.png" width="32px" valign="middle">
-  Root • UI
+  OKroot • UI
 </h1>
 
 ![Main banner](assets/banner-main.png)
 
-> Root is a production-grade React PWA for personalized nutrition, built for people with celiac disease, diabetes, and lactose intolerance in LATAM. Scan any food label for an instant, profile-aware verdict, keep an offline-first food diary, browse recipes you can actually eat, and track weekly insights, all behind JWT authentication. Ships as a Docker image to a VPS on every merge to `stg` or `main`.
+> OKroot is a production-grade React PWA for personalized nutrition, built for people with celiac disease, diabetes, and lactose intolerance in LATAM. Scan any food label for an instant, profile-aware verdict, keep an offline-first food diary, browse recipes you can actually eat, and track weekly insights, all behind JWT authentication. Deploys as an immutable Docker image to Hostinger.
 
-[![Live Demo](https://img.shields.io/badge/Live_Demo-wavival.dev/root/login-407bff?style=for-the-badge&logo=pwa&logoColor=white)](https://wavival.dev/root/login)
-[![API Docs](https://img.shields.io/badge/API_Docs-root--api.wavival.dev-407bff?style=for-the-badge&logo=swagger&logoColor=white)](https://root-api.wavival.dev/api/docs/)
-[![Backend Repo](https://img.shields.io/badge/Backend_Repo-root--api-407bff?style=for-the-badge&logo=github&logoColor=white)](https://github.com/wavival/root-api)
+[![Live Demo](https://img.shields.io/badge/Live_Demo-app.okroot.co-407bff?style=for-the-badge&logo=docker&logoColor=white)](https://app.okroot.co/login)
+[![API Docs](https://img.shields.io/badge/API_Docs-app.okroot.co-407bff?style=for-the-badge&logo=swagger&logoColor=white)](https://app.okroot.co/api/schema/swagger/)
+[![Backend Repo](https://img.shields.io/badge/Backend_Repo-okroot--back-407bff?style=for-the-badge&logo=github&logoColor=white)](https://github.com/lumina-w/okroot-back)
 
 ## Table of contents
 
@@ -22,7 +22,7 @@
   - [Offline & sync](#offline--sync)
   - [Code splitting](#code-splitting)
 - [Testing](#testing)
-- [Deploying to the VPS](#deploying-to-the-vps)
+- [Deploying to Hostinger](#deploying-to-hostinger)
   - [One-time setup](#one-time-setup)
   - [What's already in the repo](#whats-already-in-the-repo)
   - [CSP](#csp)
@@ -33,6 +33,11 @@
 - [Contact](#contact)
 
 Related docs: [AGENTS.md](./AGENTS.md) · design system in [.claude/skills/root-design](./.claude/skills/root-design)
+
+The visual source of truth is the `okroot-page` landing project. The app reuses
+its exact brand palette and the same variable WOFF2 builds of Bricolage
+Grotesque (display) and Plus Jakarta Sans (body), self-hosted from
+`public/fonts/` with metric-adjusted fallbacks.
 
 ## Stack
 
@@ -48,19 +53,19 @@ Related docs: [AGENTS.md](./AGENTS.md) · design system in [.claude/skills/root-
 | Icons       | lucide-react (stroke 1.8)                                   |
 | Tests       | Vitest + Testing Library + MSW (happy-dom)                  |
 | CI          | GitHub Actions: lint → typecheck → test → build             |
-| Hosting     | Docker + nginx on the Hostinger VPS (image in GHCR)         |
+| Hosting     | Hostinger VPS, Docker, Nginx and GHCR                       |
 
 ## Local setup
 
 ```bash
-git clone git@github.com:wavival/root-web.git
-cd root-web
+git clone git@github.com:lumina-w/okroot-front.git
+cd okroot-front
 pnpm install
 cp .env.example .env.local       # point VITE_API_BASE_URL at your backend
-pnpm dev                         # http://localhost:5173/root/
+pnpm dev                         # http://localhost:5173/
 ```
 
-Node ≥ 20, pnpm ≥ 9. `vite.config.ts` pins `base: "/root/"`, so dev and prod both serve the SPA under the `/root/` subpath (matches `wavival.dev/root`).
+Node ≥ 20, pnpm ≥ 9. `vite.config.ts` pins `base: "/"`, so every app route lives directly under `app.okroot.co`.
 
 The backend must be running and CORS-permissive to the dev origin.
 
@@ -69,7 +74,7 @@ The backend must be running and CORS-permissive to the dev origin.
 | Script               | What it does                                          |
 | -------------------- | ----------------------------------------------------- |
 | `pnpm dev`           | Vite dev server with HMR                              |
-| `pnpm build`         | `tsc --noEmit` (app project) + `vite build` → `dist/root` |
+| `pnpm build`         | `tsc --noEmit` (app project) + `vite build` → `dist` |
 | `pnpm preview`       | Serve the production build locally                    |
 | `pnpm lint`          | ESLint, zero-warnings target                          |
 | `pnpm typecheck`     | `tsc --noEmit -p tsconfig.app.json`                   |
@@ -81,14 +86,15 @@ The backend must be running and CORS-permissive to the dev origin.
 
 ## Environment variables
 
-All client-exposed vars must be `VITE_`-prefixed (Vite-enforced). `VITE_API_BASE_URL` already includes the `/api` suffix; the API client appends paths like `/auth/login/` and `/scanner/analyze/` directly to it. In dev it falls back to `http://localhost:8000/api`; in `stg`/`main` builds it's set by `docker-build-push.yml` as a Docker build-arg.
+All client-exposed vars must be `VITE_`-prefixed (Vite-enforced). `VITE_API_BASE_URL` already includes the `/api` suffix; the API client appends paths like `/auth/login/` and `/scanner/analyze/` directly to it. In dev it falls back to `http://localhost:8000/api`; in production it is passed to the Docker build by GitHub Actions.
 
 | Variable                        | Required | Example                              | Notes                                                          |
 | ------------------------------- | -------- | ------------------------------------ | -------------------------------------------------------------- |
-| `VITE_API_BASE_URL`             | Prod     | `https://root-api.wavival.dev/api`   | Backend base URL (with `/api`). Dev falls back to localhost.   |
+| `VITE_API_BASE_URL`             | Prod     | `https://app.okroot.co/api`   | Backend base URL (with `/api`). Dev falls back to localhost.   |
+| `VITE_GOOGLE_CLIENT_ID`         | Google auth | Google Web client ID              | Public OAuth client ID shared with the backend. Authorize `http://localhost:5173` locally and the production app origin before deployment. |
 | `VITE_AUTH_STORAGE_KEY`         | No       | `root.auth`                          | Storage namespace for the persisted session. Default baked in. |
 | `VITE_TOKEN_REFRESH_BUFFER_SEC` | No       | `300`                                | Seconds before token expiry to trigger a silent refresh.       |
-| `VITE_APP_ENV`                  | No       | `production`                         | Build-context label set per environment at build time; not read by app code. |
+| `VITE_APP_ENV`                  | No       | `production`                         | Build-context label set by CI; not read by app code.           |
 
 Copy `.env.example` to `.env.local` for local overrides.
 
@@ -125,7 +131,7 @@ Path alias: `@/*` → `src/*`.
 
 ### Auth flow
 
-1. `POST /auth/login/` returns `{ access, refresh, user }`.
+1. `POST /auth/login/` or `POST /auth/google/` returns `{ access, refresh, user }`.
 2. Tokens are persisted under `VITE_AUTH_STORAGE_KEY`; the `request()` wrapper injects `Authorization: Bearer` on every call.
 3. On `401`, the wrapper calls `POST /auth/refresh/` **once** (deduped via an in-flight promise) and retries the original request. A configurable buffer (`VITE_TOKEN_REFRESH_BUFFER_SEC`) also triggers a silent refresh before expiry.
 4. Refresh failure clears the session, which drives `ProtectedRoute` to redirect to `/login`.
@@ -143,44 +149,48 @@ Each feature `React.lazy`-loads its pages inside its `routes.tsx`; `app/App.tsx`
 Vitest + happy-dom + Testing Library + MSW. Tests live next to source as `*.test.ts(x)`.
 
 ```bash
-pnpm test          # 163 tests across 27 files
+pnpm test          # 205 tests across 33 files
 pnpm test:cov      # writes coverage/ HTML report
 ```
 
 MSW intercepts the network — `src/test/mocks/handlers.ts` is the default fixture; individual suites override via `server.use(...)`. happy-dom has limited browser APIs, so image/quality code is written fail-open.
 
-## Deploying to the VPS
+## Deploying to Hostinger
 
-Root runs on the Hostinger VPS as a Docker image (`Dockerfile.prod`: a Node 20 build stage, then nginx serving `dist/root/`). There is no static-hosting provider.
+### One-time setup
 
-### Pipeline
+1. Create `staging` and `production` GitHub environments.
+2. Set `VITE_API_BASE_URL` to `https://stg.okroot.co/api` in staging and `https://app.okroot.co/api` in production.
+3. Add `VITE_GOOGLE_CLIENT_ID`, `DEPLOY_ENABLED`, and the `OKROOT_BACK_DISPATCH_TOKEN` secret to each environment.
+4. Pushes to `stg` and `main` build, scan, and publish immutable GHCR images. When deployment is enabled, each workflow dispatches its digest to the matching isolated backend stack.
 
-1. A PR merges into `stg` or `main` (never a direct push; see CLAUDE.md § Shared git flow).
-2. `.github/workflows/docker-build-push.yml` builds `Dockerfile.prod` with the `VITE_*` build-args for that environment (`main`: `VITE_API_BASE_URL=https://api.okroot.co/api`, `VITE_APP_ENV=production`; `stg`: `https://api-stg.okroot.co/api`, `staging`) and pushes `ghcr.io/<owner>/okroot-front:<prod|stg>-<commit sha>`.
-3. It then sends a `frontend-image-updated` `repository_dispatch` event with that image tag.
+The VPS runbook, including the first deployment and rollback, lives in
+[`okroot-back/docs/DEPLOYMENT.md`](https://github.com/lumina-w/okroot-back/blob/main/docs/DEPLOYMENT.md).
 
 ### What's already in the repo
 
-- `Dockerfile.prod` — multi-stage build; `VITE_*` values are baked in at build time.
-- `nginx.prod.conf` / `nginx.stg.conf` — apex `/` → `/root/` redirect, SPA fallback, security headers, CSP, and cache rules (immutable `/root/assets/*`, no-store `index.html`).
-- `public/images/logo.webp` — PWA icon (manifest generated by `vite-plugin-pwa`).
-- `.github/workflows/ci.yml` — lint → typecheck → test → build, gating every PR.
-- `.github/workflows/promote-dev-to-stg.yml`: daily `dev -> stg` promotion PR, merged once the required checks pass (needs a `PROMOTE_TOKEN` repo secret).
-- `.github/workflows/delete-merged-branches.yml`: every 12h, deletes branches of PRs merged into `dev`. `automerge-dev.yml`: arms squash auto-merge on every non-draft PR into `dev` except Dependabot's. `validate-pr-base.yml`, `commit-lint.yml` and `pr-title.yml` enforce the flow and the commit convention; see CLAUDE.md § Shared git flow.
+- `Dockerfile` - reproducible pnpm build and Nginx runtime image.
+- `nginx.conf` - root-level SPA fallback, legacy `/root/*` redirects, and cache rules for immutable assets, `index.html`, and the service worker.
+- `public/images/logo.png`, `logo-192.png`, `logo-512.png`, and favicon assets — official OKroot identity copied from the landing project.
+- `.github/workflows/ci.yml` — lint → typecheck → test → build, gating pull requests.
+- `.github/workflows/cd-production.yml` - staging and production verification, image scan, GHCR publish, and backend dispatch.
 
 ### CSP
 
-`nginx.prod.conf` (and `nginx.stg.conf`) set a strict `Content-Security-Policy`. `connect-src` whitelists the API origin (`https://api.okroot.co` in production). Update every `add_header Content-Security-Policy` line if the API origin changes or you add third-party endpoints (Sentry, analytics, etc.).
+The public Nginx proxy in `okroot-back` sets a strict `Content-Security-Policy`. Fonts are self-hosted;
+Google Identity is allowed only on its required script, style, connection,
+frame, and image origins. The API is same-origin under `/api` in staging and
+production.
 
 ### Backend CORS
 
-The Django backend must allow the app origin:
+The Django backend must allow the matching deployed origin:
 
 ```python
 # settings.py
 CORS_ALLOWED_ORIGINS = [
-    "https://wavival.dev",
-    # plus the staging origin
+    "https://stg.okroot.co",
+    "https://app.okroot.co",
 ]
 CORS_ALLOW_CREDENTIALS = False  # we use bearer tokens, not cookies
 ```
@@ -191,7 +201,7 @@ CORS_ALLOW_CREDENTIALS = False  # we use bearer tokens, not cookies
 | ----------------------------------------- | ------------------------------------------------------------------------------------------------------ |
 | Blank screen after a deploy               | A stale lazy chunk 404'd; the app auto-reloads once via `vite:preloadError`. A manual refresh fixes it. |
 | Login redirect loop                       | Backend not returning a valid `access` token, or CORS blocking the response. Check the Network tab.     |
-| 404 on a direct deep link (`/recetas/12`) | SPA fallback missing — verify the `location /root/` `try_files` in `nginx.prod.conf`.                   |
+| 404 on a direct deep link (`/recipes/12`) | SPA fallback missing - verify `nginx.conf` is present in the frontend image.                            |
 | Calls hit the wrong host / 404            | `VITE_API_BASE_URL` already includes `/api`; don't double it in route paths.                            |
 | "Sin conexión" while online               | `ConnectivityManager` saw a failed request; confirm the backend is reachable and CORS-permissive.      |
 
@@ -208,7 +218,7 @@ Highlights:
 
 **Proprietary, © 2026 Lúmina W S.A.S. All rights reserved.**
 
-Root is **not** open source. It is proprietary software owned by Lúmina W S.A.S and licensed to end users on a subscription basis. No permission is granted to copy, modify, redistribute, sublicense, or contribute to this codebase without explicit written authorization from Lúmina W S.A.S. See the [LICENSE](./LICENSE) file for the full notice.
+OKroot is **not** open source. It is proprietary software owned by Lúmina W S.A.S and licensed to end users on a subscription basis. No permission is granted to copy, modify, redistribute, sublicense, or contribute to this codebase without explicit written authorization from Lúmina W S.A.S. See the [LICENSE](./LICENSE) file for the full notice.
 
 ## Contact
 

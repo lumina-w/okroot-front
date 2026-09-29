@@ -34,11 +34,18 @@ const VERDICT_CONFIG: Record<Verdict, VerdictConfig> = {
     Icon: AlertTriangle,
   },
   no: {
-    bar: "#dc2626",
-    topBg: "#fef2f2",
-    textColor: "#b91c1c",
+    bar: "var(--color-danger-solid)",
+    topBg: "var(--color-no-bg)",
+    textColor: "var(--color-danger)",
     label: "No recomendado",
     Icon: XCircle,
+  },
+  needs_complement: {
+    bar: "var(--color-violet)",
+    topBg: "var(--color-lavender)",
+    textColor: "var(--color-violet)",
+    label: "Requiere complemento",
+    Icon: AlertTriangle,
   },
   unknown: {
     bar: "#9ca3af",
@@ -53,6 +60,7 @@ const PILL_VARIANT: Record<Verdict, PillVariant> = {
   ok: "condition",
   caution: "caution",
   no: "no",
+  needs_complement: "condition",
   unknown: "condition",
 };
 
@@ -92,7 +100,7 @@ export function VerdictCard({ data, onSave, onRescan }: VerdictCardProps) {
 
   return (
     <article
-      className="bg-white rounded-xl border-hairline overflow-hidden shadow-floating animate-slide-up"
+      className="bg-white rounded-[24px] border-hairline overflow-hidden shadow-floating animate-slide-up"
       aria-label={`Resultado del análisis: ${title}`}
     >
       {/* State bar */}

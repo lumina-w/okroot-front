@@ -7,7 +7,7 @@ import { useAuthStore } from "@/features/auth/stores/auth";
 
 /** Refresh this many seconds before the access token expires. */
 const REFRESH_BUFFER_SEC = Number(
-  import.meta.env.VITE_TOKEN_REFRESH_BUFFER_SEC ?? 300,
+  import.meta.env.VITE_TOKEN_REFRESH_BUFFER_SEC || 300,
 );
 
 /**

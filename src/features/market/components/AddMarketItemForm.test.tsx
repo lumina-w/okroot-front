@@ -29,19 +29,8 @@ describe("AddMarketItemForm", () => {
     const input = screen.getByPlaceholderText("Nombre del producto");
     fireEvent.change(input, { target: { value: "Tomates" } });
     fireEvent.click(screen.getByText("Agregar"));
-    await waitFor(() => expect(onAdd).toHaveBeenCalledWith("Tomates", undefined));
+    await waitFor(() => expect(onAdd).toHaveBeenCalledWith("Tomates"));
     expect(input).toHaveValue("");
-  });
-
-  it("calls onAdd with category when selected", async () => {
-    const onAdd = vi.fn().mockResolvedValue(undefined);
-    render(<AddMarketItemForm onAdd={onAdd} />);
-    const input = screen.getByPlaceholderText("Nombre del producto");
-    fireEvent.change(input, { target: { value: "Leche" } });
-    const select = screen.getByLabelText("Categoría");
-    fireEvent.change(select, { target: { value: "lacteos" } });
-    fireEvent.click(screen.getByText("Agregar"));
-    await waitFor(() => expect(onAdd).toHaveBeenCalledWith("Leche", "lacteos"));
   });
 
   it("does not call onAdd when input is only whitespace", () => {

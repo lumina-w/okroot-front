@@ -35,6 +35,13 @@ const VERDICT_CONFIG: Record<ScanVerdict, VerdictConfig> = {
     label: "No recomendado",
     Icon: XCircle,
   },
+  needs_complement: {
+    bar: "var(--color-violet)",
+    topBg: "var(--color-lavender)",
+    textColor: "var(--color-violet)",
+    label: "Requiere complemento",
+    Icon: AlertTriangle,
+  },
   unknown: {
     bar: "var(--color-border)",
     topBg: "var(--color-stone)",
@@ -48,6 +55,7 @@ const RISK_LABEL: Record<ScanRiskLevel, string> = {
   safe: "Seguro",
   trace_risk: "Trazas posibles",
   contains: "Contiene",
+  needs_complement: "Requiere complemento",
   unknown: "Sin determinar",
 };
 
