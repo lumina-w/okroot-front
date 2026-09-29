@@ -1,4 +1,4 @@
-import { request, apiRoutes } from "@/shared/api";
+import { request, apiRoutes, unwrapData } from "@/shared/api";
 import { mapRecipe } from "@/features/recipes/mappers/recipeMapper";
 import type {
   Recipe,
@@ -48,7 +48,9 @@ export const recipesApi = {
   },
 
   getDetail(id: number): Promise<Recipe> {
-    return request<RecipeBackend>(apiRoutes.recipes.detail(id)).then(mapRecipe);
+    return request<unknown>(apiRoutes.recipes.detail(id)).then((r) =>
+      mapRecipe(unwrapData<RecipeBackend>(r)),
+    );
   },
 
   addFavorite(recipeId: number): Promise<RecipeFavorite> {

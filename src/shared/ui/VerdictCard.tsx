@@ -40,6 +40,13 @@ const VERDICT_CONFIG: Record<Verdict, VerdictConfig> = {
     label: "No recomendado",
     Icon: XCircle,
   },
+  needs_complement: {
+    bar: "var(--color-violet)",
+    topBg: "var(--color-lavender)",
+    textColor: "var(--color-violet)",
+    label: "Requiere complemento",
+    Icon: AlertTriangle,
+  },
   unknown: {
     bar: "#9ca3af",
     topBg: "#f3f4f6",
@@ -53,6 +60,7 @@ const PILL_VARIANT: Record<Verdict, PillVariant> = {
   ok: "condition",
   caution: "caution",
   no: "no",
+  needs_complement: "condition",
   unknown: "condition",
 };
 
