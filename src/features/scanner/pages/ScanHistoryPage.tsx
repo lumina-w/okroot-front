@@ -15,6 +15,7 @@ const VERDICT_PILL: Record<
   ok: { label: "Puedes comerlo", variant: "ok" },
   caution: { label: "Tener cuidado", variant: "caution" },
   no: { label: "No recomendado", variant: "no" },
+  needs_complement: { label: "Requiere complemento", variant: "condition" },
   unknown: { label: "Sin determinar", variant: "condition" },
 };
 
@@ -73,7 +74,7 @@ export default function ScanHistoryPage() {
         )}
 
         {!isLoading && !isError && scans.length === 0 && (
-          <div className="bg-white rounded-xl border-hairline px-5 py-10 flex flex-col items-center gap-3 text-center">
+          <div className="bg-white rounded-[24px] border-hairline px-5 py-10 flex flex-col items-center gap-3 text-center">
             <div
               className="w-12 h-12 rounded-[14px] bg-lavender grid place-items-center"
               aria-hidden="true"
@@ -98,7 +99,7 @@ export default function ScanHistoryPage() {
           return (
             <article
               key={s.id}
-              className="flex items-start gap-3 bg-white rounded-xl border-hairline px-4 py-3"
+              className="flex items-start gap-3 bg-white rounded-[24px] border-hairline px-4 py-3"
             >
               <Link
                 to={`/scanner/history/${s.id}`}

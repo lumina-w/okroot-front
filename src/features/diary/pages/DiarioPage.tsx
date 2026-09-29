@@ -238,7 +238,7 @@ export default function DiarioPage() {
                 </div>
                 <div className="text-right">
                   <p className="t-micro m-0 mb-0.5">Restantes</p>
-                  <p className="font-display font-semibold text-data-md text-violet m-0 leading-tight">
+                  <p className="font-display font-semibold text-data-md text-primary m-0 leading-tight">
                     {Math.max(0, KCAL_GOAL_TOTAL - totalsNum.kcal)}
                   </p>
                 </div>

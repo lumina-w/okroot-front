@@ -7,6 +7,7 @@ import { BrandMark, Button, Input, PasswordInput } from "@/shared/ui";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { usePageTitle } from "@/shared/lib/usePageTitle";
 import { isApiError } from "@/shared/api";
+import { GoogleSignInButton } from "@/features/auth/components/GoogleSignInButton";
 
 const schema = z.object({
   email: z.string().email("Email no válido"),
@@ -18,8 +19,10 @@ type FormData = z.infer<typeof schema>;
 export default function LoginPage() {
   usePageTitle("Iniciar sesión");
   const navigate = useNavigate();
-  const { login, loginMutation, isLogged, user } = useAuth();
-  const { isPending, error } = loginMutation;
+  const { login, googleLogin, loginMutation, googleMutation, isLogged, user } =
+    useAuth();
+  const isPending = loginMutation.isPending || googleMutation.isPending;
+  const error = loginMutation.error ?? googleMutation.error;
 
   // Incomplete onboarding → finish it first; otherwise into the app.
   const destFor = (onboardingComplete?: boolean) =>
@@ -52,13 +55,15 @@ export default function LoginPage() {
     }
   };
 
+  const onGoogleCredential = async (credential: string) => {
+    const res = await googleLogin({ credential });
+    navigate(destFor(res.user.onboardingComplete), { replace: true });
+  };
+
   return (
-    <div className="min-h-dvh bg-lavender flex flex-col px-6 pt-[72px] pb-8 gap-7">
+    <div className="screen min-h-dvh flex flex-col px-6 pt-[72px] pb-8 gap-7">
       <div className="flex flex-col items-center gap-3" aria-hidden="true">
-        <BrandMark size={96} />
-        <span className="font-display font-bold text-[28px] text-deep tracking-[-0.02em]">
-          Root
-        </span>
+        <BrandMark size={36} />
       </div>
 
       <div className="flex flex-col gap-1.5">
@@ -117,6 +122,11 @@ export default function LoginPage() {
           <span className="t-micro">o</span>
           <div className="flex-1 h-[0.5px] bg-border" />
         </div>
+
+        <GoogleSignInButton
+          onCredential={onGoogleCredential}
+          disabled={isPending}
+        />
 
         <Button
           variant="ghost"

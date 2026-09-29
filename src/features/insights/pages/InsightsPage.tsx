@@ -105,7 +105,7 @@ export default function InsightsPage() {
 
       <div className="px-6 pt-5 pb-24 flex flex-col gap-4">
         <div
-          className="bg-white rounded-xl border-hairline px-3 py-3 flex flex-col gap-2"
+          className="bg-white rounded-[24px] border-hairline px-3 py-3 flex flex-col gap-2"
           aria-label="Navegación de semanas"
         >
           <div className="flex items-center justify-between gap-2">

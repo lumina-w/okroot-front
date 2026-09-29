@@ -111,7 +111,7 @@ export function PricingCards({
 
         {isPro ? (
           <div className="rounded-xl border-hairline bg-ok-bg px-4 py-3 text-center font-sans text-body-sm font-semibold text-ok-text">
-            Ya tienes Root Pro. ¡Gracias!
+            Ya tienes OKroot Pro. ¡Gracias!
           </div>
         ) : (
           <div className="flex flex-col gap-2 pt-1">

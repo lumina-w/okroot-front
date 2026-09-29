@@ -15,10 +15,10 @@ export function mapMarketItem(b: MarketItemBackend): MarketItem {
     name: b.name,
     quantity: b.quantity ?? null,
     unit: b.unit ?? null,
-    category: b.category ?? null,
-    isRotative: b.is_rotative ?? false,
-    rotationIndex: b.rotation_index ?? null,
-    bought: b.bought ?? false,
+    category: b.base_food?.category ?? "other",
+    isRotative: false,
+    rotationIndex: null,
+    bought: b.is_purchased,
     source: b.source,
   };
 }
@@ -26,7 +26,7 @@ export function mapMarketItem(b: MarketItemBackend): MarketItem {
 export function mapMarket(b: MarketBackend): Market {
   return {
     id: b.id,
-    date: b.date,
+    date: b.week_start,
     items: b.items.map(mapMarketItem),
   };
 }
@@ -45,8 +45,6 @@ export function addMarketItemToBackend(
   const out: Record<string, unknown> = { name: p.name };
   if (p.quantity !== undefined) out.quantity = p.quantity;
   if (p.unit !== undefined) out.unit = p.unit;
-  if (p.category !== undefined) out.category = p.category;
-  if (p.isRotative !== undefined) out.is_rotative = p.isRotative;
   return out;
 }
 
@@ -57,8 +55,6 @@ export function updateMarketItemToBackend(
   if (p.name !== undefined) out.name = p.name;
   if (p.quantity !== undefined) out.quantity = p.quantity;
   if (p.unit !== undefined) out.unit = p.unit;
-  if (p.category !== undefined) out.category = p.category;
-  if (p.isRotative !== undefined) out.is_rotative = p.isRotative;
-  if (p.bought !== undefined) out.bought = p.bought;
+  if (p.bought !== undefined) out.is_purchased = p.bought;
   return out;
 }

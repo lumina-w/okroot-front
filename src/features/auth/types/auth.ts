@@ -49,6 +49,10 @@ export interface LoginPayload {
   password: string;
 }
 
+export interface GoogleAuthPayload {
+  credential: string;
+}
+
 export interface RegisterPayload {
   email: string;
   name: string;
@@ -107,6 +111,11 @@ export interface PasswordResetConfirmPayload {
   uid: string;
   token: string;
   new_password: string;
+}
+
+export interface EmailConfirmationPayload {
+  uid: string;
+  token: string;
 }
 
 /* ── Persisted auth ──────────────────────────────────────────── */

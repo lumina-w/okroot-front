@@ -10,8 +10,8 @@ interface MainLayoutProps {
 export function MainLayout({ children }: MainLayoutProps) {
   return (
     <div
-      className="screen min-h-dvh bg-lavender pb-[110px] relative"
-      style={{ paddingTop: "calc(var(--pro-banner-h) + 57px)" }}
+      className="screen min-h-dvh bg-cream pb-[110px] relative"
+      style={{ paddingTop: "calc(var(--pro-banner-h) + 60px)" }}
     >
       <a
         href="#main-content"

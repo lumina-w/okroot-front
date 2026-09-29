@@ -10,9 +10,10 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
-  primary: "bg-deep text-cream hover:bg-deep-90",
-  accent: "bg-violet text-white hover:opacity-90",
-  ghost: "bg-white text-deep border border-deep-20 hover:bg-mist",
+  primary:
+    "bg-primary text-white hover:bg-accent shadow-[0_8px_24px_-8px_rgb(148_51_234_/_0.55)] hover:shadow-[0_10px_28px_-8px_rgb(88_28_135_/_0.48)]",
+  accent: "bg-accent text-white hover:bg-purple-ink",
+  ghost: "bg-white text-ink border border-line hover:bg-violet-soft",
   destructive: "bg-no text-white hover:opacity-90",
 };
 
@@ -38,8 +39,8 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         className={cn(
           "inline-flex items-center justify-center gap-2",
           "font-sans font-semibold text-body-sm tracking-[0.02em]",
-          "px-6 py-[14px] rounded-lg",
-          "transition-[transform,background-color,opacity] duration-200",
+          "px-6 py-[14px] rounded-full",
+          "transition-[transform,background-color,box-shadow,opacity] duration-200",
           "active:scale-[0.98]",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet focus-visible:ring-offset-2",
           "disabled:opacity-40 disabled:pointer-events-none",

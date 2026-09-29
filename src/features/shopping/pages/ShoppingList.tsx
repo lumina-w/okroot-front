@@ -11,9 +11,9 @@ import { usePageTitle } from "@/shared/lib/usePageTitle";
 import { isApiError } from "@/shared/api";
 
 const PRIMARY_BTN =
-  "inline-flex items-center justify-center gap-2 rounded-lg bg-deep px-5 py-3 font-sans text-body-sm font-semibold text-cream transition-colors duration-200 hover:bg-deep-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet";
+  "inline-flex items-center justify-center gap-2 rounded-full bg-primary px-5 py-3 font-sans text-body-sm font-semibold text-white shadow-[0_8px_24px_-8px_rgb(148_51_234_/_0.55)] transition-[background-color,box-shadow,transform] duration-200 hover:bg-accent active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary";
 const SECONDARY_BTN =
-  "inline-flex items-center justify-center gap-2 rounded-lg border-hairline bg-white px-5 py-3 font-sans text-body-sm font-semibold text-deep transition-colors duration-200 hover:bg-mist focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet";
+  "inline-flex items-center justify-center gap-2 rounded-full border-hairline bg-white px-5 py-3 font-sans text-body-sm font-semibold text-ink transition-colors duration-200 hover:bg-violet-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary";
 
 export default function ShoppingList() {
   usePageTitle("Mi lista");
@@ -41,7 +41,7 @@ export default function ShoppingList() {
 
   return (
     <div className="screen min-h-dvh bg-cream pb-10 banner-pt">
-      <div className="sticky banner-top z-20 flex items-center justify-between border-b-hairline bg-lavender/95 px-6 py-4">
+      <div className="sticky banner-top z-20 flex items-center justify-between border-b-hairline bg-cream px-6 py-4">
         <BackButton label="Volver" />
         <h1 className="m-0 font-display text-display-sm font-semibold text-deep">
           Mi lista
@@ -61,7 +61,10 @@ export default function ShoppingList() {
             <Plus size={16} strokeWidth={1.8} aria-hidden="true" />
             Agregar item
           </button>
-          <Link to="/lista/subir" className={`${SECONDARY_BTN} flex-1`}>
+          <Link
+            to="/shopping-list/upload"
+            className={`${SECONDARY_BTN} flex-1`}
+          >
             <Upload size={16} strokeWidth={1.8} aria-hidden="true" />
             Subir CSV
           </Link>

@@ -47,7 +47,7 @@ export default function PaymentError() {
           <Button variant="primary" onClick={() => navigate("/upgrade")}>
             Intentar de nuevo
           </Button>
-          <Button variant="ghost" onClick={() => navigate("/diario")}>
+          <Button variant="ghost" onClick={() => navigate("/diary")}>
             Volver al diario
           </Button>
         </div>

@@ -22,9 +22,27 @@ and applies in full here.
 ## Database
 
 No database in this frontend. The app is a PWA calling the Django API at
-`root-api.wavival.dev/api` (see AGENTS.md → Backend) for all persistence.
+`app.okroot.co/api` (see AGENTS.md → Backend) for all persistence.
 Offline data lives client-side in a single Dexie (IndexedDB) instance under
 `@/shared/db` — there is no server-side migration story for it.
+
+## CI runner: ephemeral `[self-hosted, build, lumina-w]`
+
+CI and automation jobs run on ephemeral JIT runners of the `lumina-w` org on the build VPS
+(VPS A). One listener (`gha-listener-lumina-w.service`, system user `gha-runner`, rootless
+Docker) registers a single-use runner per job inside a `--rm` container with no volumes, no
+host Docker socket, `cap-drop ALL` and `no-new-privileges`. One job at a time: jobs from every
+repo in the org share one queue. The shared workflows in `lumina-w/agents` get the runner
+through their `runner-label: '["self-hosted", "build", "lumina-w"]'` input.
+
+| Moved to `[self-hosted, build, lumina-w]`                                      | Still on `ubuntu-latest`                                                                  | Why                                                           |
+| ------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| `ci.yml` → `verify`; `pr-title.yml`, `validate-pr-base.yml`; `commit-lint.yml` | `cd-production.yml`                                                                       | Image build: needs a Docker daemon, pending the kaniko design |
+|                                                                                | `promote-dev-to-stg.yml`                                                                  | Uses the `gh` CLI, which the runner image does not ship       |
+|                                                                                | `automerge-dev.yml`, `delete-merged-branches.yml`, `claude.yml`, `claude-code-review.yml` | Uses the `gh` CLI, which the runner image does not ship yet   |
+
+A job can only move to the ephemeral runner if it needs no Docker daemon (`services:`,
+`container:`, actions that `docker run`, image builds) and no `sudo`/`apt-get`.
 
 ## Git
 
@@ -66,8 +84,9 @@ Auto-merge is armed with the `PROMOTE_TOKEN` secret, not with the workflow's `GI
 
 <!-- shared-git-flow:end -->
 
-Never push or merge directly to `dev`, `stg` or `main`: a push to `main` builds
-the production image for the VPS (see AGENTS.md → Deploy). All changes go through a PR.
+Never push or merge directly to `dev`, `stg` or `main`: `stg` and `main`
+publish immutable GHCR images and can deploy to Hostinger (see AGENTS.md →
+Deploy). All changes go through a PR.
 
 ### Issue labels
 
@@ -80,13 +99,14 @@ the production image for the VPS (see AGENTS.md → Deploy). All changes go thro
 ## Security
 
 - No secrets belong in this repo. Runtime config is `VITE_*` env vars (see
-  `.env.example`): API base URL, auth storage key name, token refresh buffer,
+  `.env.example`): API base URL, Google OAuth client ID, auth storage key name, token refresh buffer,
   build env label — none of them are credentials.
 - Auth is JWT with silent refresh (see AGENTS.md → Backend); the token lives
   client-side via the auth store, not in a cookie set by this app.
-- `nginx.prod.conf` / `nginx.stg.conf` set CSP headers, including a `connect-src`
-  allowlist for the API origin — update both in the same change if the API
-  origin changes.
+- The public Nginx proxy in `okroot-back` sets CSP headers. The staging and
+  production setup, verification, and rollback runbook is
+  `okroot-back/docs/DEPLOYMENT.md`. The VPS pulls immutable GHCR digests and
+  never builds this repository.
 
 ## Allowed without confirmation
 
@@ -95,8 +115,8 @@ the production image for the VPS (see AGENTS.md → Deploy). All changes go thro
 
 ## Never do
 
-- Push or merge directly to `dev`, `stg` or `main` (`main` builds the production
-  image for the VPS).
+- Push or merge directly to `dev`, `stg` or `main` (`stg` and `main` publish
+  images and can deploy to the VPS).
 - Commit `.env` or real secrets.
 - Weaken a gate to go green: no `any`, `@ts-ignore`, `eslint-disable`, or
   skipped tests (see AGENTS.md → Conventions).

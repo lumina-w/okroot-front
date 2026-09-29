@@ -17,7 +17,7 @@ export function MarketItemCard({
   return (
     <div
       className={cn(
-        "flex items-center gap-3 rounded-xl border-[0.5px] border-border bg-white px-4 py-3 transition-opacity",
+        "flex items-center gap-3 rounded-[24px] border border-line bg-white px-4 py-3 transition-opacity",
         item.bought && "opacity-50",
       )}
     >
@@ -27,8 +27,8 @@ export function MarketItemCard({
         className={cn(
           "flex h-6 w-6 shrink-0 items-center justify-center rounded-md border-[1.5px] transition-colors",
           item.bought
-            ? "border-violet bg-violet text-white"
-            : "border-border bg-white text-transparent hover:border-violet",
+            ? "border-primary bg-primary text-white"
+            : "border-line-strong bg-white text-transparent hover:border-primary",
         )}
         aria-label={item.bought ? "Marcar como no comprado" : "Marcar como comprado"}
       >
@@ -61,7 +61,7 @@ export function MarketItemCard({
       )}
 
       {item.source && (
-        <span className="shrink-0 rounded-full bg-lavender px-2 py-0.5 font-sans text-micro text-muted">
+        <span className="shrink-0 rounded-full bg-violet-soft px-2 py-0.5 font-sans text-micro text-purple">
           {item.source}
         </span>
       )}

@@ -19,7 +19,7 @@ export function ShoppingListItem({
   if (id == null) return null;
 
   return (
-    <li className="flex items-center gap-3 rounded-xl border-hairline bg-white px-4 py-3">
+    <li className="flex items-center gap-3 rounded-[24px] border-hairline bg-white px-4 py-3">
       <input
         type="checkbox"
         checked={item.checked}

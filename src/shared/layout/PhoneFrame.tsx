@@ -11,7 +11,7 @@ import { RouteTransition } from "./RouteTransition";
  */
 export function PhoneFrame() {
   return (
-    <div className="w-full max-w-md mx-auto min-h-dvh relative bg-lavender">
+    <div className="w-full max-w-md mx-auto min-h-dvh relative bg-cream">
       <NavigationProgress />
       <RouteTransition>
         <Outlet />

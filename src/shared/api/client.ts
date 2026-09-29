@@ -14,7 +14,10 @@ export { normalizeError } from "@/shared/api/errorNormalizer";
 export type { NormalizedError } from "@/shared/api/errorNormalizer";
 
 export const API_BASE_URL: string =
-  import.meta.env.VITE_API_BASE_URL ?? "https://root-api.wavival.dev/api";
+  import.meta.env.VITE_API_BASE_URL ||
+  (import.meta.env.DEV
+    ? "http://localhost:8000/api"
+    : "https://app.okroot.co/api");
 
 /* ── Token providers (set by auth store) ──────────────────────── */
 

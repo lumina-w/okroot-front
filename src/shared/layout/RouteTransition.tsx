@@ -4,7 +4,7 @@ import { gsap, useGSAP } from "@/shared/lib/gsap";
 
 /**
  * Wraps the routed content and plays a soft entrance on every navigation
- * so screen changes never feel abrupt. Honors Root's motion rules:
+ * so screen changes never feel abrupt. Honors OKroot's motion rules:
  * one short tween (≤300ms), brand ease, disabled under reduced-motion.
  *
  * Crossfades opacity only — never `transform` — so it doesn't create a

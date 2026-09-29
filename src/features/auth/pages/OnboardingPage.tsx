@@ -413,14 +413,14 @@ export default function OnboardingPage() {
         }
         aria-label={
           step === TOTAL_STEPS - 1
-            ? "Empezar a usar Root"
+            ? "Empezar a usar OKroot"
             : "Continuar al paso siguiente"
         }
       >
         {submitting
           ? "Guardando…"
           : step === TOTAL_STEPS - 1
-            ? "Empezar a usar Root"
+            ? "Empezar a usar OKroot"
             : "Continuar"}
       </Button>
     </div>

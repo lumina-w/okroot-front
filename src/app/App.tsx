@@ -38,7 +38,7 @@ const routes: RouteObject[] = [
   {
     element: <PhoneFrame />,
     children: [
-      // Root → login (auth flow redirects to /scanner when authed)
+      // OKroot → login (auth flow redirects to /scanner when authed)
       { path: "/", element: <Navigate to="/login" replace /> },
 
       // Feature + shared routes
@@ -55,15 +55,13 @@ const routes: RouteObject[] = [
       // Back-compat: old /pro route now points at the upgrade flow
       { path: "/pro", element: <Navigate to="/upgrade" replace /> },
 
-      // Fallback
-      { path: "*", element: <Navigate to="/login" replace /> },
     ],
   },
 ];
 
 export default function App() {
   useSyncReconciliation();
-  useSubscription(); // initial GET /users/subscription/ on app mount
+  useSubscription(); // initial GET /payments/subscription/ on app mount
 
   useEffect(() => {
     syncService.start();

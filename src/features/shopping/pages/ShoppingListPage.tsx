@@ -28,7 +28,8 @@ function saveChecks(map: Record<string, boolean>): void {
 
 export default function ShoppingListPage() {
   usePageTitle("Lista de compras");
-  const { shoppingList, shoppingListError, shoppingListQuery } = useShoppingList();
+  const { shoppingList, shoppingListError, shoppingListQuery } =
+    useShoppingList();
   const [checks, setChecks] = useState<Record<string, boolean>>(loadChecks);
   const [recipesOpen, setRecipesOpen] = useState(false);
   const [downloaded, setDownloaded] = useState(false);
@@ -71,9 +72,9 @@ export default function ShoppingListPage() {
 
   return (
     <div className="screen min-h-dvh bg-cream pb-10 banner-pt">
-      <div className="sticky banner-top z-20 bg-lavender/95 px-6 py-4 flex items-center justify-between border-b-hairline">
+      <div className="sticky banner-top z-20 bg-cream px-6 py-4 flex items-center justify-between border-b-hairline">
         <Link
-          to="/recetas"
+          to="/recipes"
           className="inline-flex items-center gap-1 font-sans text-body-sm font-medium text-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet rounded"
           aria-label="Volver a recetas"
         >
@@ -98,7 +99,7 @@ export default function ShoppingListPage() {
             type="button"
             onClick={() => setAddOpen((o) => !o)}
             aria-expanded={addOpen}
-            className="inline-flex items-center justify-center gap-2 rounded-lg bg-deep px-5 py-3 font-sans text-body-sm font-semibold text-cream transition-colors duration-200 hover:bg-deep-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet"
+            className="inline-flex items-center justify-center gap-2 rounded-full bg-primary px-5 py-3 font-sans text-body-sm font-semibold text-white shadow-[0_8px_24px_-8px_rgb(148_51_234_/_0.55)] transition-[background-color,box-shadow,transform] duration-200 hover:bg-accent active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             <Plus size={16} strokeWidth={1.8} aria-hidden="true" />
             Agregar item a mi lista
@@ -137,7 +138,7 @@ export default function ShoppingListPage() {
                   const isChecked = !!checks[ing];
                   return (
                     <li key={ing}>
-                      <label className="flex items-center gap-3 bg-white rounded-xl border-hairline px-4 py-3 cursor-pointer focus-within:ring-2 focus-within:ring-violet">
+                      <label className="flex items-center gap-3 bg-white rounded-[24px] border-hairline px-4 py-3 cursor-pointer focus-within:ring-2 focus-within:ring-primary">
                         <input
                           type="checkbox"
                           checked={isChecked}
@@ -174,7 +175,7 @@ export default function ShoppingListPage() {
             </Button>
 
             {shoppingList.recipesIncluded.length > 0 && (
-              <section className="bg-white rounded-xl border-hairline overflow-hidden">
+              <section className="bg-white rounded-[24px] border-hairline overflow-hidden">
                 <button
                   type="button"
                   onClick={() => setRecipesOpen((o) => !o)}
@@ -200,7 +201,7 @@ export default function ShoppingListPage() {
                         className="px-4 py-3 border-b-hairline last:border-b-0"
                       >
                         <Link
-                          to={`/recetas/${r.recipeId}`}
+                          to={`/recipes/${r.recipeId}`}
                           className="font-sans font-semibold text-body-sm text-deep block mb-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet rounded"
                         >
                           {r.recipeName}

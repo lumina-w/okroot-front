@@ -22,33 +22,33 @@ describe("marketMapper", () => {
         name: "Pechuga de pollo",
         quantity: 1,
         unit: "kg",
-        category: "proteinas",
-        is_rotative: true,
-        rotation_index: 2,
-        bought: false,
-        source: "ai",
+        base_food: { id: 7, name: "Pechuga de pollo", category: "protein" },
+        is_purchased: false,
+        source: "base",
       };
       const item = mapMarketItem(backend);
       expect(item.id).toBe(1);
       expect(item.name).toBe("Pechuga de pollo");
       expect(item.quantity).toBe(1);
       expect(item.unit).toBe("kg");
-      expect(item.category).toBe("proteinas");
-      expect(item.isRotative).toBe(true);
-      expect(item.rotationIndex).toBe(2);
+      expect(item.category).toBe("protein");
+      expect(item.isRotative).toBe(false);
+      expect(item.rotationIndex).toBeNull();
       expect(item.bought).toBe(false);
-      expect(item.source).toBe("ai");
+      expect(item.source).toBe("base");
     });
 
     it("coalesces nulls to safe defaults", () => {
       const backend: MarketItemBackend = {
         id: 2,
         name: "Arroz",
+        source: "custom",
+        is_purchased: false,
       };
       const item = mapMarketItem(backend);
       expect(item.quantity).toBeNull();
       expect(item.unit).toBeNull();
-      expect(item.category).toBeNull();
+      expect(item.category).toBe("other");
       expect(item.isRotative).toBe(false);
       expect(item.rotationIndex).toBeNull();
       expect(item.bought).toBe(false);
@@ -59,11 +59,11 @@ describe("marketMapper", () => {
     it("maps backend market with items", () => {
       const backend: MarketBackend = {
         id: 10,
-        date: "2026-06-04",
-        user: 1,
+        week_start: "2026-06-04",
+        generated_at: "2026-06-04T12:00:00Z",
         items: [
-          { id: 1, name: "Pollo", bought: false },
-          { id: 2, name: "Arroz", bought: true },
+          { id: 1, name: "Pollo", source: "base", is_purchased: false },
+          { id: 2, name: "Arroz", source: "custom", is_purchased: true },
         ],
       };
       const market = mapMarket(backend);
@@ -77,8 +77,8 @@ describe("marketMapper", () => {
     it("handles empty items array", () => {
       const backend: MarketBackend = {
         id: 11,
-        date: "2026-06-05",
-        user: 1,
+        week_start: "2026-06-05",
+        generated_at: "2026-06-05T12:00:00Z",
         items: [],
       };
       const market = mapMarket(backend);
@@ -88,11 +88,15 @@ describe("marketMapper", () => {
 
   describe("mapBaseFood", () => {
     it("maps backend base food", () => {
-      const backend: BaseFoodBackend = { id: 1, name: "Plátano", category: "frutas" };
+      const backend: BaseFoodBackend = {
+        id: 1,
+        name: "Plátano",
+        category: "fruit",
+      };
       const food = mapBaseFood(backend);
       expect(food.id).toBe(1);
       expect(food.name).toBe("Plátano");
-      expect(food.category).toBe("frutas");
+      expect(food.category).toBe("fruit");
     });
 
     it("coalesces null category", () => {
@@ -108,15 +112,12 @@ describe("marketMapper", () => {
         name: "Tomates",
         quantity: 2,
         unit: "kg",
-        category: "verduras",
-        isRotative: true,
       };
       const result = addMarketItemToBackend(payload);
       expect(result.name).toBe("Tomates");
       expect(result.quantity).toBe(2);
       expect(result.unit).toBe("kg");
-      expect(result.category).toBe("verduras");
-      expect(result.is_rotative).toBe(true);
+      expect(result).toEqual({ name: "Tomates", quantity: 2, unit: "kg" });
     });
 
     it("omits undefined optional fields", () => {
@@ -130,7 +131,7 @@ describe("marketMapper", () => {
     it("converts payload to backend shape", () => {
       const payload: UpdateMarketItemPayload = { bought: true, quantity: 3 };
       const result = updateMarketItemToBackend(payload);
-      expect(result.bought).toBe(true);
+      expect(result.is_purchased).toBe(true);
       expect(result.quantity).toBe(3);
     });
 

@@ -1,7 +1,17 @@
 import type { Macros } from "@/shared/types";
 
-export type ScanVerdict = "ok" | "caution" | "no" | "unknown";
-export type ScanRiskLevel = "safe" | "trace_risk" | "contains" | "unknown";
+export type ScanVerdict =
+  | "ok"
+  | "caution"
+  | "no"
+  | "needs_complement"
+  | "unknown";
+export type ScanRiskLevel =
+  | "safe"
+  | "trace_risk"
+  | "contains"
+  | "needs_complement"
+  | "unknown";
 
 /** Why an image couldn't be read (backend enum). null = legible / service error. */
 export type UnreadableReason =

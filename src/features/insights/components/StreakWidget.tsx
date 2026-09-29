@@ -27,7 +27,7 @@ export function StreakWidget({ streak }: StreakWidgetProps) {
     <div className="flex items-center gap-3">
       <div
         className="w-14 h-14 rounded-xl grid place-items-center shrink-0"
-        style={{ background: "rgba(243, 158, 79, 0.18)" }}
+        style={{ background: "var(--color-violet-soft)" }}
         aria-hidden="true"
       >
         <Flame size={28} color="var(--color-honey)" strokeWidth={1.8} />

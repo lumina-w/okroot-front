@@ -30,7 +30,7 @@ export default function ShoppingListUpload() {
           : `${n} items agregados a la lista.`,
         variant: "success",
       });
-      setTimeout(() => navigate("/lista", { replace: true }), 900);
+      setTimeout(() => navigate("/shopping-list", { replace: true }), 900);
     } catch {
       setToast({
         message: "No se pudieron agregar los items. Prueba de nuevo.",
@@ -42,7 +42,7 @@ export default function ShoppingListUpload() {
 
   return (
     <div className="screen min-h-dvh bg-cream pb-10 banner-pt">
-      <div className="sticky banner-top z-20 flex items-center justify-between border-b-hairline bg-lavender/95 px-6 py-4">
+      <div className="sticky banner-top z-20 flex items-center justify-between border-b-hairline bg-cream px-6 py-4">
         <BackButton label="Volver" />
         <h1 className="m-0 font-display text-display-sm font-semibold text-deep">
           Subir lista
@@ -58,7 +58,7 @@ export default function ShoppingListUpload() {
 
         <UploadForm onSubmit={handleSubmit} submitting={submitting} />
 
-        <div className="rounded-xl border-hairline bg-white px-4 py-3">
+        <div className="rounded-[24px] border-hairline bg-white px-4 py-3">
           <div className="mb-1 flex items-center justify-between">
             <p className="m-0 t-micro">Formato de ejemplo</p>
             <button

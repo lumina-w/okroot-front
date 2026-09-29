@@ -14,6 +14,7 @@ import { useLogoutCleanup } from "@/shared/hooks/useLogoutCleanup";
 import type { ApiError } from "@/shared/types/http";
 import type {
   AuthResponse,
+  GoogleAuthPayload,
   LoginPayload,
   RegisterPayload,
   User,
@@ -26,9 +27,11 @@ export interface UseAuthResult {
   user: User | null;
   isLoadingUser: boolean;
   login: (payload: LoginPayload) => Promise<AuthResponse>;
+  googleLogin: (payload: GoogleAuthPayload) => Promise<AuthResponse>;
   register: (payload: RegisterPayload) => Promise<AuthResponse>;
   logout: () => Promise<void>;
   loginMutation: UseMutationResult<AuthResponse, ApiError, LoginPayload>;
+  googleMutation: UseMutationResult<AuthResponse, ApiError, GoogleAuthPayload>;
   registerMutation: UseMutationResult<AuthResponse, ApiError, RegisterPayload>;
   logoutMutation: UseMutationResult<void, ApiError, void>;
   isPending: boolean;
@@ -86,6 +89,16 @@ export function useAuth(): UseAuthResult {
     },
   });
 
+  const googleMutation = useMutation<AuthResponse, ApiError, GoogleAuthPayload>(
+    {
+      mutationFn: (payload) => authApi.google(payload),
+      onSuccess: (res) => {
+        setSession(res);
+        queryClient.setQueryData(ME_QUERY_KEY, res.user);
+      },
+    },
+  );
+
   const registerMutation = useMutation<AuthResponse, ApiError, RegisterPayload>(
     {
       mutationFn: (payload) => authApi.register(payload),
@@ -123,6 +136,10 @@ export function useAuth(): UseAuthResult {
     (payload: RegisterPayload) => registerMutation.mutateAsync(payload),
     [registerMutation],
   );
+  const googleLogin = useCallback(
+    (payload: GoogleAuthPayload) => googleMutation.mutateAsync(payload),
+    [googleMutation],
+  );
   const logout = useCallback(
     () => logoutMutation.mutateAsync(),
     [logoutMutation],
@@ -130,11 +147,13 @@ export function useAuth(): UseAuthResult {
 
   const isPending =
     loginMutation.isPending ||
+    googleMutation.isPending ||
     registerMutation.isPending ||
     logoutMutation.isPending;
 
   const error: ApiError | null =
     loginMutation.error ??
+    googleMutation.error ??
     registerMutation.error ??
     logoutMutation.error ??
     null;
@@ -145,9 +164,11 @@ export function useAuth(): UseAuthResult {
       user,
       isLoadingUser: meQuery.isLoading,
       login,
+      googleLogin,
       register,
       logout,
       loginMutation,
+      googleMutation,
       registerMutation,
       logoutMutation,
       isPending,
@@ -158,9 +179,11 @@ export function useAuth(): UseAuthResult {
       user,
       meQuery.isLoading,
       login,
+      googleLogin,
       register,
       logout,
       loginMutation,
+      googleMutation,
       registerMutation,
       logoutMutation,
       isPending,

@@ -7,6 +7,8 @@ import type {
   LogoutPayload,
   OnboardingPayload,
   PasswordResetConfirmPayload,
+  EmailConfirmationPayload,
+  GoogleAuthPayload,
   PasswordResetPayload,
   ProfileUpdatePayload,
   RefreshPayload,
@@ -50,6 +52,14 @@ export const authApi = {
     }).then(mapAuthEnvelope);
   },
 
+  google(payload: GoogleAuthPayload): Promise<AuthResponse> {
+    return request<AuthEnvelope>(apiRoutes.auth.google, {
+      method: "POST",
+      body: payload,
+      skipAuth: true,
+    }).then(mapAuthEnvelope);
+  },
+
   refresh(payload: RefreshPayload): Promise<RefreshResponse> {
     return request<RefreshResponse>(apiRoutes.auth.refresh, {
       method: "POST",
@@ -76,6 +86,14 @@ export const authApi = {
 
   passwordResetConfirm(payload: PasswordResetConfirmPayload): Promise<void> {
     return request<void>(apiRoutes.auth.passwordResetConfirm, {
+      method: "POST",
+      body: payload,
+      skipAuth: true,
+    });
+  },
+
+  confirmEmail(payload: EmailConfirmationPayload): Promise<void> {
+    return request<void>(apiRoutes.auth.confirmEmail, {
       method: "POST",
       body: payload,
       skipAuth: true,

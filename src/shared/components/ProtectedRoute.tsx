@@ -16,7 +16,7 @@ export function ProtectedRoute({ children }: ProtectedRouteProps) {
 
   // Onboarding redirect is handled at the auth entry points (LoginPage /
   // RegisterPage) — NOT here. A persistent guard bounced already-onboarded
-  // users out of e.g. /perfil whenever the profile was momentarily stale
+  // users out of e.g. /profile whenever the profile was momentarily stale
   // (pre-/me-refetch), so it lives only where the user actually authenticates.
   return <>{children}</>;
 }

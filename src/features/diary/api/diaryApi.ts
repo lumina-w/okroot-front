@@ -26,8 +26,8 @@ import type {
 
 export const diaryApi = {
   getDayLog(date: string): Promise<DayLog> {
-    return request<DayLogBackend>(`${apiRoutes.diary.day}?date=${date}`).then(
-      mapDayLog,
+    return request<unknown>(`${apiRoutes.diary.day}?date=${date}`).then((r) =>
+      mapDayLog(unwrapData<DayLogBackend>(r)),
     );
   },
 
@@ -60,17 +60,17 @@ export const diaryApi = {
   },
 
   getWeekSummary(): Promise<WeekSummary> {
-    return request<WeekSummaryBackend>(apiRoutes.diary.week).then(
-      mapWeekSummary,
+    return request<unknown>(apiRoutes.diary.week).then((r) =>
+      mapWeekSummary(unwrapData<WeekSummaryBackend>(r)),
     );
   },
 
   async getHealthLog(date: string): Promise<DailyHealthLog | null> {
     try {
-      const b = await request<DailyHealthLogBackend>(
+      const response = await request<unknown>(
         `${apiRoutes.diary.health}?date=${date}`,
       );
-      return mapHealthLog(b);
+      return mapHealthLog(unwrapData<DailyHealthLogBackend>(response));
     } catch (err) {
       if (isApiError(err) && err.status === 404) return null;
       throw err;
@@ -78,8 +78,8 @@ export const diaryApi = {
   },
 
   getHealthWeek(): Promise<HealthWeek> {
-    return request<HealthWeekBackend>(apiRoutes.diary.healthWeek).then(
-      mapHealthWeek,
+    return request<unknown>(apiRoutes.diary.healthWeek).then((r) =>
+      mapHealthWeek(unwrapData<HealthWeekBackend>(r)),
     );
   },
 
