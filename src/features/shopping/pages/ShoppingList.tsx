@@ -61,7 +61,10 @@ export default function ShoppingList() {
             <Plus size={16} strokeWidth={1.8} aria-hidden="true" />
             Agregar item
           </button>
-          <Link to="/lista/subir" className={`${SECONDARY_BTN} flex-1`}>
+          <Link
+            to="/shopping-list/upload"
+            className={`${SECONDARY_BTN} flex-1`}
+          >
             <Upload size={16} strokeWidth={1.8} aria-hidden="true" />
             Subir CSV
           </Link>

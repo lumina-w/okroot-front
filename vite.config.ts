@@ -4,7 +4,7 @@ import { VitePWA } from "vite-plugin-pwa";
 import path from "node:path";
 
 export default defineConfig({
-  base: "/root/",
+  base: "/",
   plugins: [
     react(),
     VitePWA({
@@ -26,23 +26,23 @@ export default defineConfig({
         background_color: "#581C87",
         display: "standalone",
         orientation: "portrait",
-        scope: "/root/",
-        start_url: "/root/",
+        scope: "/",
+        start_url: "/",
         lang: "es-CO",
         categories: ["health", "food"],
         icons: [
           {
-            src: "/root/images/logo-192.png",
+            src: "/images/logo-192.png",
             sizes: "192x192",
             type: "image/png",
           },
           {
-            src: "/root/images/logo-512.png",
+            src: "/images/logo-512.png",
             sizes: "512x512",
             type: "image/png",
           },
           {
-            src: "/root/images/logo-512.png",
+            src: "/images/logo-512.png",
             sizes: "512x512",
             type: "image/png",
             purpose: "maskable",
@@ -53,7 +53,7 @@ export default defineConfig({
         globPatterns: ["**/*.{js,css,html,ico,png,svg,webp}"],
         runtimeCaching: [
           {
-            urlPattern: /^https:\/\/api\.okroot\.co\/api\/.*/i,
+            urlPattern: /^https:\/\/app\.okroot\.co\/api\/.*/i,
             handler: "NetworkFirst",
             options: {
               cacheName: "api-cache",
@@ -98,7 +98,7 @@ export default defineConfig({
   },
   build: {
     target: "es2022",
-    outDir: "dist/root",
+    outDir: "dist",
     emptyOutDir: true,
   },
 });

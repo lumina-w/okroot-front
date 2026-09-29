@@ -250,7 +250,10 @@ export const handlers = [
   http.get(`${API_BASE_URL}/auth/me/`, ({ request }) => {
     const unauth = requireAuth(request);
     if (unauth) return unauth;
-    return HttpResponse.json(fakeProfile);
+    return HttpResponse.json({
+      data: fakeProfile,
+      message: "User profile retrieved.",
+    });
   }),
 
   http.post(`${API_BASE_URL}/auth/onboarding/`, async ({ request }) => {
@@ -264,15 +267,23 @@ export const handlers = [
   /* ── Triggers ─────────────────────────────────────────────── */
 
   http.get(`${API_BASE_URL}/auth/triggers/`, () =>
-    HttpResponse.json([
-      { id: 1, ingredient_name: "Maní", condition: "celiac", confirmed: true },
-      {
-        id: 2,
-        ingredient_name: "Leche",
-        condition: "lactose",
-        confirmed: true,
-      },
-    ]),
+    HttpResponse.json({
+      data: [
+        {
+          id: 1,
+          ingredient_name: "Maní",
+          condition: "celiac",
+          confirmed: true,
+        },
+        {
+          id: 2,
+          ingredient_name: "Leche",
+          condition: "lactose",
+          confirmed: true,
+        },
+      ],
+      message: "Triggers retrieved.",
+    }),
   ),
 
   /* ── Diary ────────────────────────────────────────────────── */
@@ -283,14 +294,17 @@ export const handlers = [
     const url = new URL(request.url);
     const date = url.searchParams.get("date") ?? "2026-05-19";
     return HttpResponse.json({
-      id: 1,
-      date,
-      entries: [{ ...fakeDayEntry, date }],
-      total_calories: 120,
-      total_protein: "3.0",
-      total_carbs: "0.0",
-      total_fat: "0.0",
-      total_fiber: "0.0",
+      data: {
+        id: 1,
+        date,
+        entries: [{ ...fakeDayEntry, date }],
+        total_calories: 120,
+        total_protein: "3.0",
+        total_carbs: "0.0",
+        total_fat: "0.0",
+        total_fiber: "0.0",
+      },
+      message: "Day log retrieved.",
     });
   }),
 
@@ -357,22 +371,28 @@ export const handlers = [
 
   http.get(`${API_BASE_URL}/diary/week/`, () =>
     HttpResponse.json({
-      days: [
-        {
-          date: "2026-05-19",
-          total_calories: 1200,
-          total_protein: "90.0",
-          total_carbs: "0.0",
-          total_fat: "0.0",
-          total_fiber: "0.0",
-          entries_count: 3,
-        },
-      ],
+      data: {
+        days: [
+          {
+            date: "2026-05-19",
+            total_calories: 1200,
+            total_protein: "90.0",
+            total_carbs: "0.0",
+            total_fat: "0.0",
+            total_fiber: "0.0",
+            entries_count: 3,
+          },
+        ],
+      },
+      message: "Week summary retrieved.",
     }),
   ),
 
   http.get(`${API_BASE_URL}/diary/health/`, () =>
-    HttpResponse.json(fakeHealthLog),
+    HttpResponse.json({
+      data: fakeHealthLog,
+      message: "Health log retrieved.",
+    }),
   ),
 
   http.post(`${API_BASE_URL}/diary/health/`, async ({ request }) => {
@@ -395,26 +415,32 @@ export const handlers = [
   }),
 
   http.get(`${API_BASE_URL}/diary/health/week/`, () =>
-    HttpResponse.json({ days: [fakeHealthLog], avg_glucose: 95 }),
+    HttpResponse.json({
+      data: { days: [fakeHealthLog], avg_glucose: 95 },
+      message: "Health week retrieved.",
+    }),
   ),
 
   /* ── Recipes — shopping-list MUST precede :id ─────────────── */
 
   http.get(`${API_BASE_URL}/recipes/shopping-list/`, () =>
     HttpResponse.json({
-      ingredients: ["80g avena", "1 taza leche"],
-      recipes_included: [
-        {
-          recipe_id: 1,
-          recipe_name: "Avena nocturna",
-          ingredients_from_recipe: ["80g avena"],
-        },
-        {
-          recipe_id: 2,
-          recipe_name: "Otra receta",
-          ingredients_from_recipe: ["1 taza leche"],
-        },
-      ],
+      data: {
+        ingredients: ["80g avena", "1 taza leche"],
+        recipes_included: [
+          {
+            recipe_id: 1,
+            recipe_name: "Avena nocturna",
+            ingredients_from_recipe: ["80g avena"],
+          },
+          {
+            recipe_id: 2,
+            recipe_name: "Otra receta",
+            ingredients_from_recipe: ["1 taza leche"],
+          },
+        ],
+      },
+      message: "Shopping list generated.",
     }),
   ),
 
@@ -432,7 +458,10 @@ export const handlers = [
     if (String(params.id) === "999") {
       return HttpResponse.json({ detail: "Not found" }, { status: 404 });
     }
-    return HttpResponse.json({ ...fakeRecipe, id: Number(params.id) });
+    return HttpResponse.json({
+      data: { ...fakeRecipe, id: Number(params.id) },
+      message: "Recipe retrieved.",
+    });
   }),
 
   http.delete(
@@ -611,11 +640,17 @@ export const handlers = [
   ),
 
   http.post(`${API_BASE_URL}/payments/checkout/mercadopago/`, () =>
-    HttpResponse.json({ checkout_url: "https://mp.example/checkout/abc" }),
+    HttpResponse.json({
+      data: { checkout_url: "https://mp.example/checkout/abc" },
+      message: "Checkout created.",
+    }),
   ),
 
   http.post(`${API_BASE_URL}/payments/checkout/stripe/`, () =>
-    HttpResponse.json({ checkout_url: "https://stripe.example/cs_test_123" }),
+    HttpResponse.json({
+      data: { checkout_url: "https://stripe.example/cs_test_123" },
+      message: "Checkout created.",
+    }),
   ),
 
   /* ── Market ─────────────────────────────────────────────── */
@@ -626,41 +661,35 @@ export const handlers = [
     return HttpResponse.json({
       data: {
         id: 1,
-        date: "2026-06-04",
-        user: 1,
+        week_start: "2026-06-01",
+        generated_at: "2026-06-01T00:00:00Z",
         items: [
           {
             id: 1,
             name: "Pechuga de pollo",
             quantity: 1,
             unit: "kg",
-            category: "proteinas",
-            is_rotative: false,
-            rotation_index: null,
-            bought: false,
-            source: "ai",
+            source: "base",
+            base_food: { id: 1, name: "Pechuga de pollo", category: "protein" },
+            is_purchased: false,
           },
           {
             id: 2,
             name: "Plátanos",
             quantity: 6,
             unit: "unidades",
-            category: "frutas",
-            is_rotative: true,
-            rotation_index: 0,
-            bought: true,
-            source: "ai",
+            source: "base",
+            base_food: { id: 3, name: "Plátanos", category: "fruit" },
+            is_purchased: true,
           },
           {
             id: 3,
             name: "Arroz integral",
             quantity: 1,
             unit: "kg",
-            category: "cereales",
-            is_rotative: false,
-            rotation_index: null,
-            bought: false,
-            source: "user",
+            source: "custom",
+            base_food: null,
+            is_purchased: false,
           },
         ],
       },
@@ -673,30 +702,26 @@ export const handlers = [
     return HttpResponse.json({
       data: {
         id: 2,
-        date: "2026-06-04",
-        user: 1,
+        week_start: "2026-06-01",
+        generated_at: "2026-06-01T00:00:00Z",
         items: [
           {
             id: 4,
             name: "Salmón",
             quantity: 500,
             unit: "g",
-            category: "proteinas",
-            is_rotative: false,
-            rotation_index: null,
-            bought: false,
-            source: "ai",
+            source: "base",
+            base_food: { id: 4, name: "Salmón", category: "protein" },
+            is_purchased: false,
           },
           {
             id: 5,
             name: "Espinacas",
             quantity: 1,
             unit: "manojo",
-            category: "verduras",
-            is_rotative: true,
-            rotation_index: 1,
-            bought: false,
-            source: "ai",
+            source: "base",
+            base_food: { id: 5, name: "Espinacas", category: "vegetable" },
+            is_purchased: false,
           },
         ],
       },
@@ -708,9 +733,9 @@ export const handlers = [
     if (unauth) return unauth;
     return HttpResponse.json({
       data: [
-        { id: 1, name: "Pechuga de pollo", category: "proteinas" },
-        { id: 2, name: "Arroz integral", category: "cereales" },
-        { id: 3, name: "Plátanos", category: "frutas" },
+        { id: 1, name: "Pechuga de pollo", category: "protein" },
+        { id: 2, name: "Arroz integral", category: "grain" },
+        { id: 3, name: "Plátanos", category: "fruit" },
       ],
     });
   }),
@@ -726,11 +751,9 @@ export const handlers = [
           name: body.name ?? "Nuevo ítem",
           quantity: body.quantity ?? null,
           unit: body.unit ?? null,
-          category: body.category ?? "otros",
-          is_rotative: body.is_rotative ?? false,
-          rotation_index: null,
-          bought: false,
-          source: "user",
+          base_food: null,
+          is_purchased: false,
+          source: "custom",
         },
       },
       { status: 201 },
@@ -749,11 +772,9 @@ export const handlers = [
           name: body.name ?? "Item actualizado",
           quantity: body.quantity ?? null,
           unit: body.unit ?? null,
-          category: body.category ?? null,
-          is_rotative: body.is_rotative ?? false,
-          rotation_index: null,
-          bought: body.bought ?? false,
-          source: "user",
+          base_food: null,
+          is_purchased: body.is_purchased ?? false,
+          source: "custom",
         },
       });
     },

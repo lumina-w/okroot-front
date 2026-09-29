@@ -29,7 +29,7 @@ export const authRoutes: RouteObject[] = [
 
   // Authenticated
   {
-    path: "/perfil",
+    path: "/profile",
     element: (
       <ProtectedRoute>
         <ProfilePage />

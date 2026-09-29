@@ -7,7 +7,7 @@ const DiarioPage = lazy(() => import("./pages/DiarioPage"));
 
 export const diaryRoutes: RouteObject[] = [
   {
-    path: "/diario",
+    path: "/diary",
     element: (
       <ProtectedRoute>
         <DiarioPage />

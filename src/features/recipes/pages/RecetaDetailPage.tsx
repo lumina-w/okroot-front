@@ -58,7 +58,7 @@ export default function RecetaDetailPage() {
         <p className="font-display font-semibold text-display-md text-deep m-0">
           {msg}
         </p>
-        <Button onClick={() => navigate("/recetas")} fullWidth={false}>
+        <Button onClick={() => navigate("/recipes")} fullWidth={false}>
           Ver todas las recetas
         </Button>
       </div>
@@ -96,7 +96,7 @@ export default function RecetaDetailPage() {
     <>
       <div className="screen min-h-dvh bg-cream pb-10 banner-pt">
         <div className="sticky banner-top z-20 bg-cream px-6 py-4 flex items-center justify-between border-b-hairline">
-          <BackButton to="/recetas" label="Recetas" />
+          <BackButton to="/recipes" label="Recetas" />
           <button
             type="button"
             onClick={() => void toggleFavorite()}

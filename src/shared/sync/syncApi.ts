@@ -1,4 +1,4 @@
-import { request, apiRoutes } from "@/shared/api";
+import { request, apiRoutes, unwrapData } from "@/shared/api";
 import type { PendingOp } from "@/shared/types/sync";
 
 export const SYNC_BATCH_MAX = 100;
@@ -24,7 +24,7 @@ export const syncApi = {
     if (ops.length > SYNC_BATCH_MAX) {
       throw new Error(`Batch exceeds max ${SYNC_BATCH_MAX} operations`);
     }
-    return request<BatchSyncResponse>(apiRoutes.sync.batch, {
+    return request<unknown>(apiRoutes.sync.batch, {
       method: "POST",
       body: {
         operations: ops.map((op) => ({
@@ -34,6 +34,6 @@ export const syncApi = {
           payload: op.payload,
         })),
       },
-    });
+    }).then((r) => unwrapData<BatchSyncResponse>(r));
   },
 };

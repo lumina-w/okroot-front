@@ -13,7 +13,7 @@ const CONDITION_LABELS: Record<Condition, string> = {
 };
 
 const STORAGE_KEY: string =
-  import.meta.env.VITE_AUTH_STORAGE_KEY ?? "root.auth";
+  import.meta.env.VITE_AUTH_STORAGE_KEY || "root.auth";
 
 export type AuthStatus =
   | "idle"

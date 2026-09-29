@@ -336,14 +336,14 @@ export default function RecetasPage() {
 
         <div className="flex flex-wrap gap-2">
           <Link
-            to="/recetas/shopping-list"
+            to="/recipes/shopping-list"
             className="inline-flex items-center gap-2 px-3 py-2 rounded-md bg-violet text-white font-sans font-semibold text-body-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet"
           >
             <ShoppingCart size={14} strokeWidth={1.8} aria-hidden="true" />
             Lista de compras
           </Link>
           <Link
-            to="/lista"
+            to="/shopping-list"
             className="inline-flex items-center gap-2 px-3 py-2 rounded-md bg-white border-hairline text-deep font-sans font-semibold text-body-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet"
           >
             <ListChecks size={14} strokeWidth={1.8} aria-hidden="true" />
@@ -434,7 +434,7 @@ export default function RecetasPage() {
                   <div className="flex-1 min-w-0">
                     <button
                       type="button"
-                      onClick={() => navigate(`/recetas/${recipe.id}`)}
+                      onClick={() => navigate(`/recipes/${recipe.id}`)}
                       className="text-left w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet rounded"
                     >
                       <h2 className="font-display font-semibold text-display-sm text-text m-0 mb-0.5 leading-[1.25]">
@@ -512,7 +512,7 @@ export default function RecetasPage() {
                   )}
 
                   <Link
-                    to={`/recetas/${recipe.id}`}
+                    to={`/recipes/${recipe.id}`}
                     className="mt-1 flex w-full items-center justify-center rounded-full bg-primary px-5 py-[14px] font-sans text-body-sm font-semibold text-white shadow-[0_8px_24px_-8px_rgb(148_51_234_/_0.55)] transition-[background-color,box-shadow,transform] duration-200 hover:bg-accent active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   >
                     Ver receta completa

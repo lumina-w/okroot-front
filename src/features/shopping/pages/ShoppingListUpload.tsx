@@ -30,7 +30,7 @@ export default function ShoppingListUpload() {
           : `${n} items agregados a la lista.`,
         variant: "success",
       });
-      setTimeout(() => navigate("/lista", { replace: true }), 900);
+      setTimeout(() => navigate("/shopping-list", { replace: true }), 900);
     } catch {
       setToast({
         message: "No se pudieron agregar los items. Prueba de nuevo.",

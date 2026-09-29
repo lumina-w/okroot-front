@@ -28,7 +28,8 @@ function saveChecks(map: Record<string, boolean>): void {
 
 export default function ShoppingListPage() {
   usePageTitle("Lista de compras");
-  const { shoppingList, shoppingListError, shoppingListQuery } = useShoppingList();
+  const { shoppingList, shoppingListError, shoppingListQuery } =
+    useShoppingList();
   const [checks, setChecks] = useState<Record<string, boolean>>(loadChecks);
   const [recipesOpen, setRecipesOpen] = useState(false);
   const [downloaded, setDownloaded] = useState(false);
@@ -73,7 +74,7 @@ export default function ShoppingListPage() {
     <div className="screen min-h-dvh bg-cream pb-10 banner-pt">
       <div className="sticky banner-top z-20 bg-cream px-6 py-4 flex items-center justify-between border-b-hairline">
         <Link
-          to="/recetas"
+          to="/recipes"
           className="inline-flex items-center gap-1 font-sans text-body-sm font-medium text-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet rounded"
           aria-label="Volver a recetas"
         >
@@ -200,7 +201,7 @@ export default function ShoppingListPage() {
                         className="px-4 py-3 border-b-hairline last:border-b-0"
                       >
                         <Link
-                          to={`/recetas/${r.recipeId}`}
+                          to={`/recipes/${r.recipeId}`}
                           className="font-sans font-semibold text-body-sm text-deep block mb-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet rounded"
                         >
                           {r.recipeName}

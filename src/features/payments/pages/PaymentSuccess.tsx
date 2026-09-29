@@ -123,7 +123,7 @@ export default function PaymentSuccess() {
             <Button
               variant="primary"
               className="max-w-sm"
-              onClick={() => navigate("/diario")}
+              onClick={() => navigate("/diary")}
             >
               Ir al diario
             </Button>
@@ -149,7 +149,7 @@ export default function PaymentSuccess() {
               </p>
             </div>
             <Link
-              to="/diario"
+              to="/diary"
               className="font-sans text-body-sm font-semibold text-violet underline underline-offset-2"
             >
               Volver al diario

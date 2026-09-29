@@ -41,15 +41,19 @@ export default function MercadoPage() {
     }
   };
 
-  const handleAdd = async (name: string, category?: string) => {
-    await addItem({ name, category });
+  const handleAdd = async (name: string) => {
+    await addItem({ name });
   };
 
   if (isLoading) {
     return (
       <MainLayout>
         <Header eyebrow="Tu semana" title="Mercado" />
-        <div className="flex justify-center py-10" role="status" aria-label="Cargando mercado">
+        <div
+          className="flex justify-center py-10"
+          role="status"
+          aria-label="Cargando mercado"
+        >
           <Spinner size={32} />
         </div>
       </MainLayout>

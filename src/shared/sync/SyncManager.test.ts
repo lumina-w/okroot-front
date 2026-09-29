@@ -41,8 +41,11 @@ describe("syncApi.batchSync", () => {
         };
         receivedOps = body.operations ?? [];
         return HttpResponse.json({
-          synced: [{ index: 0, idempotency_key: "k1", result: { id: 1 } }],
-          failed: [],
+          data: {
+            synced: [{ index: 0, idempotency_key: "k1", result: { id: 1 } }],
+            failed: [],
+          },
+          message: "Sync batch processed.",
         });
       }),
     );

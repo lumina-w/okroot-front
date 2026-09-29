@@ -84,8 +84,9 @@ Auto-merge is armed with the `PROMOTE_TOKEN` secret, not with the workflow's `GI
 
 <!-- shared-git-flow:end -->
 
-Never push or merge directly to `dev`, `stg` or `main`: a push to `main` builds
-the production image for the VPS (see AGENTS.md → Deploy). All changes go through a PR.
+Never push or merge directly to `dev`, `stg` or `main`: `stg` and `main`
+publish immutable GHCR images and can deploy to Hostinger (see AGENTS.md →
+Deploy). All changes go through a PR.
 
 ### Issue labels
 
@@ -102,9 +103,10 @@ the production image for the VPS (see AGENTS.md → Deploy). All changes go thro
   build env label — none of them are credentials.
 - Auth is JWT with silent refresh (see AGENTS.md → Backend); the token lives
   client-side via the auth store, not in a cookie set by this app.
-- `nginx.prod.conf` / `nginx.stg.conf` set CSP headers, including a `connect-src`
-  allowlist for the API origin — update both in the same change if the API
-  origin changes.
+- The public Nginx proxy in `okroot-back` sets CSP headers. The staging and
+  production setup, verification, and rollback runbook is
+  `okroot-back/docs/DEPLOYMENT.md`. The VPS pulls immutable GHCR digests and
+  never builds this repository.
 
 ## Allowed without confirmation
 
@@ -113,8 +115,8 @@ the production image for the VPS (see AGENTS.md → Deploy). All changes go thro
 
 ## Never do
 
-- Push or merge directly to `dev`, `stg` or `main` (`main` builds the production
-  image for the VPS).
+- Push or merge directly to `dev`, `stg` or `main` (`stg` and `main` publish
+  images and can deploy to the VPS).
 - Commit `.env` or real secrets.
 - Weaken a gate to go green: no `any`, `@ts-ignore`, `eslint-disable`, or
   skipped tests (see AGENTS.md → Conventions).

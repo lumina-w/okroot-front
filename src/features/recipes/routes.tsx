@@ -8,7 +8,7 @@ const RecetaDetailPage = lazy(() => import("./pages/RecetaDetailPage"));
 
 export const recipesRoutes: RouteObject[] = [
   {
-    path: "/recetas",
+    path: "/recipes",
     element: (
       <ProtectedRoute>
         <RecetasPage />
@@ -16,7 +16,7 @@ export const recipesRoutes: RouteObject[] = [
     ),
   },
   {
-    path: "/recetas/:id",
+    path: "/recipes/:id",
     element: (
       <ProtectedRoute>
         <RecetaDetailPage />

@@ -25,7 +25,7 @@ export function AppHeader() {
         </div>
         <button
           type="button"
-          onClick={() => navigate("/perfil")}
+          onClick={() => navigate("/profile")}
           aria-label={`Abrir perfil de ${user?.name ?? "usuario"}`}
           title={user?.name ?? "Perfil"}
           className="w-9 h-9 rounded-full grid place-items-center font-display font-semibold text-[12px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
