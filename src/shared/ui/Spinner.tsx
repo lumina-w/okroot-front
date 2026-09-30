@@ -28,7 +28,7 @@ export function Spinner({
         height={size}
         viewBox="0 0 24 24"
         fill="none"
-        stroke="var(--color-violet)"
+        stroke="var(--color-primary)"
         strokeWidth="2.2"
         strokeLinecap="round"
         aria-hidden="true"

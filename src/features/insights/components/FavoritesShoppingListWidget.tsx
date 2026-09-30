@@ -1,6 +1,6 @@
-import { ShoppingCart } from "lucide-react";
+import { Link } from "react-router-dom";
 
-import { Pill, Skeleton } from "@/shared/ui";
+import { Skeleton, Alert } from "@/shared/ui";
 import type { FavoritesShoppingList } from "@/features/insights/types/insights";
 
 interface FavoritesShoppingListWidgetProps {
@@ -8,6 +8,9 @@ interface FavoritesShoppingListWidgetProps {
   isLoading: boolean;
   isError: boolean;
 }
+
+const SHELL =
+  "flex flex-col gap-3 rounded-card border border-line bg-white p-5";
 
 export function FavoritesShoppingListWidget({
   list,
@@ -17,7 +20,7 @@ export function FavoritesShoppingListWidget({
   if (isLoading) {
     return (
       <div
-        className="flex flex-col gap-2"
+        className={SHELL}
         role="status"
         aria-label="Cargando lista de compras"
       >
@@ -30,12 +33,9 @@ export function FavoritesShoppingListWidget({
 
   if (isError) {
     return (
-      <div
-        role="alert"
-        className="text-body-sm text-red-700 bg-red-50 border border-red-200 rounded-md px-3 py-2"
-      >
+      <Alert variant="destructive">
         No pudimos cargar tu lista de compras.
-      </div>
+      </Alert>
     );
   }
 
@@ -43,36 +43,39 @@ export function FavoritesShoppingListWidget({
   const ingredients = list?.ingredients ?? [];
 
   return (
-    <div className="flex flex-col gap-3">
-      <h3 className="font-display font-semibold text-display-sm text-deep m-0">
-        Lista de compras
-      </h3>
+    <div className={SHELL}>
+      <div className="flex items-baseline justify-between">
+        <h3 className="m-0 font-display text-card font-bold text-ink">
+          Lista de compras
+        </h3>
+        <Link
+          to="/recipes/shopping-list"
+          className="rounded-full font-sans text-label font-semibold text-primary hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        >
+          Ver lista
+        </Link>
+      </div>
 
       {ingredients.length === 0 ? (
-        <div className="flex flex-col items-center gap-2 py-4 text-center">
-          <ShoppingCart
-            size={24}
-            strokeWidth={1.8}
-            className="text-muted"
-            aria-hidden="true"
-          />
-          <p className="font-sans text-body-sm text-muted m-0">
-            Todavía no tenés recetas favoritas con ingredientes pendientes.
-          </p>
-        </div>
+        <p className="m-0 font-sans text-label text-muted">
+          Todavía no tienes recetas favoritas con ingredientes pendientes.
+        </p>
       ) : (
         <>
-          <p className="font-sans text-caption text-muted m-0">
-            De tus {recipesCount} receta{recipesCount === 1 ? "" : "s"}{" "}
-            favorita{recipesCount === 1 ? "" : "s"}
+          <p className="m-0 font-sans text-label text-muted">
+            De tus {recipesCount} receta{recipesCount === 1 ? "" : "s"} favorita
+            {recipesCount === 1 ? "" : "s"}
           </p>
           <ul
-            className="flex flex-wrap gap-1.5 p-0 m-0 list-none"
+            className="m-0 flex list-none flex-wrap gap-1.5 p-0"
             aria-label="Ingredientes"
           >
             {ingredients.map((ing) => (
-              <li key={ing}>
-                <Pill variant="condition">{ing}</Pill>
+              <li
+                key={ing}
+                className="rounded-full bg-violet-soft px-2.5 py-[5px] font-sans text-micro font-semibold leading-none tracking-normal text-accent"
+              >
+                {ing}
               </li>
             ))}
           </ul>

@@ -1,4 +1,4 @@
-import { Flame, Trophy, Calendar } from "lucide-react";
+import { Flame } from "lucide-react";
 
 import type { Streak } from "@/features/insights/types/insights";
 
@@ -24,29 +24,22 @@ export function StreakWidget({ streak }: StreakWidgetProps) {
   const lastLogged = streak?.lastLogged ?? null;
 
   return (
-    <div className="flex items-center gap-3">
+    <div className="flex items-center gap-4 rounded-card border border-violet-mist bg-violet-soft p-5">
       <div
-        className="w-14 h-14 rounded-xl grid place-items-center shrink-0"
-        style={{ background: "var(--color-violet-soft)" }}
+        className="grid h-14 w-14 shrink-0 place-items-center rounded-input bg-white text-primary"
         aria-hidden="true"
       >
-        <Flame size={28} color="var(--color-honey)" strokeWidth={1.8} />
+        <Flame size={26} strokeWidth={1.8} />
       </div>
-      <div className="flex-1 min-w-0">
-        <p className="font-display font-semibold text-display-md text-deep m-0 leading-tight">
-          {current} día{current === 1 ? "" : "s"}
+      <div className="flex min-w-0 flex-col gap-0.5">
+        <p className="m-0 font-display text-[24px] font-extrabold tracking-[-0.03em] text-ink">
+          {current} día{current === 1 ? "" : "s"} seguido
+          {current === 1 ? "" : "s"}
         </p>
-        <p className="t-micro m-0">Racha actual</p>
-        <div className="flex gap-3 mt-1 text-caption text-muted">
-          <span className="flex items-center gap-1">
-            <Trophy size={12} strokeWidth={1.8} aria-hidden="true" />
-            Récord: {longest}
-          </span>
-          <span className="flex items-center gap-1">
-            <Calendar size={12} strokeWidth={1.8} aria-hidden="true" />
-            Último: {formatDate(lastLogged)}
-          </span>
-        </div>
+        <p className="m-0 font-sans text-label text-accent">
+          Récord: {longest} día{longest === 1 ? "" : "s"} · Último registro:{" "}
+          {formatDate(lastLogged)}
+        </p>
       </div>
     </div>
   );

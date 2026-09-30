@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Upload, FileText, AlertTriangle } from "lucide-react";
+import { Upload } from "lucide-react";
 
 import { Button } from "@/shared/ui";
 import { parseShoppingCsv } from "@/features/shopping/lib/shoppingCsv";
@@ -37,7 +37,7 @@ export function UploadForm({ onSubmit, submitting = false }: UploadFormProps) {
     !!result && result.rows.length > 0 && !submitting && !reading;
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-[18px]">
       <input
         ref={inputRef}
         type="file"
@@ -50,52 +50,46 @@ export function UploadForm({ onSubmit, submitting = false }: UploadFormProps) {
       <button
         type="button"
         onClick={() => inputRef.current?.click()}
-        className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-deep-20 bg-white px-6 py-10 text-center transition-colors duration-200 hover:bg-mist focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet"
+        className="flex flex-col items-center gap-2.5 rounded-card border-2 border-dashed border-violet-line bg-violet-soft px-5 py-8 transition-[background-color,border-color] duration-200 hover:border-primary hover:bg-violet-mist focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
       >
-        <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-lavender">
-          <Upload size={24} strokeWidth={1.8} className="text-violet" />
+        <span
+          className="grid h-[52px] w-[52px] place-items-center rounded-input bg-white text-primary"
+          aria-hidden="true"
+        >
+          <Upload size={24} strokeWidth={1.8} />
         </span>
-        <span className="font-display font-semibold text-display-sm text-deep">
+        <span className="font-display text-card font-bold text-ink">
           {fileName ? "Elegir otro archivo" : "Subir archivo CSV"}
         </span>
-        <span className="font-sans text-caption text-muted">
+        <span className="font-sans text-label text-muted">
           Columnas: name, quantity, unit, category
         </span>
       </button>
 
-      {fileName && (
-        <div className="flex items-center gap-2 font-sans text-body-sm text-deep">
-          <FileText
-            size={16}
-            strokeWidth={1.8}
-            className="text-muted shrink-0"
-            aria-hidden="true"
-          />
-          <span className="truncate">{fileName}</span>
-        </div>
-      )}
-
       {result && (
-        <div className="flex flex-col gap-2">
+        <div className="flex animate-sheet-in flex-col gap-2.5">
+          {fileName && (
+            <span className="truncate font-sans text-body-sm font-semibold text-ink">
+              {fileName}
+            </span>
+          )}
           {result.rows.length > 0 && (
-            <p className="font-sans text-body-sm text-ok-text m-0">
-              {result.rows.length} item{result.rows.length !== 1 ? "s" : ""}{" "}
-              válido
-              {result.rows.length !== 1 ? "s" : ""} listo
+            <span className="font-sans text-body-sm font-semibold text-ok">
+              {result.rows.length} ítem{result.rows.length !== 1 ? "s" : ""}{" "}
+              válido{result.rows.length !== 1 ? "s" : ""} listo
               {result.rows.length !== 1 ? "s" : ""} para agregar.
-            </p>
+            </span>
           )}
 
           {result.errors.length > 0 && (
-            <div className="rounded-xl border-hairline bg-stone px-4 py-3">
-              <p className="flex items-center gap-1.5 font-sans text-body-sm font-semibold text-caution m-0 mb-1.5">
-                <AlertTriangle size={16} strokeWidth={1.8} aria-hidden="true" />
+            <div className="flex flex-col gap-1 rounded-input bg-caution-bg px-4 py-3.5">
+              <span className="font-sans text-body-sm font-bold text-caution">
                 {result.errors.length} problema
                 {result.errors.length !== 1 ? "s" : ""}
-              </p>
-              <ul className="m-0 flex list-disc flex-col gap-1 pl-5">
+              </span>
+              <ul className="m-0 flex list-none flex-col gap-1 p-0">
                 {result.errors.map((err, i) => (
-                  <li key={i} className="font-sans text-caption text-muted">
+                  <li key={i} className="font-sans text-label text-faint">
                     {err}
                   </li>
                 ))}
@@ -106,6 +100,7 @@ export function UploadForm({ onSubmit, submitting = false }: UploadFormProps) {
       )}
 
       <Button
+        size="lg"
         onClick={() => result && void onSubmit(result.rows)}
         disabled={!canSubmit}
         aria-busy={submitting}

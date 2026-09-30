@@ -16,8 +16,9 @@ and applies in full here.
 - HTTP uses the `request()` wrapper in `@/shared/api`; there is no axios. Endpoint
   paths live in `@/shared/api/routes.ts`.
 - UI copy is Spanish (es-CO); code, comments, and docs are English.
-- Design system reference: `.claude/skills/root-design/` (invocable as the
-  `root-design` skill).
+- Design system: `docs/DESIGN-SYSTEM.md` (OKroot v2.0) is the source of truth;
+  update it in the same PR as any visual change. The `root-design` skill
+  (`.claude/skills/root-design/`) is obsolete (Root v1.0).
 
 ## Database
 

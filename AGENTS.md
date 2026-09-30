@@ -86,7 +86,10 @@ Build output goes to `dist`. The app uses the domain root as its base path. Vite
   (`@typescript-eslint/no-explicit-any` is off in eslint — this is a team convention enforced by review, not the linter.)
 - Lucide icons at `strokeWidth={1.8}`.
 - Tailwind 4 + design tokens from `src/styles/globals.css` and `tailwind.config.ts`.
-  See the design system in `.claude/skills/root-design/`.
+  The official design system is [`docs/DESIGN-SYSTEM.md`](./docs/DESIGN-SYSTEM.md)
+  (OKroot v2.0; token source `docs/design-system/theme.css`). Every visual change
+  updates that document in the same PR (§8 components, §10 screens, §13 history,
+  §14 deviations). `.claude/skills/root-design/` is obsolete (Root v1.0).
 - UI copy in Spanish (es-CO); identifiers, comments, docs in English.
 - Tests are co-located as `*.test.ts(x)`. MSW (`src/test/mocks/handlers.ts`)
   intercepts the network; override per suite with `server.use(...)`. Env is

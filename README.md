@@ -32,7 +32,7 @@
 - [License](#license)
 - [Contact](#contact)
 
-Related docs: [AGENTS.md](./AGENTS.md) · design system in [.claude/skills/root-design](./.claude/skills/root-design)
+Related docs: [AGENTS.md](./AGENTS.md) · design system in [docs/DESIGN-SYSTEM.md](./docs/DESIGN-SYSTEM.md)
 
 The visual source of truth is the `okroot-page` landing project. The app reuses
 its exact brand palette and the same variable WOFF2 builds of Bricolage

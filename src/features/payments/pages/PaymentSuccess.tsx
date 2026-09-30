@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { CheckCircle2, Loader2 } from "lucide-react";
+import { Check } from "lucide-react";
 
 import { MainLayout } from "@/shared/layout/MainLayout";
-import { Header, Button } from "@/shared/ui";
+import { Button } from "@/shared/ui";
 import { paymentsApi } from "@/features/payments/api/paymentsApi";
 import { useAuthStore } from "@/features/auth/stores/auth";
 import { useSubscriptionStore } from "@/features/payments/stores/subscription";
@@ -76,26 +76,28 @@ export default function PaymentSuccess() {
     };
   }, [setSubscription]);
 
+  const TITLE = "m-0 font-display text-title font-extrabold text-ink";
+  const TEXT = "m-0 max-w-[30ch] font-sans text-body text-muted";
+
   return (
     <MainLayout>
-      <Header eyebrow="Pago" title="Suscripción" />
-
-      <div className="flex flex-col items-center gap-5 px-6 pt-10 text-center">
+      <div className="flex flex-col items-center gap-5 px-6 pb-6 pt-16 text-center">
         {phase === "verifying" && (
           <>
-            <Loader2
-              size={44}
-              strokeWidth={1.8}
-              className="animate-spin text-violet"
+            <div
+              className="h-16 w-16 animate-spin rounded-full border-4 border-violet-mist border-t-primary"
               aria-hidden="true"
             />
-            <div role="status" aria-live="polite">
-              <h2 className="m-0 font-display text-display-md font-bold text-deep">
+            <div
+              role="status"
+              aria-live="polite"
+              className="flex flex-col items-center gap-5"
+            >
+              <h1 className="m-0 font-display text-title-detail font-extrabold text-ink">
                 Procesando tu pago…
-              </h2>
-              <p className="mt-2 mb-0 max-w-[32ch] font-sans text-body-sm text-muted">
-                Estamos confirmando tu suscripción. Esto puede tardar unos
-                segundos.
+              </h1>
+              <p className={TEXT}>
+                Estamos confirmando tu suscripción. Tarda unos segundos.
               </p>
             </div>
           </>
@@ -103,46 +105,53 @@ export default function PaymentSuccess() {
 
         {phase === "pro" && (
           <>
-            <span className="flex h-16 w-16 items-center justify-center rounded-full bg-ok-bg">
-              <CheckCircle2
-                size={36}
-                strokeWidth={1.8}
-                className="text-ok-text"
-                aria-hidden="true"
-              />
+            <span
+              className="grid h-20 w-20 animate-verdict-in place-items-center rounded-full bg-feature text-white shadow-feature"
+              aria-hidden="true"
+            >
+              <Check size={36} strokeWidth={2.2} />
             </span>
-            <div role="status" aria-live="polite">
-              <h2 className="m-0 font-display text-display-md font-bold text-deep">
-                ¡Éxito! Ya eres Pro
-              </h2>
-              <p className="mt-2 mb-0 max-w-[32ch] font-sans text-body-sm text-muted">
+            <div
+              role="status"
+              aria-live="polite"
+              className="flex flex-col items-center gap-5"
+            >
+              <h1 className={TITLE}>Listo. Ya eres Pro.</h1>
+              <p className={TEXT}>
                 Tu suscripción OKroot Pro está activa. Disfruta de escaneos
                 ilimitados y más.
               </p>
             </div>
-            <Button
-              variant="primary"
-              className="max-w-sm"
-              onClick={() => navigate("/diary")}
-            >
-              Ir al diario
-            </Button>
+            <div className="flex w-full flex-col gap-2.5">
+              <Button size="lg" onClick={() => navigate("/diary")}>
+                Ir al diario
+              </Button>
+              <Button
+                size="lg"
+                variant="secondary"
+                onClick={() => navigate("/market")}
+              >
+                Ver mi mercado
+              </Button>
+            </div>
           </>
         )}
 
         {phase === "timeout" && (
           <>
-            <Loader2
-              size={44}
-              strokeWidth={1.8}
-              className="text-muted"
+            <div
+              className="h-16 w-16 rounded-full border-4 border-violet-mist"
               aria-hidden="true"
             />
-            <div role="status" aria-live="polite">
-              <h2 className="m-0 font-display text-display-md font-bold text-deep">
+            <div
+              role="status"
+              aria-live="polite"
+              className="flex flex-col items-center gap-5"
+            >
+              <h1 className="m-0 font-display text-title-detail font-extrabold text-ink">
                 Tu pago se está procesando
-              </h2>
-              <p className="mt-2 mb-0 max-w-[34ch] font-sans text-body-sm text-muted">
+              </h1>
+              <p className={TEXT}>
                 A veces tarda unos minutos. Tu plan se actualizará
                 automáticamente cuando se confirme. Puedes volver y seguir
                 usando OKroot.
@@ -150,7 +159,7 @@ export default function PaymentSuccess() {
             </div>
             <Link
               to="/diary"
-              className="font-sans text-body-sm font-semibold text-violet underline underline-offset-2"
+              className="font-sans text-body font-semibold text-primary hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-full px-2"
             >
               Volver al diario
             </Link>
@@ -158,7 +167,7 @@ export default function PaymentSuccess() {
         )}
 
         {reference && (
-          <p className="m-0 font-sans text-caption text-muted">
+          <p className="m-0 font-mono text-micro font-normal normal-case tracking-normal text-faint">
             Ref: {reference}
           </p>
         )}
