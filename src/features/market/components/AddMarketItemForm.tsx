@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { Plus } from "lucide-react";
 
 import { Button, Input } from "@/shared/ui";
+
 interface AddMarketItemFormProps {
   onAdd: (name: string) => Promise<void>;
 }
@@ -24,23 +24,26 @@ export function AddMarketItemForm({ onAdd }: AddMarketItemFormProps) {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-2">
-      <div className="flex gap-2">
-        <Input
-          label="Agregar ítem"
-          placeholder="Nombre del producto"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          className="flex-1"
-        />
-      </div>
+    <form
+      onSubmit={handleSubmit}
+      className="flex flex-col gap-3 rounded-card border border-line bg-white p-[18px]"
+    >
+      <h3 className="m-0 font-display text-card font-bold text-ink">
+        Agregar ítem
+      </h3>
+      <Input
+        aria-label="Agregar ítem"
+        placeholder="Nombre del producto"
+        value={name}
+        onChange={(e) => setName(e.target.value)}
+      />
       <Button
         type="submit"
-        variant="ghost"
+        variant="soft"
         disabled={!name.trim() || loading}
-        icon={<Plus size={16} strokeWidth={1.8} />}
+        aria-busy={loading}
       >
-        Agregar
+        Agregar al mercado
       </Button>
     </form>
   );

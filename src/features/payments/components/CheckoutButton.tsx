@@ -1,14 +1,9 @@
-import { CreditCard, Wallet } from "lucide-react";
-
 import { Button } from "@/shared/ui";
 import type { CheckoutProvider } from "@/features/payments/types/payments";
 
-const PROVIDER_META: Record<
-  CheckoutProvider,
-  { label: string; Icon: typeof CreditCard }
-> = {
-  mercadopago: { label: "Pagar con MercadoPago", Icon: Wallet },
-  stripe: { label: "Pagar con tarjeta (Stripe)", Icon: CreditCard },
+const PROVIDER_LABEL: Record<CheckoutProvider, string> = {
+  mercadopago: "Pagar con MercadoPago",
+  stripe: "Pagar con tarjeta (Stripe)",
 };
 
 interface CheckoutButtonProps {
@@ -28,13 +23,15 @@ export function CheckoutButton({
   loading,
   disabled,
 }: CheckoutButtonProps) {
-  const { label, Icon } = PROVIDER_META[provider];
+  const label = PROVIDER_LABEL[provider];
+  const primary = provider === "mercadopago";
   return (
     <Button
-      variant={provider === "mercadopago" ? "accent" : "primary"}
+      variant={primary ? "primary" : "secondary"}
+      size={primary ? "lg" : "md"}
       onClick={() => onCheckout(provider)}
       disabled={disabled || loading}
-      icon={<Icon size={18} strokeWidth={1.8} aria-hidden="true" />}
+      className={primary ? undefined : "text-ink"}
       aria-label={label}
     >
       {loading ? "Redirigiendo…" : label}

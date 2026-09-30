@@ -10,11 +10,13 @@ describe("MacrosGrid", () => {
   });
 
   it("renders all four macro values", () => {
-    render(<MacrosGrid macros={{ kcal: 120, protein: 3, carbs: 20, fat: 2 }} />);
+    render(
+      <MacrosGrid macros={{ kcal: 120, protein: 3, carbs: 20, fat: 2 }} />,
+    );
     expect(screen.getByText("120")).toBeDefined();
-    expect(screen.getByText("3g")).toBeDefined();
-    expect(screen.getByText("20g")).toBeDefined();
-    expect(screen.getByText("2g")).toBeDefined();
+    expect(screen.getByText("3 g")).toBeDefined();
+    expect(screen.getByText("20 g")).toBeDefined();
+    expect(screen.getByText("2 g")).toBeDefined();
   });
 
   it("exposes an accessible label for the grid", () => {

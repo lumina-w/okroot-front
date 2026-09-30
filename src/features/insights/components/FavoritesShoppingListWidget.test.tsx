@@ -1,7 +1,12 @@
 import { describe, it, expect } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render as rtlRender, screen } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+import type { ReactElement } from "react";
 
 import { FavoritesShoppingListWidget } from "./FavoritesShoppingListWidget";
+
+const render = (ui: ReactElement) =>
+  rtlRender(<MemoryRouter>{ui}</MemoryRouter>);
 
 describe("FavoritesShoppingListWidget", () => {
   it("shows a loading state", () => {
@@ -37,7 +42,7 @@ describe("FavoritesShoppingListWidget", () => {
       />,
     );
     expect(
-      screen.getByText(/Todavía no tenés recetas favoritas/),
+      screen.getByText(/Todavía no tienes recetas favoritas/),
     ).toBeDefined();
   });
 

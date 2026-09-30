@@ -1,67 +1,45 @@
-import {
-  CheckCircle,
-  AlertTriangle,
-  XCircle,
-  HelpCircle,
-  type LucideIcon,
-} from "lucide-react";
-import { Pill } from "./Pill";
 import { Button } from "./Button";
 import type { ScanResult, Verdict } from "@/shared/types";
-import type { PillVariant } from "./Pill";
 
 interface VerdictConfig {
-  bar: string;
-  topBg: string;
-  textColor: string;
-  label: string;
-  Icon: LucideIcon;
+  bg: string;
+  fg: string;
+  eyebrow: string;
+  big: string;
 }
 
+/** Copy and colors per verdict state (DESIGN-SYSTEM §2). */
 const VERDICT_CONFIG: Record<Verdict, VerdictConfig> = {
   ok: {
-    bar: "#10b981",
-    topBg: "#ecfdf5",
-    textColor: "#047857",
-    label: "Puedes comerlo",
-    Icon: CheckCircle,
+    bg: "var(--color-ok-bg)",
+    fg: "var(--color-ok)",
+    eyebrow: "Seguro para ti",
+    big: "Sí",
   },
   caution: {
-    bar: "var(--color-honey)",
-    topBg: "var(--color-stone)",
-    textColor: "var(--color-honey)",
-    label: "Tener cuidado",
-    Icon: AlertTriangle,
+    bg: "var(--color-caution-bg)",
+    fg: "var(--color-caution)",
+    eyebrow: "Con cuidado",
+    big: "Ojo",
   },
   no: {
-    bar: "var(--color-danger-solid)",
-    topBg: "var(--color-no-bg)",
-    textColor: "var(--color-danger)",
-    label: "No recomendado",
-    Icon: XCircle,
+    bg: "var(--color-no-bg)",
+    fg: "var(--color-no)",
+    eyebrow: "No apto para ti",
+    big: "No",
   },
   needs_complement: {
-    bar: "var(--color-violet)",
-    topBg: "var(--color-lavender)",
-    textColor: "var(--color-violet)",
-    label: "Requiere complemento",
-    Icon: AlertTriangle,
+    bg: "var(--color-caution-bg)",
+    fg: "var(--color-caution)",
+    eyebrow: "Con cuidado",
+    big: "Ojo",
   },
   unknown: {
-    bar: "#9ca3af",
-    topBg: "#f3f4f6",
-    textColor: "#4b5563",
-    label: "Sin información suficiente",
-    Icon: HelpCircle,
+    bg: "var(--color-cream-deep)",
+    fg: "var(--color-muted)",
+    eyebrow: "Sin información",
+    big: "?",
   },
-};
-
-const PILL_VARIANT: Record<Verdict, PillVariant> = {
-  ok: "condition",
-  caution: "caution",
-  no: "no",
-  needs_complement: "condition",
-  unknown: "condition",
 };
 
 interface VerdictCardProps {
@@ -100,109 +78,114 @@ export function VerdictCard({ data, onSave, onRescan }: VerdictCardProps) {
 
   return (
     <article
-      className="bg-white rounded-[24px] border-hairline overflow-hidden shadow-floating animate-slide-up"
+      className="bg-white rounded-hero border border-line overflow-hidden shadow-feature animate-verdict-in"
       aria-label={`Resultado del análisis: ${title}`}
     >
-      {/* State bar */}
-      <div style={{ height: 4, background: cfg.bar }} role="presentation" />
-
-      {/* Verdict label */}
+      {/* Header, state colored */}
       <div
-        className="flex items-center gap-2 px-4 py-3"
-        style={{ background: cfg.topBg }}
+        className="flex items-end justify-between gap-3 px-[22px] pt-[22px] pb-5"
+        style={{ background: cfg.bg }}
         role="status"
         aria-live="assertive"
         aria-atomic="true"
       >
-        <cfg.Icon
-          size={16}
-          color={cfg.textColor}
-          strokeWidth={1.8}
-          aria-hidden={true}
-        />
-        <p
-          className="font-sans font-semibold text-body-sm tracking-[0.02em] m-0"
-          style={{ color: cfg.textColor }}
-        >
-          {cfg.label}
-        </p>
-      </div>
-
-      {/* Body */}
-      <div className="p-4 flex flex-col gap-3">
-        <div>
-          <h2 className="font-display font-semibold text-display-md text-text m-0 mb-1.5 leading-[1.2]">
+        <div className="flex flex-col gap-1.5 min-w-0">
+          <span
+            className="font-sans text-micro font-semibold uppercase leading-none tracking-[0.08em]"
+            style={{ color: cfg.fg }}
+          >
+            {cfg.eyebrow}
+          </span>
+          <h2 className="font-display font-extrabold text-[26px] leading-[1.05] tracking-[-0.035em] text-ink m-0">
             {title}
           </h2>
           {body && (
-            <p className="font-sans text-body-sm text-muted leading-[1.5] m-0 whitespace-pre-wrap">
+            <p className="font-sans text-body-sm text-ink-2 m-0 whitespace-pre-wrap">
               {body}
             </p>
           )}
         </div>
+        <span
+          className="font-display font-extrabold text-verdict"
+          style={{ color: cfg.fg }}
+          aria-hidden="true"
+        >
+          {cfg.big}
+        </span>
+      </div>
 
-        {/* Tags */}
+      <div className="px-[22px] pt-3.5 pb-[22px] flex flex-col gap-4">
         {tags.length > 0 && (
-          <ul
-            className="flex flex-wrap gap-[5px] p-0 m-0 list-none"
-            aria-label="Etiquetas"
-          >
-            {tags.map((tag) => (
-              <li key={tag}>
-                <Pill variant={PILL_VARIANT[data.verdict]}>{tag}</Pill>
-              </li>
-            ))}
-          </ul>
-        )}
-
-        {/* Cross-contamination warning */}
-        {data.cross_contamination_warning && (
-          <div
-            className="rounded-lg px-3 py-2 font-sans text-caption text-caution"
-            style={{ background: "var(--color-stone)" }}
-            role="note"
-          >
-            ⚠️ Riesgo de contaminación cruzada
+          <div className="flex flex-col gap-2">
+            <span className="font-sans text-micro font-semibold uppercase leading-none tracking-[0.08em] text-muted">
+              Lo que encontró la IA
+            </span>
+            <ul
+              className="flex flex-wrap gap-1.5 p-0 m-0 list-none"
+              aria-label="Etiquetas"
+            >
+              {tags.map((tag) => (
+                <li
+                  key={tag}
+                  className="rounded-full px-3 py-[7px] font-sans text-label font-semibold"
+                  style={{ background: cfg.bg, color: cfg.fg }}
+                >
+                  {tag}
+                </li>
+              ))}
+            </ul>
           </div>
         )}
 
-        {/* Macros grid (legacy/optional) */}
+        {data.cross_contamination_warning && (
+          <div
+            className="rounded-input bg-caution-bg px-4 py-3 font-sans text-label font-medium text-caution"
+            role="note"
+          >
+            Riesgo de contaminación cruzada
+          </div>
+        )}
+
         {macros && (
           <dl
-            className="grid grid-cols-4 gap-1.5"
+            className="grid grid-cols-4 gap-1.5 m-0"
             aria-label="Información nutricional"
           >
             {macros.map(({ value, label }) => (
               <div
                 key={label}
-                className="bg-cream rounded-[10px] py-2 px-1 flex flex-col items-center gap-0.5"
+                className="bg-cream rounded-input py-2.5 px-1 flex flex-col items-center gap-0.5"
               >
-                <dt className="t-micro">{label}</dt>
-                <dd className="font-display font-semibold text-display-sm text-deep leading-tight m-0">
+                <dd className="font-display font-bold text-card text-ink m-0 order-1">
                   {value}
                 </dd>
+                <dt className="order-2 font-sans text-nav font-semibold uppercase tracking-[0.06em] text-muted">
+                  {label}
+                </dt>
               </div>
             ))}
           </dl>
         )}
 
-        {/* Actions */}
-        <div className="flex gap-2 mt-1">
+        <div className="flex gap-2.5">
           {onSave && (
             <Button variant="primary" onClick={onSave} className="flex-1">
               Guardar al diario
             </Button>
           )}
           <Button
-            variant={onSave ? "ghost" : "primary"}
+            variant={onSave ? "secondary" : "primary"}
             onClick={onRescan}
             fullWidth={!onSave}
-            className={onSave ? "px-4" : undefined}
             aria-label="Escanear otro producto"
           >
             Nuevo escaneo
           </Button>
         </div>
+
+        <p className="font-sans text-micro leading-normal text-faint m-0 normal-case tracking-normal">
+          Es una ayuda para decidir, no reemplaza el criterio de tu médico.
+        </p>
       </div>
     </article>
   );

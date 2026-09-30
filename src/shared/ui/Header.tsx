@@ -1,23 +1,30 @@
 interface HeaderProps {
   eyebrow?: string;
-  title: string;
+  /** "primary" renders the eyebrow as a solid violet pill (Pro surfaces). */
+  eyebrowTone?: "default" | "primary";
+  title: React.ReactNode;
 }
 
-export function Header({ eyebrow, title }: HeaderProps) {
+/** Screen title block: eyebrow pill + 40/800 title (DESIGN-SYSTEM §9). */
+export function Header({
+  eyebrow,
+  eyebrowTone = "default",
+  title,
+}: HeaderProps) {
   return (
-    <header
-      className="flex flex-col justify-end border-b border-line bg-cream text-ink"
-      style={{
-        minHeight: 132,
-        padding: "20px 24px",
-      }}
-    >
+    <header className="flex flex-col items-start gap-3 px-5 pt-7">
       {eyebrow && (
-        <p className="mb-2 w-fit rounded-full bg-violet-soft px-3 py-1 font-sans text-[10px] font-semibold uppercase tracking-[0.14em] text-purple">
+        <p
+          className={`m-0 rounded-full border px-3 py-1.5 font-sans text-micro font-semibold leading-none tracking-normal ${
+            eyebrowTone === "primary"
+              ? "border-primary bg-primary text-white"
+              : "border-line bg-white text-violet-deep"
+          }`}
+        >
           {eyebrow}
         </p>
       )}
-      <h1 className="m-0 font-display text-display-lg font-semibold leading-[1.15] tracking-[-0.01em] text-ink">
+      <h1 className="m-0 font-display text-title font-extrabold text-ink">
         {title}
       </h1>
     </header>

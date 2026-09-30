@@ -16,27 +16,19 @@ export function AppHeader() {
 
   return (
     <header
-      className="fixed top-0 left-0 right-0 z-30 max-w-md mx-auto bg-cream px-3 py-2"
+      className="flex items-center justify-between px-5 pt-[54px]"
       aria-label="Barra superior"
     >
-      <div className="flex h-11 items-center justify-between rounded-full border border-line bg-white px-4">
-        <div className="flex items-center gap-2">
-          <BrandMark size={22} />
-        </div>
-        <button
-          type="button"
-          onClick={() => navigate("/profile")}
-          aria-label={`Abrir perfil de ${user?.name ?? "usuario"}`}
-          title={user?.name ?? "Perfil"}
-          className="w-9 h-9 rounded-full grid place-items-center font-display font-semibold text-[12px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-          style={{
-            background: "var(--color-violet-soft)",
-            color: "var(--color-purple)",
-          }}
-        >
-          {initials}
-        </button>
-      </div>
+      <BrandMark size={22} />
+      <button
+        type="button"
+        onClick={() => navigate("/profile")}
+        aria-label={`Abrir perfil de ${user?.name ?? "usuario"}`}
+        title={user?.name ?? "Perfil"}
+        className="w-11 h-11 rounded-full grid place-items-center bg-white border border-line text-accent font-display font-bold text-[15px] transition-colors duration-150 hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+      >
+        {initials}
+      </button>
     </header>
   );
 }

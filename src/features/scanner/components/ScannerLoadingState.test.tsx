@@ -7,6 +7,6 @@ describe("ScannerLoadingState", () => {
   it("renders the analyzing status", () => {
     render(<ScannerLoadingState />);
     expect(screen.getByRole("status", { name: /Analizando/ })).toBeDefined();
-    expect(screen.getByText("Analizando…")).toBeDefined();
+    expect(screen.getByText("Analizando con IA…")).toBeDefined();
   });
 });

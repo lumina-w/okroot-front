@@ -17,8 +17,8 @@ interface MealAccordionProps {
 function entryMacroLine(item: MealItem): string {
   const parts: string[] = [];
   if (item.macros.kcal) parts.push(`${Math.round(item.macros.kcal)} kcal`);
-  if (item.macros.protein) parts.push(`P ${item.macros.protein}g`);
-  if (item.macros.carbs) parts.push(`C ${item.macros.carbs}g`);
+  if (item.macros.protein) parts.push(`P ${item.macros.protein} g`);
+  if (item.macros.carbs) parts.push(`C ${item.macros.carbs} g`);
   return parts.join(" · ");
 }
 
@@ -37,7 +37,7 @@ export function MealAccordion({
 
   return (
     <section
-      className="bg-white rounded-[24px] border-hairline overflow-hidden"
+      className="bg-white rounded-card border border-line overflow-hidden"
       aria-labelledby={buttonId}
     >
       <button
@@ -46,22 +46,22 @@ export function MealAccordion({
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-controls={panelId}
-        className="w-full bg-transparent border-none cursor-pointer px-4 py-[14px] flex items-center gap-[10px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-violet"
+        className="w-full bg-transparent border-none cursor-pointer px-[18px] py-4 flex items-center gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
       >
-        <span aria-hidden="true" className="text-[18px] leading-none">
+        <span aria-hidden="true" className="text-[20px] leading-none">
           {emoji}
         </span>
-        <span className="flex-1 text-left font-display font-semibold text-display-sm text-text">
+        <span className="flex-1 text-left font-display font-bold text-card text-ink">
           {title}
         </span>
         <span
-          className="font-sans text-caption text-muted"
+          className="font-sans text-label text-muted"
           aria-label={`${Math.round(totalKcal)} de ${kcalGoal} kcal consumidas`}
         >
           {Math.round(totalKcal)}/{kcalGoal} kcal
         </span>
         <ChevronDown
-          size={16}
+          size={18}
           color="var(--color-muted)"
           strokeWidth={1.8}
           aria-hidden="true"
@@ -73,33 +73,34 @@ export function MealAccordion({
       </button>
 
       {open && (
-        <div id={panelId} role="region" className="border-t-hairline px-4 pb-3">
+        <div
+          id={panelId}
+          role="region"
+          className="border-t border-cream-deep px-[18px] pt-1 pb-3.5"
+        >
           {items.length === 0 ? (
-            <p className="py-[10px] font-sans text-body-sm text-muted m-0">
-              Sin registros todavía
+            <p className="my-2.5 font-sans text-body-sm text-muted">
+              Todavía no registras nada aquí.
             </p>
           ) : (
             <ul className="p-0 m-0 list-none">
-              {items.map((item, index) => {
+              {items.map((item) => {
                 const macroLine = entryMacroLine(item);
                 return (
                   <li
                     key={item.id}
-                    className={cn(
-                      "flex items-center gap-[10px] py-2",
-                      index < items.length - 1 && "border-b-hairline",
-                    )}
+                    className="flex items-center gap-3 py-2.5 border-b border-cream-deep"
                   >
                     <div
                       className="w-2 h-2 rounded-full bg-ok shrink-0"
                       aria-hidden="true"
                     />
-                    <div className="flex-1 min-w-0">
-                      <p className="font-sans font-medium text-body-sm text-text m-0 truncate">
+                    <div className="flex-1 min-w-0 flex flex-col gap-px">
+                      <p className="font-sans font-semibold text-[14.5px] text-ink m-0 truncate">
                         {item.name}
                       </p>
                       {macroLine && (
-                        <p className="font-sans text-caption text-muted m-0">
+                        <p className="font-sans text-[12.5px] text-muted m-0">
                           {macroLine}
                         </p>
                       )}
@@ -107,15 +108,10 @@ export function MealAccordion({
                     <button
                       type="button"
                       onClick={() => onRemove(item.id)}
-                      className="p-2 min-w-[44px] min-h-[44px] flex items-center justify-center rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet"
+                      className="w-11 h-11 grid place-items-center rounded-full text-line-strong transition-colors duration-150 hover:bg-no-bg hover:text-no focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                       aria-label={`Eliminar ${item.name}`}
                     >
-                      <Trash2
-                        size={16}
-                        color="var(--color-muted)"
-                        strokeWidth={1.8}
-                        aria-hidden="true"
-                      />
+                      <Trash2 size={17} strokeWidth={1.8} aria-hidden="true" />
                     </button>
                   </li>
                 );
@@ -127,14 +123,9 @@ export function MealAccordion({
             type="button"
             onClick={onAdd}
             aria-label={`Agregar alimento a ${title}`}
-            className="flex items-center gap-1.5 pt-2 font-sans font-semibold text-body-sm text-violet focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet rounded"
+            className="mt-2.5 h-[42px] pl-3 pr-4 inline-flex items-center gap-1.5 rounded-full bg-violet-soft text-primary hover:text-accent font-sans text-body-sm font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
-            <Plus
-              size={14}
-              color="var(--color-violet)"
-              strokeWidth={1.8}
-              aria-hidden="true"
-            />
+            <Plus size={16} strokeWidth={2} aria-hidden="true" />
             <span aria-hidden="true">Agregar alimento</span>
           </button>
         </div>

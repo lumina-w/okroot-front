@@ -1,8 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-import { Download } from "lucide-react";
-
 import { BackButton, Toast, type ToastMessage } from "@/shared/ui";
 import { UploadForm } from "@/features/shopping/components/UploadForm";
 import { useShoppingItems } from "@/features/shopping/hooks/useShoppingItems";
@@ -41,36 +39,40 @@ export default function ShoppingListUpload() {
   };
 
   return (
-    <div className="screen min-h-dvh bg-cream pb-10 banner-pt">
-      <div className="sticky banner-top z-20 flex items-center justify-between border-b-hairline bg-cream px-6 py-4">
-        <BackButton label="Volver" />
-        <h1 className="m-0 font-display text-display-sm font-semibold text-deep">
-          Subir lista
-        </h1>
-        <div className="w-[60px]" aria-hidden="true" />
-      </div>
+    <div className="screen min-h-dvh pb-10">
+      <div className="flex flex-col gap-[18px] px-5 pt-14">
+        <BackButton
+          to="/shopping-list"
+          label="Mi lista"
+          className="self-start"
+        />
 
-      <div className="flex flex-col gap-5 px-6 pt-6">
-        <p className="m-0 font-sans text-body-md text-muted">
-          Sube un CSV con tus items. Validamos formato, cantidades y categorías
-          antes de agregarlos.
-        </p>
+        <div className="flex flex-col gap-2">
+          <h1 className="m-0 font-display text-title-detail font-extrabold text-ink">
+            Sube tu lista
+          </h1>
+          <p className="m-0 font-sans text-body text-muted">
+            Un CSV con tus ítems. Validamos formato, cantidades y categorías
+            antes de agregarlos.
+          </p>
+        </div>
 
         <UploadForm onSubmit={handleSubmit} submitting={submitting} />
 
-        <div className="rounded-[24px] border-hairline bg-white px-4 py-3">
-          <div className="mb-1 flex items-center justify-between">
-            <p className="m-0 t-micro">Formato de ejemplo</p>
+        <div className="flex flex-col gap-2 rounded-card border border-line bg-white px-[18px] py-4">
+          <div className="flex items-center justify-between">
+            <span className="font-sans text-micro font-semibold uppercase leading-none tracking-[0.08em] text-muted">
+              Formato de ejemplo
+            </span>
             <button
               type="button"
               onClick={downloadShoppingTemplate}
-              className="inline-flex items-center gap-1 rounded-md px-2 py-1 font-sans text-caption font-medium text-violet focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet"
+              className="rounded-full font-sans text-label font-semibold text-primary hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
-              <Download size={14} strokeWidth={1.8} aria-hidden="true" />
               Descargar plantilla
             </button>
           </div>
-          <pre className="m-0 overflow-x-auto font-mono text-caption text-muted">
+          <pre className="m-0 whitespace-pre-wrap font-mono text-micro font-normal normal-case leading-[1.6] tracking-normal text-muted">
             {`name, quantity, unit, category
 "arroz blanco", 2, kg, granos
 "huevo", 12, unidad, proteinas`}
