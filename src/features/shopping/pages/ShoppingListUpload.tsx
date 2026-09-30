@@ -39,7 +39,7 @@ export default function ShoppingListUpload() {
   };
 
   return (
-    <div className="screen min-h-dvh pb-10">
+    <div className="screen min-h-dvh pb-[120px]">
       <div className="flex flex-col gap-[18px] px-5 pt-14">
         <BackButton
           to="/shopping-list"

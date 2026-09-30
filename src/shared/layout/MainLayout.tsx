@@ -1,4 +1,3 @@
-import { BottomNav } from "@/shared/ui";
 import { AppHeader } from "@/shared/components/AppHeader";
 import { ProBanner } from "@/shared/components/ProBanner";
 import { SyncStatusBadge } from "@/shared/components/SyncStatusBadge";
@@ -22,7 +21,6 @@ export function MainLayout({ children }: MainLayoutProps) {
       <main id="main-content" tabIndex={-1}>
         {children}
       </main>
-      <BottomNav />
     </div>
   );
 }

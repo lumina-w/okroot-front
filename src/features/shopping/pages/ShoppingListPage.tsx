@@ -74,7 +74,7 @@ export default function ShoppingListPage() {
   const recipesCount = shoppingList?.recipesIncluded.length ?? 0;
 
   return (
-    <div className="screen min-h-dvh pb-10">
+    <div className="screen min-h-dvh pb-[120px]">
       <div className="flex flex-col gap-[18px] px-5 pt-14">
         <BackButton to="/recipes" label="Recetas" className="self-start" />
 

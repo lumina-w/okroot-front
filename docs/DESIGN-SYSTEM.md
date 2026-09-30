@@ -232,7 +232,7 @@ Lista de la primera página del historial (`useScanHistory`, 10 por página del 
 Placeholder de etiqueta rayada con la línea de barrido y el spinner. Debajo, tres pasos que se activan cada 500 ms: `Leyendo la etiqueta` → `Buscando nombres técnicos y trazas` → `Cruzando con tu perfil`.
 
 ### Bottom nav (`shared/ui/BottomNav.tsx`)
-Flotante: inset 12px, bottom 22px, alto 70, radio 20, fondo `rgba(250,248,245,.88)` + blur 12, borde `line`, 5 columnas. En el tab activo, el icono va dentro de una píldora `violet-mist` de 48×30 y icono + label se pintan de `#9433EA`; inactivo `muted`. El quinto tab es **Pro** para usuarios gratis y **Mercado** para Pro.
+Flotante: inset 12px, bottom 22px, alto 70, radio 20, fondo `rgba(250,248,245,.88)` + blur 12, borde `line`, 5 columnas. En el tab activo, el icono va dentro de una píldora `violet-mist` de 48×30 y icono + label se pintan de `#9433EA`; inactivo `muted`. El quinto tab es **Pro** para usuarios gratis y **Mercado** para Pro. La renderiza el shell (`shared/layout/PhoneFrame.tsx`), no cada pantalla: se ve en toda pantalla con sesión iniciada salvo Perfil y el flujo de auth/onboarding (`shared/layout/bottomNavVisibility.ts`). Toda pantalla que la muestra deja `pb-[120px]` para que el contenido no quede debajo.
 
 ### Top bar (`shared/components/AppHeader.tsx`) y Header (`shared/ui/Header.tsx`)
 Logo OKroot 22px a la izquierda y avatar de iniciales de 44 (blanco, borde `line`) a la derecha, en el flujo de la página (padding superior 54). El título vive en el contenido: `Header` pinta eyebrow pill + título 40/800.
@@ -268,7 +268,8 @@ Barras de radio 10: en meta `#9433EA`, sobre la meta `#B8863A`, hoy `violet-mist
 | Tipo | Estructura |
 |---|---|
 | **Tab principal** (Escáner, Diario, Recetas, Insights, Pro/Mercado, Historial, Pagos) | Top bar → (offline) → (ProBanner) → eyebrow pill + título 40 → contenido → nav flotante |
-| **Detalle** (Receta, Detalle de escaneo, Perfil, Lista de compras, Mi lista, Subir CSV) | Back pill → título 34–36 → contenido. Sin nav |
+| **Detalle** (Receta, Detalle de escaneo, Lista de compras, Mi lista, Subir CSV) | Back pill → título 34–36 → contenido → nav flotante |
+| **Perfil** | Back pill → título 34–36 → contenido. Sin nav |
 | **Auth** (Login, Registro, Recuperar, Confirmar correo) | Logo o back pill → título 42 + subtítulo → formulario → CTA 56 → footer microcopy |
 | **Onboarding** | Back pill + "Paso N de 4" → barra de progreso con gradiente → pregunta 36 → opciones → CTA fijo abajo |
 | **Resultado de sistema** (Pago OK/Error, Correo enviado, Correo confirmado, 404) | Círculo de estado de 72–80 → título 40 → texto de 30ch → 1 CTA primary + 1 secondary |
@@ -328,6 +329,7 @@ Fuera del alcance del rediseño: `/terms` y `/privacy`. Solo heredan tokens y ti
 
 | Versión | Fecha | Cambio |
 |---|---|---|
+| 2.0 | 2026-09-30 | Bottom nav siempre visible con sesión iniciada (también en detalles, Términos, Privacidad y 404), salvo Perfil y auth/onboarding. Se mueve de `MainLayout` a `PhoneFrame` (#60) |
 | 2.0 | 2026-09-30 | Implementación en código: tokens, átomos, moléculas, layout y todas las pantallas. Se agregan `Checkbox`, `Segmented`, `Stepper`, `Input compact`, `Button size`, `Header eyebrowTone`, `RecentScans` y `conditionRows` |
 | 2.0 | 2026-09-29 | Rediseño con la marca de okroot.co: violeta `#9433EA`, tuteo, nav flotante, veredicto por condición, todas las rutas de `okroot-front@dev` |
 | 1.0 | 2026-05 | Root Design System (violeta `#7B4FD8`, voz rioplatense) |
