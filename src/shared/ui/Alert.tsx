@@ -3,9 +3,9 @@ import { cn } from "@/shared/lib/utils";
 export type AlertVariant = "destructive" | "info" | "success";
 
 const VARIANT_CLASSES: Record<AlertVariant, string> = {
-  destructive: "bg-no-bg text-no-text",
-  info: "bg-violet-soft text-purple",
-  success: "bg-ok-bg text-ok-text",
+  destructive: "bg-no-bg text-no",
+  info: "bg-violet-soft text-accent",
+  success: "bg-ok-bg text-ok",
 };
 
 interface AlertProps {
@@ -24,7 +24,7 @@ export function Alert({
       role="alert"
       aria-live="polite"
       className={cn(
-        "rounded-xl px-[14px] py-3",
+        "rounded-input px-4 py-3",
         "font-sans font-medium text-body-sm leading-snug",
         VARIANT_CLASSES[variant],
         className,

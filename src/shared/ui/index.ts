@@ -17,7 +17,7 @@ export { BackButton } from "./BackButton";
 export { Alert } from "./Alert";
 export { Toast } from "./Toast";
 
-export type { ButtonVariant } from "./Button";
+export type { ButtonVariant, ButtonSize } from "./Button";
 export type { PillVariant } from "./Pill";
 export type { ProgressVariant } from "./Progress";
 export type { AlertVariant } from "./Alert";
