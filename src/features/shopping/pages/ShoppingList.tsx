@@ -35,7 +35,7 @@ export default function ShoppingList() {
   const checkedCount = visible.filter((i) => i.checked).length;
 
   return (
-    <div className="screen min-h-dvh pb-10">
+    <div className="screen min-h-dvh pb-[120px]">
       <div className="flex flex-col gap-4 px-5 pt-14">
         <BackButton label="Volver" className="self-start" />
 

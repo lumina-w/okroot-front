@@ -104,7 +104,7 @@ export default function RecetaDetailPage() {
 
   return (
     <>
-      <div className="screen min-h-dvh pb-10">
+      <div className="screen min-h-dvh pb-[120px]">
         {/* Hero */}
         <div
           className="relative h-[300px] overflow-hidden"

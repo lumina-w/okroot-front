@@ -86,7 +86,7 @@ export default function ScanDetailPage() {
   });
 
   return (
-    <div className="screen min-h-dvh pb-10">
+    <div className="screen min-h-dvh pb-[120px]">
       <article
         aria-labelledby="scan-title"
         className="flex flex-col gap-[18px] px-5 pt-14"
