@@ -91,6 +91,40 @@ export const shoppingListApi = {
     );
   },
 
+  /** GET persisted items; accepts `{ data: { items } }`, `{ items }` or a raw array. */
+  listShoppingItems(): Promise<ShoppingListItem[]> {
+    return request<unknown>(apiRoutes.recipes.shoppingItems).then((r) => {
+      const container = unwrapData<unknown>(r);
+      const items =
+        container && typeof container === "object" && "items" in container
+          ? (container as { items: unknown }).items
+          : container;
+      return Array.isArray(items)
+        ? (items as ShoppingListItemBackend[]).map(mapShoppingListItem)
+        : [];
+    });
+  },
+
+  /**
+   * Adds each ingredient not already on the persisted list (case-insensitive,
+   * trimmed name match). Used when a recipe is favorited so its ingredients
+   * land on "Mi lista". Returns the items created.
+   */
+  async addIngredients(ingredients: string[]): Promise<ShoppingListItem[]> {
+    const normalize = (s: string) => s.trim().toLowerCase();
+    const existing = await shoppingListApi.listShoppingItems();
+    const seen = new Set(existing.map((it) => normalize(it.name)));
+    const created: ShoppingListItem[] = [];
+    for (const raw of ingredients) {
+      const name = raw.trim();
+      const key = normalize(name);
+      if (!name || seen.has(key)) continue;
+      seen.add(key);
+      created.push(await shoppingListApi.addShoppingItem({ name }));
+    }
+    return created;
+  },
+
   addShoppingItem(
     payload: AddShoppingListItemPayload,
   ): Promise<ShoppingListItem> {

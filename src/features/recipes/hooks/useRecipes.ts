@@ -9,6 +9,7 @@ import {
 } from "@tanstack/react-query";
 
 import { recipesApi } from "@/features/recipes/api/recipesApi";
+import { addFavoriteIngredientsToShoppingList } from "@/features/recipes/lib/favoriteIngredients";
 import { shoppingListApi } from "@/shared/api/shoppingListApi";
 import {
   removeFavoriteFromCache,
@@ -62,9 +63,19 @@ export function useRecipes(filters?: RecipeFilters): UseRecipesResult {
 
   const addFavoriteMutation = useMutation<RecipeFavorite, ApiError, number>({
     mutationFn: (recipeId) => recipesApi.addFavorite(recipeId),
-    onSuccess: (fav) => {
+    onSuccess: (fav, recipeId) => {
       void saveFavoriteToCache(fav).catch(() => {});
       queryClient.invalidateQueries({ queryKey: ["recipes"] });
+      const cached = listQuery.data?.results.find((r) => r.id === recipeId);
+      void (
+        cached
+          ? Promise.resolve(cached)
+          : recipesApi.getDetail(recipeId)
+      )
+        .then((recipe) =>
+          addFavoriteIngredientsToShoppingList(queryClient, recipe.ingredients),
+        )
+        .catch(() => {});
     },
   });
 

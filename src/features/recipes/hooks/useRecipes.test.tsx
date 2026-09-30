@@ -80,6 +80,39 @@ describe("useRecipes", () => {
     expect(calls).toBe(1);
   });
 
+  it("addFavorite adds the recipe ingredients to the shopping list", async () => {
+    const posted: string[] = [];
+    server.use(
+      http.post(`${API_BASE_URL}/recipes/1/favorite/`, () =>
+        HttpResponse.json(
+          { data: { id: 10, recipe: 1 } },
+          { status: 201 },
+        ),
+      ),
+      http.post(
+        `${API_BASE_URL}/recipes/shopping-list/items/`,
+        async ({ request }) => {
+          const body = (await request.json()) as { name: string };
+          posted.push(body.name);
+          return HttpResponse.json(
+            { data: { id: 501, name: body.name } },
+            { status: 201 },
+          );
+        },
+      ),
+    );
+
+    const { result } = renderHook(() => useRecipes(), { wrapper: wrapper() });
+    await waitFor(() =>
+      expect(result.current.recipes.length).toBeGreaterThan(0),
+    );
+
+    await act(async () => {
+      await result.current.addFavorite(1);
+    });
+    await waitFor(() => expect(posted).toEqual(["80g avena"]));
+  });
+
   it("removeFavorite mutation calls DELETE", async () => {
     let calls = 0;
     server.use(

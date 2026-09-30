@@ -444,6 +444,21 @@ export const handlers = [
     }),
   ),
 
+  http.get(`${API_BASE_URL}/recipes/shopping-list/items/`, () =>
+    HttpResponse.json({ data: { items: [] } }),
+  ),
+
+  http.post(
+    `${API_BASE_URL}/recipes/shopping-list/items/`,
+    async ({ request }) => {
+      const body = (await request.json()) as { name: string };
+      return HttpResponse.json(
+        { data: { id: 500, name: body.name, checked: false } },
+        { status: 201 },
+      );
+    },
+  ),
+
   http.get(`${API_BASE_URL}/recipes/`, () =>
     HttpResponse.json({
       count: 1,

@@ -8,6 +8,7 @@ import {
 } from "@tanstack/react-query";
 
 import { recipesApi } from "@/features/recipes/api/recipesApi";
+import { addFavoriteIngredientsToShoppingList } from "@/features/recipes/lib/favoriteIngredients";
 import {
   removeFavoriteFromCache,
   saveFavoriteToCache,
@@ -51,6 +52,10 @@ export function useRecipeDetail(
       void saveFavoriteToCache(fav).catch(() => {});
       queryClient.invalidateQueries({ queryKey: key });
       queryClient.invalidateQueries({ queryKey: ["recipes"] });
+      void addFavoriteIngredientsToShoppingList(
+        queryClient,
+        detailQuery.data?.ingredients ?? [],
+      );
     },
   });
 
