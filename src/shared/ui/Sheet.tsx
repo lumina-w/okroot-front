@@ -24,40 +24,37 @@ export function Sheet({
       <Dialog.Portal>
         <Dialog.Overlay
           className="fixed inset-0 z-40 animate-fade-in"
-          style={{
-            background:
-              "color-mix(in srgb, var(--color-accent) 25%, transparent)",
-          }}
+          style={{ background: "rgb(20 20 20 / 0.35)" }}
         />
         <Dialog.Content
           className={cn(
             "fixed bottom-0 inset-x-0 z-50 mx-auto w-full max-w-md",
-            "bg-cream rounded-t-[24px] shadow-floating outline-none",
+            "bg-cream rounded-t-hero outline-none",
+            "flex flex-col gap-4 px-5 pt-3 pb-[34px]",
             "animate-sheet-in",
             "data-[state=closed]:animate-sheet-out",
             className,
           )}
-          style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
           aria-describedby={description ? "sheet-desc" : undefined}
         >
-          {/* Drag handle */}
-          <div className="flex justify-center pt-3" aria-hidden="true">
-            <div className="w-8 h-1 rounded-full bg-border" />
+          {/* Handle */}
+          <div className="flex justify-center" aria-hidden="true">
+            <div className="w-10 h-[5px] rounded-full bg-line" />
           </div>
 
           {/* Header */}
-          <div className="flex items-center justify-between px-6 pt-4 pb-2">
-            <Dialog.Title className="font-display font-semibold text-display-sm text-ink m-0">
+          <div className="flex items-center justify-between">
+            <Dialog.Title className="font-display font-extrabold text-[24px] tracking-[-0.035em] text-ink m-0">
               {title}
             </Dialog.Title>
             <Dialog.Close
-              className="p-1 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet"
+              className="w-10 h-10 rounded-full bg-white border border-line grid place-items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               aria-label="Cerrar"
             >
               <X
-                size={20}
-                strokeWidth={1.8}
-                color="var(--color-muted)"
+                size={16}
+                strokeWidth={2}
+                color="var(--color-ink)"
                 aria-hidden="true"
               />
             </Dialog.Close>
@@ -66,7 +63,7 @@ export function Sheet({
           {description && (
             <p
               id="sheet-desc"
-              className="px-6 pb-1 font-sans text-body-sm text-muted m-0"
+              className="font-sans text-body-sm text-muted m-0"
             >
               {description}
             </p>

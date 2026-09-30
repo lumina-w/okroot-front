@@ -3,13 +3,12 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 
-import { Sheet, Button, Input } from "@/shared/ui";
+import { Sheet, Button, Input, Segmented } from "@/shared/ui";
 import { useRecentScans } from "@/shared/hooks/useRecentScans";
 import { useDiary } from "@/features/diary/hooks/useDiary";
 import { mealTypeFromSlot } from "@/features/diary/mappers/diaryMapper";
 import { isApiError } from "@/shared/api";
 import type { MealSlot } from "@/shared/types";
-import { cn } from "@/shared/lib/utils";
 
 interface AddFoodSheetProps {
   open: boolean;
@@ -29,6 +28,11 @@ const manualSchema = z.object({
 
 type ManualFormData = z.infer<typeof manualSchema>;
 type Tab = "historial" | "manual";
+
+const TAB_OPTIONS = [
+  { value: "historial", label: "Del historial" },
+  { value: "manual", label: "Ingreso manual" },
+] as const;
 
 export function AddFoodSheet({
   open,
@@ -91,39 +95,20 @@ export function AddFoodSheet({
       onOpenChange={onOpenChange}
       title={`Agregar a ${mealLabel}`}
     >
-      <div
-        className="flex px-6 pt-2 border-b-hairline"
-        role="tablist"
+      <Segmented
+        options={TAB_OPTIONS}
+        value={tab}
+        onChange={setTab}
         aria-label="Tipo de ingreso"
-      >
-        {(["historial", "manual"] as Tab[]).map((t) => (
-          <button
-            key={t}
-            type="button"
-            role="tab"
-            aria-selected={tab === t}
-            aria-controls={`tab-panel-${t}`}
-            id={`tab-${t}`}
-            onClick={() => setTab(t)}
-            className={cn(
-              "flex-1 pb-3 font-sans text-body-sm font-medium transition-colors duration-[150ms]",
-              "border-b-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-violet",
-              tab === t
-                ? "text-violet border-violet"
-                : "text-muted border-transparent",
-            )}
-          >
-            {t === "historial" ? "Del historial" : "Ingreso manual"}
-          </button>
-        ))}
-      </div>
+        idPrefix="tab"
+      />
 
       <div
         id="tab-panel-historial"
         role="tabpanel"
         aria-labelledby="tab-historial"
         hidden={tab !== "historial"}
-        className="px-6 pt-3 pb-6 max-h-[55vh] overflow-y-auto"
+        className="max-h-[55vh] overflow-y-auto"
       >
         {history.length === 0 ? (
           <p className="font-sans text-body-sm text-muted text-center py-10 m-0">
@@ -168,7 +153,7 @@ export function AddFoodSheet({
         role="tabpanel"
         aria-labelledby="tab-manual"
         hidden={tab !== "manual"}
-        className="px-6 pt-3 pb-6 max-h-[55vh] overflow-y-auto"
+        className="max-h-[55vh] overflow-y-auto"
       >
         <form
           onSubmit={handleSubmit(onManualSubmit)}

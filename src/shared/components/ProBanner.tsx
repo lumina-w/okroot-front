@@ -1,11 +1,10 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { X } from "lucide-react";
 
 import { useAuthStore } from "@/features/auth/stores/auth";
 
 const DISMISS_KEY = "root.proBanner.dismissed";
-const BANNER_H = "40px";
 
 function readDismissed(): boolean {
   if (typeof sessionStorage === "undefined") return false;
@@ -13,10 +12,9 @@ function readDismissed(): boolean {
 }
 
 /**
- * App-wide upgrade prompt: a fixed-height bar pinned to the top of the app
- * column on every authenticated screen. Publishes its height to the
- * `--pro-banner-h` CSS var so page headers/content offset below it. Hidden
- * for Pro users, on the /pro page itself, and once dismissed (per session).
+ * App-wide upgrade prompt: an `ink` bar right below the top bar on every
+ * authenticated screen. Hidden for Pro users, on the upgrade/payment pages,
+ * and once dismissed (per session).
  */
 export function ProBanner() {
   const user = useAuthStore((s) => s.user);
@@ -27,14 +25,6 @@ export function ProBanner() {
   const onUpgradeFlow =
     pathname === "/upgrade" || pathname.startsWith("/payments");
   const visible = Boolean(user) && !isPro && !dismissed && !onUpgradeFlow;
-
-  useEffect(() => {
-    const root = document.documentElement;
-    root.style.setProperty("--pro-banner-h", visible ? BANNER_H : "0px");
-    return () => {
-      root.style.setProperty("--pro-banner-h", "0px");
-    };
-  }, [visible]);
 
   if (!visible) return null;
 
@@ -48,17 +38,17 @@ export function ProBanner() {
   };
 
   return (
-    <div className="fixed inset-x-0 top-[60px] z-[40] mx-auto flex h-10 max-w-md items-center gap-2 bg-accent px-5">
+    <div className="mx-5 mt-3.5 flex h-11 items-center gap-2 rounded-input bg-ink pl-4 pr-1.5">
       <Link
         to="/upgrade"
-        className="flex-1 truncate font-sans text-caption text-cream"
+        className="flex-1 truncate font-sans text-label text-[#f2f2f2]"
       >
-        Pasate a <span className="font-semibold">OKroot Pro</span> · escaneos
+        Pásate a <strong className="font-bold">OKroot Pro</strong> · escaneos
         ilimitados
       </Link>
       <Link
         to="/upgrade"
-        className="rounded-md px-2 py-0.5 font-sans text-caption font-semibold text-violet-on focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-on"
+        className="inline-flex h-[30px] items-center rounded-full bg-primary px-3 font-sans text-micro font-semibold leading-none tracking-normal text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-on"
       >
         Ver
       </Link>
@@ -66,9 +56,9 @@ export function ProBanner() {
         type="button"
         onClick={dismiss}
         aria-label="Cerrar aviso"
-        className="rounded-md p-0.5 text-cream-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cream-60"
+        className="grid h-8 w-8 place-items-center rounded-full text-[rgb(242_242_242_/_0.6)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-on"
       >
-        <X size={15} strokeWidth={1.8} aria-hidden="true" />
+        <X size={14} strokeWidth={2} aria-hidden="true" />
       </button>
     </div>
   );

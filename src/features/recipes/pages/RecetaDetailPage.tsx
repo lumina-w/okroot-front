@@ -344,7 +344,7 @@ export default function RecetaDetailPage() {
         title="¿A qué comida agregamos?"
       >
         <div
-          className="px-6 pt-2 pb-6 flex flex-col gap-2"
+          className="flex flex-col gap-2"
           role="radiogroup"
           aria-label="Seleccioná la comida"
         >

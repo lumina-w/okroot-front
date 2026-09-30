@@ -6,9 +6,10 @@
   font-style: normal;
   font-weight: 400 800;
   font-display: swap;
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6,
-    U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122,
-    U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
 }
 
 @font-face {
@@ -29,9 +30,10 @@
   font-style: normal;
   font-weight: 400 800;
   font-display: swap;
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6,
-    U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122,
-    U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
 }
 
 @font-face {
@@ -47,61 +49,61 @@
 }
 
 /* ============================================================
-   OKroot design system — aligned with okroot-page
+   OKroot design system v2.0 — source: docs/design-system/theme.css
    ============================================================ */
 @theme {
-  /* Brand */
+  /* ── Brand ───────────────────────────────────── */
   --color-primary: #9433ea;
-  --color-primary-hover: #7c28c8;
-  --color-violet-deep: #7a1fd9;
+  --color-primary-hover: #581c87;
   --color-accent: #581c87;
-  --color-purple: #581c87;
-  --color-purple-ink: #3b0f5e;
+  --color-violet-deep: #7a1fd9;
   --color-violet-soft: #f3edff;
   --color-violet-mist: #ece1ff;
   --color-violet-on: #e9d4ff;
+  --color-violet-line: #c9b3f2;
 
-  /* Surfaces */
+  /* ── Surfaces ────────────────────────────────── */
   --color-cream: #faf8f5;
-  --color-neutral: #faf8f5;
-  --color-cream-warm: #f3eee5;
   --color-cream-deep: #f4f0ea;
-  --color-cream-edge: #ebe5d9;
+  --color-cream-warm: #f3eee5;
+  --color-white: #ffffff;
 
-  /* Text */
+  /* ── Text ────────────────────────────────────── */
   --color-ink: #141414;
   --color-ink-2: #2a2a2a;
   --color-muted: #646464;
   --color-faint: #6b665e;
 
-  /* Lines */
+  /* ── Lines ───────────────────────────────────── */
   --color-line: #e6e1d8;
   --color-line-strong: #8c8780;
 
-  /* Existing app semantic aliases */
-  --color-deep: #581c87;
-  --color-violet: #9433ea;
-  --color-lavender: #f3edff;
-  --color-stone: #f3eee5;
-  --color-mist: #ece1ff;
-  --color-honey: #6b665e;
-  --color-text: #141414;
-  --color-border: #e6e1d8;
-  --color-white: #ffffff;
-
-  /* Semantic / state */
-  --color-ok: #059669;
-  --color-ok-bg: #ecfdf5;
-  --color-ok-text: #047857;
-  --color-caution: #7a1fd9;
-  --color-caution-bg: #f3eee5;
+  /* ── State (verdict) ─────────────────────────── */
+  --color-ok: #047857;
+  --color-ok-bg: #eaf6ef;
+  --color-caution: #8a6326;
+  --color-caution-bar: #b8863a;
+  --color-caution-bg: #f7efe2;
   --color-no: #b23b3b;
-  --color-no-bg: #fef2f2;
-  --color-no-text: #b23b3b;
-  --color-danger: #b23b3b;
-  --color-danger-solid: #c44a4a;
+  --color-no-bg: #fbeded;
 
-  /* Transparency helpers */
+  /* ── Legacy aliases (remove in the cleanup phase) ── */
+  --color-violet: var(--color-primary);
+  --color-deep: var(--color-accent);
+  --color-purple: var(--color-accent);
+  --color-purple-ink: var(--color-accent);
+  --color-lavender: var(--color-violet-soft);
+  --color-mist: var(--color-violet-mist);
+  --color-neutral: var(--color-cream);
+  --color-stone: var(--color-cream-warm);
+  --color-honey: var(--color-faint);
+  --color-text: var(--color-ink);
+  --color-border: var(--color-line);
+  --color-cream-edge: #ebe5d9;
+  --color-ok-text: var(--color-ok);
+  --color-no-text: var(--color-no);
+  --color-danger: var(--color-no);
+  --color-danger-solid: #c44a4a;
   --color-deep-20: rgb(88 28 135 / 0.2);
   --color-deep-90: rgb(88 28 135 / 0.9);
   --color-violet-20: rgb(148 51 234 / 0.2);
@@ -110,76 +112,97 @@
   --color-cream-80: rgb(250 248 245 / 0.8);
 
   /* ── Typography ──────────────────────────────── */
-  --ff-display: "Bricolage Grotesque", "Bricolage Grotesque Fallback",
-    sans-serif;
+  --ff-display:
+    "Bricolage Grotesque", "Bricolage Grotesque Fallback", sans-serif;
   --ff-sans: "Plus Jakarta Sans", "Plus Jakarta Sans Fallback", sans-serif;
   --font-display: var(--ff-display);
   --font-sans: var(--ff-sans);
 
-  /* Type scale (font-size + line-height + weight) */
+  --text-verdict: 64px;
+  --text-verdict--line-height: 0.85;
+  --text-verdict--letter-spacing: -0.06em;
+  --text-title-auth: 42px;
+  --text-title-auth--line-height: 1;
+  --text-title-auth--letter-spacing: -0.045em;
+  --text-title: 40px;
+  --text-title--line-height: 1;
+  --text-title--letter-spacing: -0.045em;
+  --text-title-detail: 36px;
+  --text-title-detail--line-height: 1.02;
+  --text-title-detail--letter-spacing: -0.04em;
+  --text-section: 22px;
+  --text-section--letter-spacing: -0.03em;
+  --text-card: 18px;
+  --text-card--letter-spacing: -0.02em;
+  --text-body-lg: 16px;
+  --text-body-lg--line-height: 1.55;
+  --text-body: 15px;
+  --text-body--line-height: 1.55;
+  --text-body-sm: 14px;
+  --text-body-sm--line-height: 1.5;
+  --text-label: 13px;
+  --text-micro: 12px;
+  --text-micro--line-height: 1;
+  --text-micro--letter-spacing: 0.08em;
+  --text-nav: 11px;
+
+  /* Legacy type scale (used by screens not yet migrated) */
   --text-display-xl: 32px;
   --text-display-xl--line-height: 1.15;
   --text-display-xl--font-weight: 700;
   --text-display-xl--letter-spacing: -0.01em;
-
   --text-display-lg: 26px;
   --text-display-lg--line-height: 1.15;
   --text-display-lg--font-weight: 600;
   --text-display-lg--letter-spacing: -0.01em;
-
   --text-display-md: 20px;
   --text-display-md--line-height: 1.15;
   --text-display-md--font-weight: 600;
-
   --text-display-sm: 16px;
   --text-display-sm--line-height: 1.15;
   --text-display-sm--font-weight: 600;
-
   --text-data-lg: 24px;
   --text-data-lg--line-height: 1.25;
   --text-data-lg--font-weight: 600;
-
   --text-data-md: 18px;
   --text-data-md--line-height: 1.25;
   --text-data-md--font-weight: 600;
-
-  --text-body-md: 14px;
-  --text-body-md--line-height: 1.5;
-
-  --text-body-sm: 13px;
-  --text-body-sm--line-height: 1.5;
-
   --text-caption: 12px;
   --text-caption--line-height: 1.5;
   --text-caption--font-weight: 500;
 
-  --text-micro: 11px;
-  --text-micro--line-height: 1;
-  --text-micro--font-weight: 600;
-  --text-micro--letter-spacing: 0.1em;
-
-  /* ── Border radius ───────────────────────────── */
+  /* ── Radius ──────────────────────────────────── */
+  --radius-check: 8px;
+  --radius-tile: 12px;
+  --radius-input: 16px;
+  --radius-select: 20px;
+  --radius-card: 24px;
+  --radius-hero: 28px;
+  --radius-full: 9999px;
+  /* Legacy radius scale */
   --radius: 8px;
   --radius-sm: 6px;
   --radius-md: 8px;
   --radius-lg: 12px;
   --radius-xl: 16px;
   --radius-2xl: 20px;
-  --radius-full: 9999px;
 
   /* ── Shadows ─────────────────────────────────── */
+  --shadow-cta: 0 8px 24px -8px rgb(148 51 234 / 0.55);
+  --shadow-feature: 0 24px 60px -30px rgb(88 28 135 / 0.45);
+  --shadow-nav: 0 12px 30px -18px rgb(59 15 94 / 0.35);
   --shadow-none: none;
   --shadow-elevated: 0 2px 12px rgb(88 28 135 / 0.08);
   --shadow-floating: 0 8px 28px rgb(88 28 135 / 0.12);
 
   /* ── Motion ──────────────────────────────────── */
   --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
-
-  /* ── Animations ──────────────────────────────── */
+  --animate-verdict-in: verdict-in 600ms var(--ease-soft) both;
+  --animate-sheet-in: sheet-in 320ms var(--ease-soft) both;
   --animate-fade-in: fade-in 200ms ease-out both;
-  --animate-slide-up: slide-up 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  --animate-spin: spin 1s linear infinite;
-  --animate-sheet-in: sheet-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-scan-line: scan-line 1.8s var(--ease-soft) infinite;
+  --animate-spin: spin 0.8s linear infinite;
+  --animate-slide-up: slide-up 300ms var(--ease-soft) both;
   --animate-sheet-out: sheet-out 200ms ease-in both;
   --animate-skeleton: skeleton-pulse 1.4s ease-in-out infinite;
 }
@@ -208,6 +231,29 @@
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+@keyframes verdict-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes scan-line {
+  0% {
+    top: 8%;
+  }
+  50% {
+    top: 86%;
+  }
+  100% {
+    top: 8%;
   }
 }
 
@@ -274,17 +320,13 @@
   body {
     background:
       radial-gradient(
-        circle 180px at calc(100% + 116px) 100px,
-        rgb(148 51 234 / 0.18),
-        transparent 70%
-      ),
-      radial-gradient(
-        120% 90% at 0% 0%,
-        var(--color-violet-mist) 0%,
-        var(--color-cream) 55%,
-        var(--color-cream) 100%
-      );
-    background-attachment: fixed;
+          120% 520px at 0% 0%,
+          var(--color-violet-mist) 0%,
+          var(--color-cream) 55%,
+          var(--color-cream) 100%
+        )
+        no-repeat,
+      var(--color-cream);
     color: var(--color-text);
     font-family: var(--font-sans);
     font-size: 14px;
@@ -383,6 +425,36 @@
     border-bottom: 1px solid var(--color-line);
   }
 
+  /* Design system v2 gradients (the only ones allowed) */
+  .bg-hero {
+    background:
+      radial-gradient(
+          120% 520px at 0% 0%,
+          var(--color-violet-mist) 0%,
+          var(--color-cream) 55%,
+          var(--color-cream) 100%
+        )
+        no-repeat,
+      var(--color-cream);
+  }
+  .bg-feature {
+    background: linear-gradient(
+      155deg,
+      var(--color-primary) 0%,
+      var(--color-accent) 100%
+    );
+  }
+  .text-gradient {
+    background: linear-gradient(
+      135deg,
+      var(--color-primary),
+      var(--color-accent)
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
   /* Button press */
   .press\:scale-down:active {
     transform: scale(0.98);
@@ -393,17 +465,13 @@
     min-height: 100dvh;
     background:
       radial-gradient(
-        circle 180px at calc(100% + 116px) 100px,
-        rgb(148 51 234 / 0.18),
-        transparent 70%
-      ),
-      radial-gradient(
-        120% 90% at 0% 0%,
-        var(--color-violet-mist) 0%,
-        var(--color-cream) 55%,
-        var(--color-cream) 100%
-      ) !important;
-    background-attachment: fixed !important;
+          120% 520px at 0% 0%,
+          var(--color-violet-mist) 0%,
+          var(--color-cream) 55%,
+          var(--color-cream) 100%
+        )
+        no-repeat,
+      var(--color-cream) !important;
   }
 
   /* Semantic type classes (compatible with colors_and_type.css) */
@@ -475,10 +543,10 @@
   .t-micro {
     font-family: var(--font-sans);
     font-weight: 600;
-    font-size: 11px;
+    font-size: 12px;
     line-height: 1;
     color: var(--color-muted);
-    letter-spacing: 0.1em;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
   }
   .t-tagline {

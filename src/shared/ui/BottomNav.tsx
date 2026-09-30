@@ -31,45 +31,44 @@ export function BottomNav() {
   return (
     <nav
       aria-label="Navegación principal"
-      className="fixed bottom-0 left-0 right-0 z-30 max-w-md mx-auto rounded-t-[24px] border border-b-0 border-line bg-white"
+      className={cn(
+        "fixed inset-x-3 bottom-[22px] z-30 mx-auto max-w-[calc(28rem-24px)]",
+        "h-[70px] rounded-select border border-line px-1 shadow-nav",
+        "bg-[rgb(250_248_245_/_0.88)] backdrop-blur-[12px]",
+        "grid",
+        tabs.length === 5 ? "grid-cols-5" : "grid-cols-4",
+      )}
     >
-      <div
-        className={cn(
-          "grid px-4 pt-[10px]",
-          tabs.length === 5 ? "grid-cols-5" : "grid-cols-4",
-        )}
-        style={{
-          paddingBottom: "max(30px, env(safe-area-inset-bottom, 30px))",
-        }}
-      >
-        {tabs.map(({ to, label, Icon }) => (
-          <NavLink
-            key={to}
-            to={to}
-            className={({ isActive }) =>
-              cn(
-                "flex flex-col items-center gap-1 py-[6px] relative",
-                "font-sans font-medium text-[10px] tracking-[0.04em]",
-                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet rounded-sm",
-                isActive ? "text-primary" : "text-faint",
-              )
-            }
-          >
-            {({ isActive }) => (
-              <>
-                <Icon size={22} strokeWidth={1.8} aria-hidden="true" />
-                <span>{label}</span>
-                {isActive && (
-                  <span
-                    className="absolute bottom-0 w-1 h-1 rounded-full bg-primary"
-                    aria-hidden="true"
-                  />
+      {tabs.map(({ to, label, Icon }) => (
+        <NavLink
+          key={to}
+          to={to}
+          className={({ isActive }) =>
+            cn(
+              "flex flex-col items-center justify-center gap-1",
+              "font-sans font-semibold text-nav",
+              "transition-colors duration-150",
+              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-select",
+              isActive ? "text-primary" : "text-muted",
+            )
+          }
+        >
+          {({ isActive }) => (
+            <>
+              <span
+                className={cn(
+                  "w-12 h-[30px] rounded-full grid place-items-center",
+                  "transition-colors duration-200",
+                  isActive ? "bg-violet-mist" : "bg-transparent",
                 )}
-              </>
-            )}
-          </NavLink>
-        ))}
-      </div>
+              >
+                <Icon size={22} strokeWidth={1.8} aria-hidden="true" />
+              </span>
+              <span>{label}</span>
+            </>
+          )}
+        </NavLink>
+      ))}
     </nav>
   );
 }
