@@ -9,9 +9,15 @@ import { useAuthStore } from "@/features/auth/stores/auth";
 import { useSubscriptionStore } from "@/features/payments/stores/subscription";
 import { usePageTitle } from "@/shared/lib/usePageTitle";
 
-/** Poll the subscription endpoint while the webhook is still being processed. */
+/**
+ * Poll the subscription endpoint while the webhook is still being processed:
+ * fast for the first ~30s, then slower in the background so the page flips to
+ * Pro on its own when a late webhook lands, instead of waiting for a reload.
+ */
 const POLL_INTERVAL_MS = 2500;
-const MAX_ATTEMPTS = 12; // ~30s
+const FAST_ATTEMPTS = 12; // ~30s
+const SLOW_POLL_INTERVAL_MS = 15000;
+const MAX_ATTEMPTS = FAST_ATTEMPTS + 40; // ~30s + ~10min
 
 type Phase = "verifying" | "pro" | "timeout";
 
@@ -20,7 +26,9 @@ export default function PaymentSuccess() {
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const [phase, setPhase] = useState<Phase>("verifying");
+  const [checking, setChecking] = useState(false);
   const attemptsRef = useRef(0);
+  const checkNowRef = useRef<() => void>(() => {});
   const setSubscription = useSubscriptionStore((s) => s.setSubscription);
 
   // Stripe → session_id, MercadoPago → preference_id / payment_id.
@@ -32,6 +40,7 @@ export default function PaymentSuccess() {
   useEffect(() => {
     let cancelled = false;
     let timer: ReturnType<typeof setTimeout> | null = null;
+    let inFlight = false;
 
     const applyPro = (periodEnd: string | null) => {
       setSubscription({
@@ -50,6 +59,8 @@ export default function PaymentSuccess() {
     };
 
     const poll = async () => {
+      if (inFlight) return;
+      inFlight = true;
       attemptsRef.current += 1;
       try {
         const sub = await paymentsApi.getSubscription();
@@ -60,13 +71,28 @@ export default function PaymentSuccess() {
         }
       } catch {
         /* ignore — webhook may not have landed yet, keep polling */
+      } finally {
+        inFlight = false;
+        if (!cancelled) setChecking(false);
       }
       if (cancelled) return;
-      if (attemptsRef.current >= MAX_ATTEMPTS) {
-        setPhase("timeout");
-        return;
-      }
-      timer = setTimeout(poll, POLL_INTERVAL_MS);
+      if (attemptsRef.current >= FAST_ATTEMPTS) setPhase("timeout");
+      if (attemptsRef.current >= MAX_ATTEMPTS) return;
+      timer = setTimeout(
+        poll,
+        attemptsRef.current >= FAST_ATTEMPTS
+          ? SLOW_POLL_INTERVAL_MS
+          : POLL_INTERVAL_MS,
+      );
+    };
+
+    // Manual "check again": skip the pending wait and poll right away.
+    checkNowRef.current = () => {
+      if (cancelled || inFlight) return;
+      if (timer) clearTimeout(timer);
+      timer = null;
+      setChecking(true);
+      void poll();
     };
 
     void poll();
@@ -152,11 +178,18 @@ export default function PaymentSuccess() {
                 Tu pago se está procesando
               </h1>
               <p className={TEXT}>
-                A veces tarda unos minutos. Tu plan se actualizará
-                automáticamente cuando se confirme. Puedes volver y seguir
-                usando OKroot.
+                A veces tarda unos minutos. Seguimos verificando y esta
+                pantalla se actualizará sola cuando se confirme. También
+                puedes volver y seguir usando OKroot.
               </p>
             </div>
+            <Button
+              size="lg"
+              onClick={() => checkNowRef.current()}
+              disabled={checking}
+            >
+              {checking ? "Verificando…" : "Verificar de nuevo"}
+            </Button>
             <Link
               to="/diary"
               className="font-sans text-body font-semibold text-primary hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-full px-2"

@@ -1,5 +1,11 @@
-import { describe, expect, it, beforeEach } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { afterEach, describe, expect, it, beforeEach, vi } from "vitest";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
 import { http, HttpResponse } from "msw";
@@ -66,5 +72,82 @@ describe("PaymentSuccess", () => {
     renderAt("/payments/success?preference_id=pref_1");
 
     expect(screen.getByText(/Procesando tu pago/i)).toBeInTheDocument();
+  });
+
+  describe("after the fast polling window", () => {
+    beforeEach(() => {
+      vi.useFakeTimers({ shouldAdvanceTime: true });
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it("keeps checking in the background and flips to Pro when the webhook lands late", async () => {
+      let isPro = false;
+      server.use(
+        http.get(`${API_BASE_URL}/payments/subscription/`, () =>
+          HttpResponse.json({
+            data: {
+              plan: isPro ? "pro" : "free",
+              status: "active",
+              is_pro: isPro,
+              current_period_end: null,
+            },
+          }),
+        ),
+      );
+
+      renderAt("/payments/success?session_id=cs_test_late");
+
+      // Exhaust the fast window (12 polls x 2.5s).
+      for (let i = 0; i < 12; i += 1) {
+        await act(() => vi.advanceTimersByTimeAsync(2500));
+      }
+      await waitFor(() =>
+        expect(
+          screen.getByText(/Tu pago se está procesando/i),
+        ).toBeInTheDocument(),
+      );
+
+      isPro = true;
+      await act(() => vi.advanceTimersByTimeAsync(15000));
+
+      await waitFor(() =>
+        expect(screen.getByText(/Ya eres Pro/i)).toBeInTheDocument(),
+      );
+    });
+
+    it("lets the user check again right away", async () => {
+      let isPro = false;
+      server.use(
+        http.get(`${API_BASE_URL}/payments/subscription/`, () =>
+          HttpResponse.json({
+            data: {
+              plan: isPro ? "pro" : "free",
+              status: "active",
+              is_pro: isPro,
+              current_period_end: null,
+            },
+          }),
+        ),
+      );
+
+      renderAt("/payments/success?session_id=cs_test_retry");
+
+      for (let i = 0; i < 12; i += 1) {
+        await act(() => vi.advanceTimersByTimeAsync(2500));
+      }
+      const retry = await screen.findByRole("button", {
+        name: /Verificar de nuevo/i,
+      });
+
+      isPro = true;
+      fireEvent.click(retry);
+
+      await waitFor(() =>
+        expect(screen.getByText(/Ya eres Pro/i)).toBeInTheDocument(),
+      );
+    });
   });
 });
