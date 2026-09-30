@@ -45,6 +45,23 @@ describe("ScanResultCard", () => {
     expect(screen.getByText(/No pudimos leer la etiqueta/)).toBeDefined();
   });
 
+  it("does not report per-condition results for an unanalyzed scan", () => {
+    render(
+      <ScanResultCard
+        result={makeResult({
+          verdict: "unknown",
+          riskLevel: "unknown",
+          triggeredConditions: [],
+          analysisText: "Servicio de análisis no disponible.",
+        })}
+        onRescan={vi.fn()}
+        conditions={{ celiac: true, diabetes: true, lactose: true }}
+      />,
+    );
+    expect(screen.queryByText("Sin problemas detectados")).toBeNull();
+    expect(screen.queryByText("Celiaquía")).toBeNull();
+  });
+
   it("renders triggered condition pills", () => {
     render(
       <ScanResultCard

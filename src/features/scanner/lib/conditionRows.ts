@@ -50,6 +50,9 @@ export function buildConditionRows(
   result: ScanResultDomain,
   active: ActiveConditions,
 ) {
+  // An unanalyzed scan (unreadable image, service down) carries no per-condition
+  // verdict; rendering rows would read as "Sin problemas detectados".
+  if (result.verdict === "unknown" || result.riskLevel === "unknown") return [];
   const rows = CONDITIONS.filter((c) => active[c.key]).map((c) => {
     const triggered = result.triggeredConditions.some((t) => c.match.test(t));
     const state: RowState = !triggered
