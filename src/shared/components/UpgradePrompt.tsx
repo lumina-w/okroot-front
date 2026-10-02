@@ -16,7 +16,7 @@ const DEFAULT_MESSAGE =
   "Alcanzaste los 30 escaneos mensuales del plan Free. Mejora a Pro para escaneos ilimitados.";
 
 /**
- * Modal nudging non-Pro users to upgrade (e.g. after the daily scan limit).
+ * Modal nudging non-Pro users to upgrade (e.g. after the monthly scan limit).
  * Routes to /upgrade; never blocks the rest of the app once dismissed.
  */
 export function UpgradePrompt({

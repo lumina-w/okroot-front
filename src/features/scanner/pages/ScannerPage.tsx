@@ -48,7 +48,7 @@ export default function ScannerPage() {
     };
   }, [previewUrl]);
 
-  // Free plan hit the daily cap → nudge to Pro.
+  // Free plan hit the monthly cap → nudge to Pro.
   useEffect(() => {
     if (!isPro && isApiError(error) && error.status === 429)
       setShowUpgrade(true);
