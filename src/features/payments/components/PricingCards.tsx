@@ -19,7 +19,7 @@ function formatPrice(amount: number, currency: string): string {
 }
 
 const FALLBACK_FREE_FEATURES = [
-  "10 escaneos de etiquetas por día",
+  "30 escaneos de etiquetas por mes",
   "Diario y recetas básicas",
 ];
 
