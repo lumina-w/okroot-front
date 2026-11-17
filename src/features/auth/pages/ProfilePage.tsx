@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { LogOut, Wheat, Droplet, Milk } from "lucide-react";
+import { Plus, X } from "lucide-react";
 
 import { Alert, BackButton, Button, Input, SelectableCard } from "@/shared/ui";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { useTriggers } from "@/features/auth/hooks/useTriggers";
+import { DeleteAccountSection } from "@/features/auth/components/DeleteAccountSection";
 import { useAuthStore } from "@/features/auth/stores/auth";
 import { usePageTitle } from "@/shared/lib/usePageTitle";
 import { isApiError } from "@/shared/api";
@@ -14,51 +15,10 @@ import { FIT_GOAL_MAP, ACTIVITY_LEVEL_MAP } from "@/shared/lib/constants";
 import type { TriggerCondition } from "@/features/auth/types/auth";
 import type { Condition } from "@/shared/types";
 
-const CONDITIONS: {
-  id: Condition;
-  title: string;
-  subtitle: string;
-  icon: React.ReactNode;
-}[] = [
-  {
-    id: "celiaca",
-    title: "Celíaca",
-    subtitle: "Sin TACC en absolutamente todo",
-    icon: (
-      <Wheat
-        size={20}
-        color="var(--color-violet)"
-        strokeWidth={1.8}
-        aria-hidden="true"
-      />
-    ),
-  },
-  {
-    id: "diabetica",
-    title: "Diabética T1 o T2",
-    subtitle: "Atención a IG y azúcares simples",
-    icon: (
-      <Droplet
-        size={20}
-        color="var(--color-violet)"
-        strokeWidth={1.8}
-        aria-hidden="true"
-      />
-    ),
-  },
-  {
-    id: "lactosa",
-    title: "Intolerante a la lactosa",
-    subtitle: "Sin leche ni derivados",
-    icon: (
-      <Milk
-        size={20}
-        color="var(--color-violet)"
-        strokeWidth={1.8}
-        aria-hidden="true"
-      />
-    ),
-  },
+const CONDITIONS: { id: Condition; label: string }[] = [
+  { id: "celiaca", label: "Celiaquía" },
+  { id: "diabetica", label: "Diabetes" },
+  { id: "lactosa", label: "Lactosa" },
 ];
 
 // Backend codes (labels from constants — single source of truth).
@@ -113,7 +73,7 @@ function UnitToggle({
     <div
       role="group"
       aria-label={label}
-      className="flex shrink-0 overflow-hidden rounded-lg border-hairline"
+      className="flex h-[52px] shrink-0 items-center rounded-full border border-line bg-white p-1"
     >
       {options.map((o) => (
         <button
@@ -122,9 +82,9 @@ function UnitToggle({
           aria-pressed={value === o}
           onClick={() => onChange(o)}
           className={[
-            "px-3 py-2 font-sans text-caption font-semibold transition-colors duration-150",
-            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-violet",
-            value === o ? "bg-violet text-white" : "bg-white text-muted",
+            "h-full rounded-full px-3.5 font-sans text-body-sm font-semibold transition-colors duration-150",
+            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+            value === o ? "bg-ink text-white" : "bg-transparent text-ink",
           ].join(" ")}
         >
           {o}
@@ -133,6 +93,13 @@ function UnitToggle({
     </div>
   );
 }
+
+const CHIP_BASE =
+  "rounded-full border-2 px-4 font-sans text-body-sm font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary";
+const CHIP_ON = "border-primary bg-violet-soft text-accent";
+const CHIP_OFF = "border-line bg-white text-ink";
+const CARD = "flex flex-col gap-3 rounded-card border border-line bg-white p-5";
+const CARD_TITLE = "m-0 font-display text-card font-bold text-ink";
 
 export default function ProfilePage() {
   usePageTitle("Mi perfil");
@@ -268,7 +235,12 @@ export default function ProfilePage() {
     navigate("/login", { replace: true });
   };
 
-  const avatarInitial = (user?.name ?? "A").slice(0, 1).toUpperCase();
+  const avatarInitial = (user?.name ?? "A")
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase() ?? "")
+    .join("");
 
   // Enable "Guardar cambios" only when the form differs from the canonical
   // profile. Weight/height are normalized to kg/cm (the stored unit) so a
@@ -293,69 +265,168 @@ export default function ProfilePage() {
   );
 
   return (
-    <div className="screen min-h-dvh bg-cream pb-10 banner-pt">
-      <div className="sticky banner-top z-20 bg-cream px-6 py-4 flex items-center justify-between border-b-hairline">
-        <BackButton label="Volver" />
-        <h1 className="font-display font-semibold text-display-sm text-deep m-0">
-          Mi perfil
-        </h1>
-        <div className="w-[60px]" aria-hidden="true" />
-      </div>
+    <div className="screen min-h-dvh pb-10">
+      <div className="flex flex-col gap-[18px] px-5 pt-14">
+        <BackButton label="Volver" className="self-start" />
 
-      <div className="px-6 pt-6 flex flex-col gap-6">
-        <div className="flex flex-col items-center gap-2 pt-2">
-          <div
-            className="w-16 h-16 rounded-full grid place-items-center font-display font-semibold text-[22px]"
-            style={{
-              background: "var(--color-violet-soft)",
-              color: "var(--color-violet)",
-            }}
+        <div className="flex items-center gap-4">
+          <span
+            className="grid h-[72px] w-[72px] shrink-0 place-items-center rounded-full bg-feature font-display text-[26px] font-extrabold tracking-[-0.03em] text-white"
             aria-hidden="true"
           >
-            {avatarInitial}
+            {avatarInitial || "A"}
+          </span>
+          <div className="flex min-w-0 flex-col gap-0.5">
+            <h1 className="m-0 truncate font-display text-[28px] font-extrabold tracking-[-0.04em] text-ink">
+              {user?.name ?? "Ana"}
+            </h1>
+            <span className="truncate font-sans text-body-sm text-muted">
+              {user?.email} · {user?.isPro ? "Plan Pro" : "Plan gratuito"}
+            </span>
           </div>
-          <p className="font-display font-semibold text-display-md text-deep m-0">
-            {user?.name ?? "Ana"}
-          </p>
-          <p className="font-sans text-caption text-muted m-0">{user?.email}</p>
         </div>
 
-        <section aria-labelledby="profile-conditions">
-          <h2
-            id="profile-conditions"
-            className="font-display font-semibold text-display-sm text-deep m-0 mb-3"
-          >
-            Condiciones
+        <section aria-labelledby="profile-conditions" className={CARD}>
+          <h2 id="profile-conditions" className={CARD_TITLE}>
+            Mis condiciones
           </h2>
           <div
             role="group"
             aria-label="Condiciones alimentarias"
-            className="flex flex-col gap-[10px]"
+            className="flex flex-wrap gap-2"
           >
-            {CONDITIONS.map(({ id, title, subtitle, icon }) => (
-              <SelectableCard
-                key={id}
-                selected={conditions.includes(id)}
-                onClick={() => toggleCondition(id)}
-                title={title}
-                subtitle={subtitle}
-                icon={icon}
-              />
-            ))}
+            {CONDITIONS.map(({ id, label }) => {
+              const active = conditions.includes(id);
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => toggleCondition(id)}
+                  className={`h-10 ${CHIP_BASE} ${active ? CHIP_ON : CHIP_OFF}`}
+                >
+                  {label}
+                </button>
+              );
+            })}
           </div>
+          <span className="font-sans text-label text-muted">
+            Cada escaneo cruza las que tengas activas.
+          </span>
         </section>
 
-        <section aria-labelledby="profile-goal">
+        <section aria-labelledby="profile-triggers" className={CARD}>
+          <h2 id="profile-triggers" className={CARD_TITLE}>
+            Ingredientes que evito
+          </h2>
+
+          {triggerError && (
+            <Alert variant="destructive">
+              {triggerError.fields
+                ? Object.entries(triggerError.fields)
+                    .map(([field, msgs]) => `${field}: ${msgs.join(", ")}`)
+                    .join(" · ")
+                : triggerError.message}
+            </Alert>
+          )}
+
+          {triggers.length > 0 ? (
+            <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
+              {triggers.map((t) => (
+                <li
+                  key={t.id}
+                  title={triggerConditionLabel(t.condition)}
+                  className="inline-flex h-[38px] items-center gap-1.5 rounded-full bg-violet-soft pl-3.5 pr-2 font-sans text-body-sm font-semibold text-accent"
+                >
+                  {t.ingredientName}
+                  <button
+                    type="button"
+                    onClick={() => void removeTrigger(t.id)}
+                    disabled={isRemovingTrigger}
+                    aria-label={`Eliminar ${t.ingredientName}`}
+                    className="grid h-[26px] w-[26px] place-items-center rounded-full bg-white text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50"
+                  >
+                    <X size={14} strokeWidth={2} aria-hidden="true" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="m-0 font-sans text-label text-muted">
+              Sin ingredientes registrados.
+            </p>
+          )}
+
+          {triggerFormOpen ? (
+            <div className="flex flex-col gap-2.5">
+              <Input
+                aria-label="Ingrediente"
+                placeholder="Agregar ingrediente"
+                value={triggerName}
+                onChange={(e) => setTriggerName(e.target.value)}
+                autoComplete="off"
+              />
+              <label className="flex flex-col gap-1.5">
+                <span className="font-sans text-label font-semibold text-ink-2">
+                  Motivo
+                </span>
+                <select
+                  value={triggerCondition}
+                  onChange={(e) =>
+                    setTriggerCondition(e.target.value as TriggerCondition)
+                  }
+                  className="h-12 w-full rounded-input border-2 border-line-strong bg-white px-3 font-sans text-body text-ink outline-none transition-[border-color] duration-150 focus:border-primary"
+                >
+                  <option value="celiac">Celiaquía</option>
+                  <option value="lactose">Intolerancia a la lactosa</option>
+                  <option value="diabetes">Diabetes</option>
+                </select>
+              </label>
+              <div className="flex gap-2">
+                <Button
+                  onClick={handleAddTrigger}
+                  disabled={!triggerName.trim() || isAddingTrigger}
+                  className="flex-1"
+                >
+                  {isAddingTrigger ? "Agregando…" : "Agregar"}
+                </Button>
+                <Button
+                  variant="secondary"
+                  onClick={() => setTriggerFormOpen(false)}
+                  fullWidth={false}
+                  className="flex-1"
+                >
+                  Cancelar
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setTriggerFormOpen(true)}
+              className="flex h-12 items-center justify-center gap-1.5 rounded-full bg-violet-soft font-sans text-body font-semibold text-primary transition-colors duration-150 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              aria-label="Agregar ingrediente a evitar"
+            >
+              <Plus size={16} strokeWidth={2} aria-hidden="true" />
+              Agregar ingrediente
+            </button>
+          )}
+        </section>
+
+        <section
+          aria-labelledby="profile-goal"
+          className="flex flex-col gap-2.5"
+        >
           <h2
             id="profile-goal"
-            className="font-display font-semibold text-display-sm text-deep m-0 mb-3"
+            className="m-0 font-display text-section font-extrabold text-ink"
           >
             Objetivo
           </h2>
           <div
             role="radiogroup"
             aria-label="Objetivo nutricional"
-            className="flex flex-col gap-[10px]"
+            className="flex flex-col gap-2.5"
           >
             {FIT_GOAL_OPTIONS.map(({ code, subtitle }) => (
               <SelectableCard
@@ -373,198 +444,95 @@ export default function ProfilePage() {
           </div>
         </section>
 
-        <section aria-labelledby="profile-triggers">
-          <h2
-            id="profile-triggers"
-            className="font-display font-semibold text-display-sm text-deep m-0 mb-3"
-          >
-            Ingredientes a evitar
-          </h2>
-
-          {triggerError && (
-            <div className="mb-3">
-              <Alert variant="destructive">
-                {triggerError.fields
-                  ? Object.entries(triggerError.fields)
-                      .map(([field, msgs]) => `${field}: ${msgs.join(", ")}`)
-                      .join(" · ")
-                  : triggerError.message}
-              </Alert>
-            </div>
-          )}
-
-          {triggers.length > 0 ? (
-            <ul className="flex flex-col gap-2 p-0 m-0 list-none">
-              {triggers.map((t) => (
-                <li
-                  key={t.id}
-                  className="flex justify-between items-center bg-white rounded-[24px] border-hairline px-4 py-3"
-                >
-                  <div className="min-w-0">
-                    <p className="font-sans font-semibold text-body-sm text-text m-0 truncate">
-                      {t.ingredientName}
-                    </p>
-                    <p className="font-sans text-caption text-muted m-0">
-                      {triggerConditionLabel(t.condition)}
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => void removeTrigger(t.id)}
-                    disabled={isRemovingTrigger}
-                    aria-label={`Eliminar ${t.ingredientName}`}
-                    className="p-2 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-md text-no font-sans font-semibold text-body-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-no disabled:opacity-50"
-                  >
-                    ✕
-                  </button>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="font-sans text-caption text-muted m-0">
-              Sin ingredientes registrados.
-            </p>
-          )}
-
-          {triggerFormOpen ? (
-            <div className="mt-3 flex flex-col gap-2 bg-white rounded-[24px] border-hairline px-4 py-3">
-              <Input
-                label="Ingrediente"
-                placeholder="Ej: Maní, soja, coco"
-                value={triggerName}
-                onChange={(e) => setTriggerName(e.target.value)}
-                autoComplete="off"
-              />
-              <label className="flex flex-col gap-1">
-                <span className="t-micro">Motivo</span>
-                <select
-                  value={triggerCondition}
-                  onChange={(e) =>
-                    setTriggerCondition(e.target.value as TriggerCondition)
-                  }
-                  className="px-2 py-2 rounded-md border-hairline bg-white font-sans text-body-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet"
-                >
-                  <option value="celiac">Celiaquía</option>
-                  <option value="lactose">Intolerancia a la lactosa</option>
-                  <option value="diabetes">Diabetes</option>
-                </select>
-              </label>
-              <div className="flex gap-2">
-                <Button
-                  onClick={handleAddTrigger}
-                  disabled={!triggerName.trim() || isAddingTrigger}
-                  className="flex-1"
-                >
-                  {isAddingTrigger ? "Agregando…" : "Agregar"}
-                </Button>
-                <Button
-                  variant="ghost"
-                  onClick={() => setTriggerFormOpen(false)}
-                  fullWidth={false}
-                  className="flex-1"
-                >
-                  Cancelar
-                </Button>
-              </div>
-            </div>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setTriggerFormOpen(true)}
-              className="mt-3 inline-flex items-center gap-1 px-3 py-2 rounded-md border border-violet text-violet font-sans font-semibold text-body-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet"
-              aria-label="Agregar ingrediente a evitar"
-            >
-              + Agregar ingrediente
-            </button>
-          )}
-        </section>
-
-        <section aria-labelledby="profile-data">
-          <h2
-            id="profile-data"
-            className="font-display font-semibold text-display-sm text-deep m-0 mb-3"
-          >
+        <section aria-labelledby="profile-data" className={CARD}>
+          <h2 id="profile-data" className={CARD_TITLE}>
             Datos físicos
           </h2>
-          <div className="flex flex-col gap-3">
-            <Input
-              label="Edad"
-              type="number"
-              inputMode="numeric"
-              min={10}
-              max={120}
-              value={age}
-              onChange={(e) => {
-                setAge(e.target.value);
-                setSaved(false);
-              }}
-              suffix="años"
-              placeholder="28"
-            />
+          <Input
+            label="Edad"
+            type="number"
+            inputMode="numeric"
+            min={10}
+            max={120}
+            value={age}
+            onChange={(e) => {
+              setAge(e.target.value);
+              setSaved(false);
+            }}
+            suffix="años"
+            placeholder="28"
+          />
 
-            <div>
-              <label className="t-micro mb-1.5 block" htmlFor="profile-weight">
-                Peso
-              </label>
-              <div className="flex items-end gap-2">
-                <div className="flex-1">
-                  <Input
-                    id="profile-weight"
-                    type="number"
-                    inputMode="decimal"
-                    min={0}
-                    value={weight}
-                    onChange={(e) => {
-                      setWeight(e.target.value);
-                      setSaved(false);
-                    }}
-                    placeholder={weightUnit === "kg" ? "62" : "137"}
-                  />
-                </div>
-                <UnitToggle
-                  value={weightUnit}
-                  options={["kg", "lb"]}
-                  onChange={setWeightUnit}
-                  label="Unidad de peso"
+          <div className="flex flex-col gap-1.5">
+            <label
+              className="font-sans text-label font-semibold text-ink-2"
+              htmlFor="profile-weight"
+            >
+              Peso
+            </label>
+            <div className="flex items-center gap-2">
+              <div className="flex-1">
+                <Input
+                  id="profile-weight"
+                  type="number"
+                  inputMode="decimal"
+                  min={0}
+                  value={weight}
+                  onChange={(e) => {
+                    setWeight(e.target.value);
+                    setSaved(false);
+                  }}
+                  placeholder={weightUnit === "kg" ? "62" : "137"}
                 />
               </div>
-            </div>
-
-            <div>
-              <label className="t-micro mb-1.5 block" htmlFor="profile-height">
-                Altura
-              </label>
-              <div className="flex items-end gap-2">
-                <div className="flex-1">
-                  <Input
-                    id="profile-height"
-                    type="number"
-                    inputMode="decimal"
-                    min={0}
-                    value={height}
-                    onChange={(e) => {
-                      setHeight(e.target.value);
-                      setSaved(false);
-                    }}
-                    placeholder={heightUnit === "cm" ? "165" : "1.65"}
-                  />
-                </div>
-                <UnitToggle
-                  value={heightUnit}
-                  options={["cm", "m"]}
-                  onChange={setHeightUnit}
-                  label="Unidad de altura"
-                />
-              </div>
+              <UnitToggle
+                value={weightUnit}
+                options={["kg", "lb"]}
+                onChange={setWeightUnit}
+                label="Unidad de peso"
+              />
             </div>
           </div>
 
-          <fieldset className="border-none p-0 m-0 mt-3">
-            <legend className="t-micro mb-1.5">Nivel de actividad</legend>
+          <div className="flex flex-col gap-1.5">
+            <label
+              className="font-sans text-label font-semibold text-ink-2"
+              htmlFor="profile-height"
+            >
+              Altura
+            </label>
+            <div className="flex items-center gap-2">
+              <div className="flex-1">
+                <Input
+                  id="profile-height"
+                  type="number"
+                  inputMode="decimal"
+                  min={0}
+                  value={height}
+                  onChange={(e) => {
+                    setHeight(e.target.value);
+                    setSaved(false);
+                  }}
+                  placeholder={heightUnit === "cm" ? "165" : "1.65"}
+                />
+              </div>
+              <UnitToggle
+                value={heightUnit}
+                options={["cm", "m"]}
+                onChange={setHeightUnit}
+                label="Unidad de altura"
+              />
+            </div>
+          </div>
+
+          <fieldset className="m-0 flex flex-col gap-2 border-none p-0">
+            <legend className="mb-2 font-sans text-label font-semibold text-ink-2">
+              Nivel de actividad
+            </legend>
             <div
               role="radiogroup"
               aria-label="Nivel de actividad física"
-              className="flex flex-col gap-2"
+              className="flex flex-wrap gap-2"
             >
               {ACTIVITY_OPTIONS.map((code) => {
                 const active = activity === code;
@@ -578,15 +546,9 @@ export default function ProfilePage() {
                       setActivity(code);
                       setSaved(false);
                     }}
-                    className={[
-                      "w-full text-left py-3 px-4 rounded-lg",
-                      "font-sans text-body-sm font-medium cursor-pointer",
-                      "transition-[background,color,border] duration-200",
-                      "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet",
-                      active
-                        ? "bg-violet text-white border-none"
-                        : "bg-white text-text border-hairline",
-                    ].join(" ")}
+                    className={`rounded-input border-2 px-4 py-2.5 text-left font-sans text-[14.5px] font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                      active ? CHIP_ON : CHIP_OFF
+                    }`}
                   >
                     {ACTIVITY_LEVEL_MAP[code] ?? code}
                   </button>
@@ -595,28 +557,27 @@ export default function ProfilePage() {
             </div>
           </fieldset>
         </section>
-      </div>
 
-      <div className="mt-6 px-6 pt-6 pb-2 border-t-hairline flex flex-col gap-2">
-        {saved && <Alert variant="success">Cambios guardados</Alert>}
-        {saveError && <Alert variant="destructive">{saveError}</Alert>}
-        <Button
-          onClick={handleSave}
-          disabled={saving || !isDirty}
-          aria-busy={saving}
-          aria-label="Guardar cambios del perfil"
-        >
-          {saving ? "Guardando…" : "Guardar cambios"}
-        </Button>
-        <button
-          type="button"
-          onClick={handleSignOut}
-          className="flex items-center justify-center gap-2 py-[14px] rounded-lg font-sans font-semibold text-body-sm text-no transition-colors duration-200 hover:bg-no-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-no"
-          aria-label="Cerrar sesión"
-        >
-          <LogOut size={16} strokeWidth={1.8} aria-hidden="true" />
-          Cerrar sesión
-        </button>
+        <div className="flex flex-col gap-2.5">
+          {saved && <Alert variant="success">Cambios guardados</Alert>}
+          {saveError && <Alert variant="destructive">{saveError}</Alert>}
+          <Button
+            onClick={handleSave}
+            disabled={saving || !isDirty}
+            aria-busy={saving}
+            aria-label="Guardar cambios del perfil"
+          >
+            {saving ? "Guardando…" : "Guardar cambios"}
+          </Button>
+          <Button
+            variant="danger-outline"
+            onClick={handleSignOut}
+            aria-label="Cerrar sesión"
+          >
+            Cerrar sesión
+          </Button>
+          <DeleteAccountSection />
+        </div>
       </div>
     </div>
   );

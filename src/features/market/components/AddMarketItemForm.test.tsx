@@ -6,12 +6,12 @@ describe("AddMarketItemForm", () => {
   it("renders input and button", () => {
     render(<AddMarketItemForm onAdd={vi.fn()} />);
     expect(screen.getByPlaceholderText("Nombre del producto")).toBeDefined();
-    expect(screen.getByText("Agregar")).toBeDefined();
+    expect(screen.getByText("Agregar al mercado")).toBeDefined();
   });
 
   it("disables submit when input is empty", () => {
     render(<AddMarketItemForm onAdd={vi.fn()} />);
-    const btn = screen.getByText("Agregar");
+    const btn = screen.getByText("Agregar al mercado");
     expect(btn).toBeDisabled();
   });
 
@@ -19,7 +19,7 @@ describe("AddMarketItemForm", () => {
     render(<AddMarketItemForm onAdd={vi.fn()} />);
     const input = screen.getByPlaceholderText("Nombre del producto");
     fireEvent.change(input, { target: { value: "Tomates" } });
-    const btn = screen.getByText("Agregar");
+    const btn = screen.getByText("Agregar al mercado");
     expect(btn).not.toBeDisabled();
   });
 
@@ -28,7 +28,7 @@ describe("AddMarketItemForm", () => {
     render(<AddMarketItemForm onAdd={onAdd} />);
     const input = screen.getByPlaceholderText("Nombre del producto");
     fireEvent.change(input, { target: { value: "Tomates" } });
-    fireEvent.click(screen.getByText("Agregar"));
+    fireEvent.click(screen.getByText("Agregar al mercado"));
     await waitFor(() => expect(onAdd).toHaveBeenCalledWith("Tomates"));
     expect(input).toHaveValue("");
   });
@@ -38,7 +38,7 @@ describe("AddMarketItemForm", () => {
     render(<AddMarketItemForm onAdd={onAdd} />);
     const input = screen.getByPlaceholderText("Nombre del producto");
     fireEvent.change(input, { target: { value: "   " } });
-    fireEvent.click(screen.getByText("Agregar"));
+    fireEvent.click(screen.getByText("Agregar al mercado"));
     expect(onAdd).not.toHaveBeenCalled();
   });
 });

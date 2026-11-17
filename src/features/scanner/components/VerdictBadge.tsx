@@ -1,98 +1,60 @@
-import { CheckCircle, AlertTriangle, XCircle, HelpCircle } from "lucide-react";
+import type { ScanVerdict } from "@/features/scanner/types/scanner";
 
-import type {
-  ScanRiskLevel,
-  ScanVerdict,
-} from "@/features/scanner/types/scanner";
-
-interface VerdictConfig {
-  bar: string;
-  topBg: string;
-  textColor: string;
+interface VerdictStyle {
+  bg: string;
+  fg: string;
   label: string;
-  Icon: typeof CheckCircle;
+  mark: string;
 }
 
-const VERDICT_CONFIG: Record<ScanVerdict, VerdictConfig> = {
+const VERDICT_STYLE: Record<ScanVerdict, VerdictStyle> = {
   ok: {
-    bar: "#10b981",
-    topBg: "#ecfdf5",
-    textColor: "#047857",
-    label: "Puedes comerlo",
-    Icon: CheckCircle,
+    bg: "var(--color-ok-bg)",
+    fg: "var(--color-ok)",
+    label: "Apto",
+    mark: "✓",
   },
   caution: {
-    bar: "var(--color-honey)",
-    topBg: "var(--color-stone)",
-    textColor: "var(--color-honey)",
-    label: "Tener cuidado",
-    Icon: AlertTriangle,
+    bg: "var(--color-caution-bg)",
+    fg: "var(--color-caution)",
+    label: "Cuidado",
+    mark: "!",
   },
   no: {
-    bar: "#dc2626",
-    topBg: "#fef2f2",
-    textColor: "#b91c1c",
-    label: "No recomendado",
-    Icon: XCircle,
+    bg: "var(--color-no-bg)",
+    fg: "var(--color-no)",
+    label: "No apto",
+    mark: "✕",
   },
   needs_complement: {
-    bar: "var(--color-violet)",
-    topBg: "var(--color-lavender)",
-    textColor: "var(--color-violet)",
-    label: "Requiere complemento",
-    Icon: AlertTriangle,
+    bg: "var(--color-caution-bg)",
+    fg: "var(--color-caution)",
+    label: "Cuidado",
+    mark: "!",
   },
   unknown: {
-    bar: "var(--color-border)",
-    topBg: "var(--color-stone)",
-    textColor: "var(--color-deep)",
-    label: "Sin información suficiente",
-    Icon: HelpCircle,
+    bg: "var(--color-cream-deep)",
+    fg: "var(--color-muted)",
+    label: "Sin datos",
+    mark: "?",
   },
-};
-
-const RISK_LABEL: Record<ScanRiskLevel, string> = {
-  safe: "Seguro",
-  trace_risk: "Trazas posibles",
-  contains: "Contiene",
-  needs_complement: "Requiere complemento",
-  unknown: "Sin determinar",
 };
 
 interface VerdictBadgeProps {
   verdict: ScanVerdict;
-  riskLevel: ScanRiskLevel;
 }
 
-/** Colored bar + status row for a scan verdict. Owns the verdict→style mapping. */
-export function VerdictBadge({ verdict, riskLevel }: VerdictBadgeProps) {
-  const cfg = VERDICT_CONFIG[verdict];
+/** Small state pill (mark + label). Owns the verdict→style mapping. */
+export function VerdictBadge({ verdict }: VerdictBadgeProps) {
+  const cfg = VERDICT_STYLE[verdict];
 
   return (
-    <>
-      <div style={{ height: 4, background: cfg.bar }} role="presentation" />
-      <div
-        className="flex items-center gap-2 px-4 py-3"
-        style={{ background: cfg.topBg }}
-        role="status"
-        aria-live="assertive"
-      >
-        <cfg.Icon
-          size={16}
-          color={cfg.textColor}
-          strokeWidth={1.8}
-          aria-hidden
-        />
-        <p
-          className="font-sans font-semibold text-body-sm tracking-[0.02em] m-0"
-          style={{ color: cfg.textColor }}
-        >
-          {cfg.label}
-        </p>
-        <span className="ml-auto font-sans text-caption text-muted">
-          {RISK_LABEL[riskLevel]}
-        </span>
-      </div>
-    </>
+    <span
+      className="inline-flex items-center gap-1 rounded-full px-3 py-[5px] font-sans text-label font-bold"
+      style={{ background: cfg.bg, color: cfg.fg }}
+    >
+      <span aria-hidden="true">{cfg.mark}</span>
+      {cfg.label}
+    </span>
   );
 }

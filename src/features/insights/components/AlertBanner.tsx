@@ -1,5 +1,3 @@
-import { AlertTriangle, Info } from "lucide-react";
-
 import {
   getAlertColor,
   type SkinAlert,
@@ -10,63 +8,66 @@ interface AlertBannerProps {
   skinAlert?: SkinAlert | null;
 }
 
-const COLOR_CLASSES: Record<ReturnType<typeof getAlertColor>, string> = {
-  red: "bg-red-50 border-red-200 text-red-900",
-  yellow: "bg-cream-warm border-cream-edge text-faint",
-  orange: "bg-orange-50 border-orange-200 text-orange-900",
-  blue: "bg-blue-50 border-blue-200 text-blue-900",
+type Tone = { bg: string; fg: string };
+
+const TONES: Record<ReturnType<typeof getAlertColor>, Tone> = {
+  red: { bg: "bg-no-bg", fg: "text-no" },
+  yellow: { bg: "bg-caution-bg", fg: "text-caution" },
+  orange: { bg: "bg-caution-bg", fg: "text-caution" },
+  blue: { bg: "bg-violet-soft", fg: "text-accent" },
 };
+
+function Mark({ tone }: { tone: Tone }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={`grid h-7 w-7 shrink-0 place-items-center rounded-full bg-white font-sans text-body-sm font-extrabold ${tone.fg}`}
+    >
+      !
+    </span>
+  );
+}
 
 export function AlertBanner({ alerts, skinAlert }: AlertBannerProps) {
   if (alerts.length === 0 && !skinAlert) return null;
 
   return (
     <ul
-      className="flex flex-col gap-2 p-0 m-0 list-none"
+      className="m-0 flex list-none flex-col gap-2 p-0"
       role="region"
       aria-label="Alertas semanales"
     >
       {alerts.map((alert, i) => {
-        const color = getAlertColor(alert);
+        const tone = TONES[getAlertColor(alert)];
         return (
           <li
-            key={`${color}-${i}`}
+            key={`${i}-${alert}`}
             role="alert"
-            className={`flex items-start gap-2 px-3 py-2 rounded-lg border ${COLOR_CLASSES[color]}`}
+            className={`flex items-start gap-3 rounded-select px-4 py-3.5 ${tone.bg}`}
           >
-            <AlertTriangle
-              size={16}
-              strokeWidth={1.8}
-              className="mt-0.5 shrink-0"
-              aria-hidden="true"
-            />
-            <p className="font-sans text-body-sm m-0 leading-[1.4]">{alert}</p>
+            <Mark tone={tone} />
+            <p className="m-0 font-sans text-body-sm text-ink-2">{alert}</p>
           </li>
         );
       })}
       {skinAlert && (
         <li
           role="alert"
-          className={`flex flex-col gap-1 px-3 py-2 rounded-lg border ${COLOR_CLASSES.yellow}`}
+          className={`flex items-start gap-3 rounded-select px-4 py-3.5 ${TONES.yellow.bg}`}
         >
-          <div className="flex items-start gap-2">
-            <Info
-              size={16}
-              strokeWidth={1.8}
-              className="mt-0.5 shrink-0"
-              aria-hidden="true"
-            />
-            <p className="font-sans text-body-sm m-0 leading-[1.4] font-medium">
+          <Mark tone={TONES.yellow} />
+          <div className="flex flex-col gap-1">
+            <p className="m-0 font-sans text-body-sm font-medium text-ink-2">
               {skinAlert.message}
             </p>
+            {skinAlert.topFoods.length > 0 && (
+              <p className="m-0 font-sans text-label text-muted">
+                Alimentos frecuentes esos {skinAlert.daysCount} día
+                {skinAlert.daysCount === 1 ? "" : "s"}:{" "}
+                {skinAlert.topFoods.join(", ")}
+              </p>
+            )}
           </div>
-          {skinAlert.topFoods.length > 0 && (
-            <p className="font-sans text-caption m-0 pl-6">
-              Alimentos frecuentes esos {skinAlert.daysCount} día
-              {skinAlert.daysCount === 1 ? "" : "s"}:{" "}
-              {skinAlert.topFoods.join(", ")}
-            </p>
-          )}
         </li>
       )}
     </ul>

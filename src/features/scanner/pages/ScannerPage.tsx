@@ -1,6 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
-import { History } from "lucide-react";
 
 import { MainLayout } from "@/shared/layout/MainLayout";
 import { Header } from "@/shared/ui";
@@ -14,6 +12,8 @@ import { ScannerEmptyState } from "@/features/scanner/components/ScannerEmptySta
 import { ScannerLoadingState } from "@/features/scanner/components/ScannerLoadingState";
 import { ScannerErrorAlert } from "@/features/scanner/components/ScannerErrorAlert";
 import { ScanResultCard } from "@/features/scanner/components/ScanResultCard";
+import { RecentScans } from "@/features/scanner/components/RecentScans";
+import { useScanHistory } from "@/features/scanner/hooks/useScanHistory";
 
 function errorMessage(err: unknown): string {
   if (isApiError(err)) {
@@ -33,6 +33,7 @@ export default function ScannerPage() {
   usePageTitle("Escáner");
   const user = useAuthStore((s) => s.user);
   const { analyze, result, isPending, error, reset } = useScanner();
+  const { scans: recentScans } = useScanHistory();
   const { isPro, scanLimit, scansUsed, scansRemaining } = useScanQuota();
 
   const cameraRef = useRef<HTMLInputElement>(null);
@@ -47,13 +48,20 @@ export default function ScannerPage() {
     };
   }, [previewUrl]);
 
-  // Free plan hit the daily cap → nudge to Pro.
+  // Free plan hit the monthly cap → nudge to Pro.
   useEffect(() => {
     if (!isPro && isApiError(error) && error.status === 429)
       setShowUpgrade(true);
   }, [error, isPro]);
 
   const atFreeLimit = !isPro && scansRemaining <= 0;
+
+  const conditionNames = [
+    user?.isCeliaca && "Celiaquía",
+    user?.isDiabetica && "Diabetes",
+    user?.isLactosa && "Lactosa",
+  ].filter(Boolean);
+  const greeting = `Hola, ${user?.name ?? "Ana"}`;
 
   const openCamera = () => {
     setClientError(null);
@@ -93,33 +101,15 @@ export default function ScannerPage() {
   return (
     <MainLayout>
       <Header
-        eyebrow={`Hola, ${user?.name ?? "Ana"}`}
-        title="Escanear etiqueta"
+        eyebrow={
+          conditionNames.length > 0
+            ? `${greeting} · ${conditionNames.join(" + ")}`
+            : greeting
+        }
+        title="¿Puedo comer esto?"
       />
 
-      <div className="px-6 pt-5 flex flex-col gap-5">
-        <div
-          className="flex justify-between items-center bg-white rounded-xl border-hairline px-4 py-2"
-          aria-label="Escaneos usados este mes"
-        >
-          <span className="t-micro">
-            {isPro ? "Plan Pro" : "Plan gratuito"}
-          </span>
-          <span className="font-display font-semibold text-body-sm text-deep">
-            {isPro
-              ? "Escaneos ilimitados"
-              : `${scansUsed}/${scanLimit} escaneos usados este mes`}
-          </span>
-        </div>
-
-        <Link
-          to="/scanner/history"
-          className="self-end inline-flex items-center gap-1.5 font-sans text-caption font-semibold text-violet px-2 py-1 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet"
-        >
-          <History size={15} strokeWidth={1.8} aria-hidden="true" />
-          Ver historial
-        </Link>
-
+      <div className="flex flex-col gap-5 px-5 pt-5">
         {/* Camera capture (rear camera on mobile) */}
         <input
           ref={cameraRef}
@@ -146,8 +136,11 @@ export default function ScannerPage() {
             onOpenCamera={openCamera}
             onOpenUpload={openUpload}
             onUpgrade={() => setShowUpgrade(true)}
+            quota={{ isPro, used: scansUsed, limit: scanLimit }}
           />
         )}
+
+        {!result && !isPending && <RecentScans scans={recentScans} />}
 
         {isPending && <ScannerLoadingState />}
 
@@ -155,13 +148,23 @@ export default function ScannerPage() {
           <img
             src={previewUrl}
             alt="Vista previa de la etiqueta"
-            className="rounded-xl border-hairline max-h-60 object-contain bg-white"
+            className="max-h-60 rounded-select border border-line bg-white object-contain"
           />
         )}
 
         {displayError && <ScannerErrorAlert message={displayError} />}
 
-        {result && <ScanResultCard result={result} onRescan={onRescan} />}
+        {result && (
+          <ScanResultCard
+            result={result}
+            onRescan={onRescan}
+            conditions={{
+              celiac: user?.isCeliaca,
+              diabetes: user?.isDiabetica,
+              lactose: user?.isLactosa,
+            }}
+          />
+        )}
       </div>
 
       <UpgradePrompt open={showUpgrade} onClose={() => setShowUpgrade(false)} />

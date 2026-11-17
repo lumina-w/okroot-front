@@ -2,13 +2,15 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Link, useNavigate } from "react-router-dom";
-import { ChevronLeft, ArrowRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
-import { Button, Input, PasswordInput } from "@/shared/ui";
+import { Alert, BackButton, Button, Input, PasswordInput } from "@/shared/ui";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { usePageTitle } from "@/shared/lib/usePageTitle";
 import { isApiError } from "@/shared/api";
 import { GoogleSignInButton } from "@/features/auth/components/GoogleSignInButton";
+import { AppleSignInButton } from "@/features/auth/components/AppleSignInButton";
+import type { AppleCredential } from "@/features/auth/lib/nativeSocialLogin";
 
 const schema = z
   .object({
@@ -30,11 +32,17 @@ export default function RegisterPage() {
   const {
     register: registerUser,
     googleLogin,
+    appleLogin,
     registerMutation,
     googleMutation,
+    appleMutation,
   } = useAuth();
-  const isPending = registerMutation.isPending || googleMutation.isPending;
-  const error = registerMutation.error ?? googleMutation.error;
+  const isPending =
+    registerMutation.isPending ||
+    googleMutation.isPending ||
+    appleMutation.isPending;
+  const error =
+    registerMutation.error ?? googleMutation.error ?? appleMutation.error;
 
   const {
     register,
@@ -76,26 +84,32 @@ export default function RegisterPage() {
     });
   };
 
-  return (
-    <div className="screen min-h-dvh flex flex-col px-6 pt-[60px] pb-8 gap-[22px]">
-      <button
-        type="button"
-        onClick={() => navigate(-1)}
-        className="inline-flex items-center gap-1 font-sans text-body-sm font-medium text-deep self-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet rounded"
-        aria-label="Volver a inicio de sesión"
-      >
-        <ChevronLeft
-          size={16}
-          color="var(--color-deep)"
-          strokeWidth={1.8}
-          aria-hidden="true"
-        />
-        Volver
-      </button>
+  const onAppleCredential = async ({
+    identityToken,
+    nonce,
+    name,
+    authorizationCode,
+  }: AppleCredential) => {
+    const res = await appleLogin({
+      identity_token: identityToken,
+      nonce,
+      name,
+      authorization_code: authorizationCode,
+    });
+    navigate(res.user.onboardingComplete ? "/scanner" : "/onboarding", {
+      replace: true,
+    });
+  };
 
-      <div className="flex flex-col gap-1.5">
-        <h1 className="t-display-xl">Crear cuenta</h1>
-        <p className="t-body-md text-muted m-0">
+  return (
+    <div className="screen flex min-h-dvh flex-col gap-6 px-6 pb-8 pt-[60px]">
+      <BackButton className="self-start" />
+
+      <div className="flex flex-col gap-2.5">
+        <h1 className="m-0 font-display text-title-auth font-extrabold text-ink">
+          Crea tu cuenta.
+        </h1>
+        <p className="m-0 font-sans text-body-lg text-muted">
           Gratis. Sin tarjeta. Sin excusas.
         </p>
       </div>
@@ -115,9 +129,9 @@ export default function RegisterPage() {
           {...register("name")}
         />
         <Input
-          label="Email"
+          label="Correo"
           type="email"
-          placeholder="tu@email.com"
+          placeholder="tu@correo.com"
           autoComplete="email"
           error={errors.email?.message}
           {...register("email")}
@@ -131,44 +145,38 @@ export default function RegisterPage() {
         />
         <PasswordInput
           label="Confirmar contraseña"
-          placeholder="Repetí la contraseña"
+          placeholder="Repite la contraseña"
           autoComplete="new-password"
           error={errors.confirmPassword?.message}
           {...register("confirmPassword")}
         />
 
-        {error && (
-          <div
-            role="alert"
-            className="text-body-sm text-red-700 bg-red-50 border border-red-200 rounded-md px-3 py-2"
-          >
-            {error.message}
-          </div>
-        )}
-
-        <div className="h-1" aria-hidden="true" />
+        {error && <Alert variant="destructive">{error.message}</Alert>}
 
         <Button
           type="submit"
+          size="lg"
+          className="mt-2"
           disabled={isPending}
           aria-busy={isPending}
-          icon={
-            <ArrowRight
-              size={16}
-              color="var(--color-cream)"
-              strokeWidth={1.8}
-            />
-          }
+          icon={<ArrowRight size={18} strokeWidth={1.8} />}
+          iconPosition="end"
         >
           {isPending ? "Creando cuenta…" : "Crear cuenta y continuar"}
         </Button>
 
-        <div className="flex items-center gap-3 my-2" aria-hidden="true">
-          <div className="flex-1 h-[0.5px] bg-border" />
-          <span className="t-micro">o</span>
-          <div className="flex-1 h-[0.5px] bg-border" />
+        <div className="my-1 flex items-center gap-3" aria-hidden="true">
+          <div className="h-px flex-1 bg-line" />
+          <span className="font-sans text-micro font-semibold uppercase leading-none tracking-[0.08em] text-muted">
+            o
+          </span>
+          <div className="h-px flex-1 bg-line" />
         </div>
 
+        <AppleSignInButton
+          onCredential={onAppleCredential}
+          disabled={isPending}
+        />
         <GoogleSignInButton
           onCredential={onGoogleCredential}
           disabled={isPending}
@@ -176,18 +184,18 @@ export default function RegisterPage() {
       </form>
 
       <div className="flex-1" aria-hidden="true" />
-      <p className="font-sans text-caption text-muted text-center m-0">
-        Al crear cuenta aceptas los{" "}
+      <p className="m-0 text-center font-sans text-label text-muted">
+        Al crear tu cuenta aceptas los{" "}
         <Link
           to="/terms"
-          className="text-violet font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet rounded"
+          className="rounded font-semibold text-primary hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
           términos
         </Link>{" "}
         y la{" "}
         <Link
           to="/privacy"
-          className="text-violet font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet rounded"
+          className="rounded font-semibold text-primary hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
           política de privacidad
         </Link>

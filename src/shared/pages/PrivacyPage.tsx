@@ -4,7 +4,7 @@ import { usePageTitle } from "@/shared/lib/usePageTitle";
 export default function PrivacyPage() {
   usePageTitle("Política de privacidad");
   return (
-    <div className="screen min-h-dvh bg-cream banner-pt">
+    <div className="screen min-h-dvh bg-cream banner-pt pb-[120px]">
       <div className="sticky banner-top z-20 bg-cream px-6 py-4 flex items-center gap-3 border-b-hairline">
         <BackButton label="Volver" />
         <h1 className="font-display font-semibold text-display-sm text-deep m-0">

@@ -1,24 +1,17 @@
 import { useState } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { CheckCircle } from "lucide-react";
+import { Check } from "lucide-react";
 
-import {
-  Alert,
-  BackButton,
-  BrandMark,
-  Button,
-  Input,
-  PasswordInput,
-} from "@/shared/ui";
+import { Alert, BackButton, Button, Input, PasswordInput } from "@/shared/ui";
 import { usePageTitle } from "@/shared/lib/usePageTitle";
 import { authApi } from "@/features/auth/api/authApi";
 import { isApiError } from "@/shared/api";
 
 const requestSchema = z.object({
-  email: z.string().email("Ingresá un email válido"),
+  email: z.string().email("Ingresa un email válido"),
 });
 
 const confirmSchema = z
@@ -91,34 +84,41 @@ export default function ResetPasswordPage() {
     }
   };
 
-  return (
-    <div className="screen min-h-dvh bg-cream flex flex-col px-6 pt-14 pb-10">
-      <div className="mb-6">
-        <BackButton to="/login" label="Volver al inicio" />
-      </div>
+  const H1 = "m-0 font-display text-title-auth font-extrabold text-ink";
+  const LEAD = "m-0 font-sans text-body-lg text-muted";
+  const OkCircle = (
+    <span
+      className="grid h-[72px] w-[72px] place-items-center rounded-full bg-ok-bg text-ok"
+      aria-hidden="true"
+    >
+      <Check size={34} strokeWidth={2} />
+    </span>
+  );
 
-      <BrandMark size={36} className="mb-8" />
+  return (
+    <div className="screen flex min-h-dvh flex-col gap-6 px-6 pb-8 pt-[60px]">
+      <BackButton to="/login" label="Volver" className="self-start" />
 
       {hasIncompleteLink ? (
         <div className="flex flex-col gap-5">
           <Alert>El enlace de recuperación está incompleto.</Alert>
-          <Button onClick={() => navigate("/reset-password")}>
+          <Button size="lg" onClick={() => navigate("/reset-password")}>
             Solicitar otro enlace
           </Button>
         </div>
       ) : isConfirming && !resetComplete ? (
-        <>
-          <div className="mb-6">
-            <h1 className="t-display-lg mb-2">Creá una contraseña nueva</h1>
-            <p className="m-0 font-sans text-body-md text-muted">
-              Usá al menos 8 caracteres y guardala en un lugar seguro.
+        <div className="flex flex-col gap-6">
+          <div className="flex flex-col gap-2.5">
+            <h1 className={H1}>Crea una contraseña nueva.</h1>
+            <p className={LEAD}>
+              Usa al menos 8 caracteres y guárdala en un lugar seguro.
             </p>
           </div>
 
           <form
             onSubmit={handleConfirmSubmit(onConfirm)}
             noValidate
-            className="flex flex-col gap-4"
+            className="flex flex-col gap-3.5"
             aria-label="Formulario para crear una contraseña nueva"
           >
             <PasswordInput
@@ -130,7 +130,7 @@ export default function ResetPasswordPage() {
             />
             <PasswordInput
               label="Confirmar contraseña"
-              placeholder="Repetí la contraseña"
+              placeholder="Repite la contraseña"
               autoComplete="new-password"
               error={confirmErrors.confirmPassword?.message}
               {...registerConfirm("confirmPassword")}
@@ -138,56 +138,53 @@ export default function ResetPasswordPage() {
             {serverError ? <Alert>{serverError}</Alert> : null}
             <Button
               type="submit"
+              size="lg"
+              className="mt-2"
               disabled={isConfirmingRequest}
               aria-busy={isConfirmingRequest}
             >
               {isConfirmingRequest ? "Guardando…" : "Guardar contraseña"}
             </Button>
           </form>
-        </>
+        </div>
       ) : resetComplete ? (
         <div
-          className="flex flex-col items-center gap-4 pt-4 text-center"
+          className="flex animate-verdict-in flex-col gap-5"
           role="status"
           aria-live="polite"
         >
-          <div className="grid h-16 w-16 place-items-center rounded-full bg-ok-bg">
-            <CheckCircle size={32} color="var(--color-ok)" strokeWidth={1.8} />
-          </div>
-          <div>
-            <h1 className="t-display-lg mb-2">Contraseña actualizada</h1>
-            <p className="m-0 font-sans text-body-md text-muted">
-              Ya podés iniciar sesión con tu contraseña nueva.
+          {OkCircle}
+          <div className="flex flex-col gap-2.5">
+            <h1 className={H1}>Contraseña actualizada.</h1>
+            <p className={LEAD}>
+              Ya puedes iniciar sesión con tu contraseña nueva.
             </p>
           </div>
-          <Button onClick={() => navigate("/login")}>
+          <Button size="lg" onClick={() => navigate("/login")}>
             Iniciar sesión
           </Button>
         </div>
       ) : !sent ? (
-        <>
-          <div className="mb-6">
-            <h1 className="font-display font-semibold text-display-lg text-deep m-0 mb-2 leading-[1.15]">
-              Recuperar contraseña
-            </h1>
-            <p className="font-sans text-body-md text-muted m-0">
-              Ingresá tu email y te enviamos un enlace para restablecer tu
-              contraseña.
+        <div className="flex flex-col gap-6">
+          <div className="flex flex-col gap-2.5">
+            <h1 className={H1}>Recupera tu contraseña.</h1>
+            <p className={LEAD}>
+              Escribe tu correo y te enviamos un enlace para crear una nueva.
             </p>
           </div>
 
           <form
             onSubmit={handleRequestSubmit(onRequest)}
             noValidate
-            className="flex flex-col gap-4"
+            className="flex flex-col gap-6"
             aria-label="Formulario de recuperación de contraseña"
           >
             <Input
-              label="Email"
+              label="Correo"
               type="email"
               inputMode="email"
               autoComplete="email"
-              placeholder="vos@ejemplo.com"
+              placeholder="tu@correo.com"
               error={requestErrors.email?.message}
               {...registerRequest("email")}
             />
@@ -196,41 +193,36 @@ export default function ResetPasswordPage() {
 
             <Button
               type="submit"
+              size="lg"
               disabled={isRequesting}
               aria-busy={isRequesting}
             >
               {isRequesting ? "Enviando…" : "Enviar enlace"}
             </Button>
           </form>
-        </>
+        </div>
       ) : (
         <div
-          className="flex flex-col items-center text-center gap-4 pt-4"
+          className="flex animate-verdict-in flex-col gap-5"
           role="status"
           aria-live="polite"
         >
-          <div
-            className="w-16 h-16 rounded-full bg-ok-bg grid place-items-center"
-            aria-hidden="true"
-          >
-            <CheckCircle size={32} color="var(--color-ok)" strokeWidth={1.8} />
-          </div>
-          <div>
-            <h1 className="font-display font-semibold text-display-lg text-deep m-0 mb-2 leading-[1.15]">
-              Revisa tu email
-            </h1>
-            <p className="font-sans text-body-md text-muted m-0">
+          {OkCircle}
+          <div className="flex flex-col gap-2.5">
+            <h1 className={H1}>Revisa tu correo.</h1>
+            <p className={LEAD}>
               Enviamos un enlace a{" "}
-              <strong className="font-semibold text-text">{sentEmail}</strong>.
-              Si no lo encuentras, revisa la carpeta de spam.
+              <strong className="font-semibold text-ink">{sentEmail}</strong>.
+              Si no lo ves, revisa la carpeta de spam.
             </p>
           </div>
-          <Link
-            to="/login"
-            className="font-sans font-semibold text-body-sm text-violet focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet rounded"
+          <Button
+            variant="secondary"
+            size="lg"
+            onClick={() => navigate("/login")}
           >
             Volver al inicio de sesión
-          </Link>
+          </Button>
         </div>
       )}
     </div>

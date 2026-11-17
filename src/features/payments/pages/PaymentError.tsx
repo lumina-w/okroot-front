@@ -1,8 +1,8 @@
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { XCircle } from "lucide-react";
+import { X } from "lucide-react";
 
 import { MainLayout } from "@/shared/layout/MainLayout";
-import { Header, Button } from "@/shared/ui";
+import { Button } from "@/shared/ui";
 import { usePageTitle } from "@/shared/lib/usePageTitle";
 
 const REASON_MESSAGE: Record<string, string> = {
@@ -23,31 +23,31 @@ export default function PaymentError() {
 
   return (
     <MainLayout>
-      <Header eyebrow="Pago" title="No completado" />
-
-      <div className="flex flex-col items-center gap-5 px-6 pt-10 text-center">
-        <span className="flex h-16 w-16 items-center justify-center rounded-full bg-no-bg">
-          <XCircle
-            size={36}
-            strokeWidth={1.8}
-            className="text-no-text"
-            aria-hidden="true"
-          />
+      <div className="flex flex-col items-center gap-5 px-6 pb-6 pt-16 text-center">
+        <span
+          className="grid h-20 w-20 place-items-center rounded-full bg-no-bg text-no"
+          aria-hidden="true"
+        >
+          <X size={34} strokeWidth={2.2} />
         </span>
-        <div role="alert">
-          <h2 className="m-0 font-display text-display-md font-bold text-deep">
-            Pago no completado
-          </h2>
-          <p className="mt-2 mb-0 max-w-[32ch] font-sans text-body-sm text-muted">
+        <div role="alert" className="flex flex-col items-center gap-5">
+          <h1 className="m-0 font-display text-title font-extrabold text-ink">
+            Pago no completado.
+          </h1>
+          <p className="m-0 max-w-[30ch] font-sans text-body text-muted">
             {message}
           </p>
         </div>
 
-        <div className="flex w-full max-w-sm flex-col gap-2">
-          <Button variant="primary" onClick={() => navigate("/upgrade")}>
+        <div className="flex w-full flex-col gap-2.5">
+          <Button size="lg" onClick={() => navigate("/upgrade")}>
             Intentar de nuevo
           </Button>
-          <Button variant="ghost" onClick={() => navigate("/diary")}>
+          <Button
+            size="lg"
+            variant="secondary"
+            onClick={() => navigate("/diary")}
+          >
             Volver al diario
           </Button>
         </div>
