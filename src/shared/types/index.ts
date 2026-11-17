@@ -1,4 +1,4 @@
-// Root — Domain types (v1.0 · Lúmina W)
+// OKroot — Domain types (v1.0 · Lúmina W)
 
 /* ── Shared ─────────────────────────────────────────────── */
 
@@ -44,14 +44,23 @@ export interface User {
   isPro?: boolean;
   preferLocalIngredients?: boolean;
   onboardingComplete?: boolean;
+  /** False for Google/Apple accounts until they create a password. */
+  hasPassword?: boolean;
   dateJoined?: Date;
+  /** Optional: absent on a user persisted before the backend started sending it. */
+  freeMonthlyScanLimit?: number;
 }
 
 /* ── Scanner ────────────────────────────────────────────── */
 
-export type Verdict = "ok" | "caution" | "no" | "unknown";
+export type Verdict = "ok" | "caution" | "no" | "needs_complement" | "unknown";
 
-export type RiskLevel = "safe" | "trace_risk" | "contains" | "unknown";
+export type RiskLevel =
+  | "safe"
+  | "trace_risk"
+  | "contains"
+  | "needs_complement"
+  | "unknown";
 
 export interface ScanResult {
   id: number;
@@ -266,4 +275,3 @@ export interface OnboardingData {
   height: number;
   activityLevel: ActivityLevel;
 }
-

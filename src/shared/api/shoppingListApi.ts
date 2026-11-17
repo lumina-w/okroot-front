@@ -1,4 +1,4 @@
-import { request } from "@/shared/api/client";
+import { request, unwrapData } from "@/shared/api/client";
 import { apiRoutes } from "@/shared/api/routes";
 
 /* ── Backend shapes (snake_case) ────────────────────────────── */
@@ -69,7 +69,9 @@ export function mapShoppingList(b: ShoppingListBackend): ShoppingList {
   };
 }
 
-export function mapShoppingListItem(b: ShoppingListItemBackend): ShoppingListItem {
+export function mapShoppingListItem(
+  b: ShoppingListItemBackend,
+): ShoppingListItem {
   return {
     id: b.id,
     name: b.name,
@@ -84,12 +86,14 @@ export function mapShoppingListItem(b: ShoppingListItemBackend): ShoppingListIte
 
 export const shoppingListApi = {
   getShoppingList(): Promise<ShoppingList> {
-    return request<ShoppingListBackend>(apiRoutes.recipes.shoppingList).then(
-      mapShoppingList,
+    return request<unknown>(apiRoutes.recipes.shoppingList).then((r) =>
+      mapShoppingList(unwrapData<ShoppingListBackend>(r)),
     );
   },
 
-  addShoppingItem(payload: AddShoppingListItemPayload): Promise<ShoppingListItem> {
+  addShoppingItem(
+    payload: AddShoppingListItemPayload,
+  ): Promise<ShoppingListItem> {
     return request<{ data: ShoppingListItemBackend }>(
       apiRoutes.recipes.shoppingItems,
       { method: "POST", body: payload },

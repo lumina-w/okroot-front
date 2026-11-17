@@ -1,7 +1,7 @@
 #!/bin/bash
 # CORS verification script
 ORIGIN="http://localhost:5173"
-BACKEND="https://root-api.wavival.dev"
+BACKEND="https://app.okroot.co"
 
 echo "Testing preflight OPTIONS to $BACKEND/api/auth/login/"
 echo "From origin: $ORIGIN"

@@ -4,8 +4,8 @@ import { usePageTitle } from "@/shared/lib/usePageTitle";
 export default function PrivacyPage() {
   usePageTitle("Política de privacidad");
   return (
-    <div className="screen min-h-dvh bg-cream banner-pt">
-      <div className="sticky banner-top z-20 bg-lavender/95 px-6 py-4 flex items-center gap-3 border-b-hairline">
+    <div className="screen min-h-dvh bg-cream banner-pt pb-[120px]">
+      <div className="sticky banner-top z-20 bg-cream px-6 py-4 flex items-center gap-3 border-b-hairline">
         <BackButton label="Volver" />
         <h1 className="font-display font-semibold text-display-sm text-deep m-0">
           Política de privacidad
@@ -28,10 +28,10 @@ export default function PrivacyPage() {
             1. Información que recopilamos
           </h2>
           <p className="m-0">
-            Recopilamos datos que nos proporcionas directamente: email,
-            nombre, condiciones alimentarias, objetivo nutricional y datos
-            físicos (edad, peso, altura, nivel de actividad). También
-            recopilamos datos de uso generados al interactuar con la app.
+            Recopilamos datos que nos proporcionas directamente: email, nombre,
+            condiciones alimentarias, objetivo nutricional y datos físicos
+            (edad, peso, altura, nivel de actividad). También recopilamos datos
+            de uso generados al interactuar con la app.
           </p>
         </section>
 
@@ -109,7 +109,7 @@ export default function PrivacyPage() {
             6. Cookies y almacenamiento local
           </h2>
           <p className="m-0">
-            Root usa almacenamiento local (IndexedDB/localStorage) en tu
+            OKroot usa almacenamiento local (IndexedDB/localStorage) en tu
             dispositivo para guardar tu diario y preferencias. No usamos cookies
             de seguimiento de terceros.
           </p>
@@ -123,8 +123,8 @@ export default function PrivacyPage() {
             7. Menores de edad
           </h2>
           <p className="m-0">
-            Root no está dirigido a personas menores de 13 años. Si eres menor de
-            esa edad, por favor no uses la aplicación.
+            OKroot no está dirigido a personas menores de 13 años. Si eres menor
+            de esa edad, por favor no uses la aplicación.
           </p>
         </section>
 

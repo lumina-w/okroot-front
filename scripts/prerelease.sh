@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Pre-release gate. Runs the same checks Netlify will run on deploy,
+# Pre-release gate. Runs the same checks as the production workflow,
 # plus a bundle-size sanity check.
 #
 # Usage:  pnpm prerelease

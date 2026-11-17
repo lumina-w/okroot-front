@@ -6,7 +6,7 @@ const MercadoPage = lazy(() => import("./pages/MercadoPage"));
 
 export const marketRoutes: RouteObject[] = [
   {
-    path: "/mercado",
+    path: "/market",
     element: (
       <ProtectedRoute>
         <MercadoPage />

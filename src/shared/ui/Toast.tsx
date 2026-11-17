@@ -10,26 +10,16 @@ export interface ToastMessage {
 
 interface ToastProps extends ToastMessage {
   onDismiss: () => void;
-  /** Auto-dismiss delay in ms (default 3000). */
+  /** Auto-dismiss delay in ms (default 2200). */
   duration?: number;
 }
 
-const VARIANT_CLASSES: Record<ToastVariant, string> = {
-  success: "bg-ok-bg text-ok-text border-ok-text/20",
-  error: "bg-no-bg text-no-text border-no-text/20",
-  info: "bg-deep text-cream border-transparent",
-};
-
 /**
- * Transient feedback pinned near the bottom of the app column. Auto-dismisses
- * and is dismissible. On-brand (Root tokens) — no shadcn.
+ * Transient feedback: an `ink` pill centered above the nav. Auto-dismisses
+ * and is dismissible. `variant` is kept for API compatibility; the design
+ * uses a single style.
  */
-export function Toast({
-  message,
-  variant = "info",
-  onDismiss,
-  duration = 3000,
-}: ToastProps) {
+export function Toast({ message, onDismiss, duration = 2200 }: ToastProps) {
   useEffect(() => {
     const t = setTimeout(onDismiss, duration);
     return () => clearTimeout(t);
@@ -45,10 +35,9 @@ export function Toast({
         type="button"
         onClick={onDismiss}
         className={cn(
-          "w-full rounded-xl border px-4 py-3 text-left",
-          "font-sans text-body-sm font-medium",
-          "animate-slide-up focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet",
-          VARIANT_CLASSES[variant],
+          "rounded-full bg-ink px-[18px] py-3 text-center",
+          "font-sans text-body-sm font-medium text-[#f2f2f2]",
+          "animate-fade-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
         )}
       >
         {message}

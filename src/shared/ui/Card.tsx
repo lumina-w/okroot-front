@@ -14,7 +14,7 @@ interface CardProps {
 export function Card({
   children,
   className,
-  padding = "p-4",
+  padding = "p-5",
   onClick,
   as: Tag = "div",
   "aria-label": ariaLabel,
@@ -28,7 +28,7 @@ export function Card({
       aria-labelledby={ariaLabelledBy}
       role={role}
       className={cn(
-        "bg-white rounded-xl border-hairline",
+        "bg-white rounded-card border-hairline",
         padding,
         onClick &&
           "cursor-pointer active:scale-[0.99] transition-transform duration-[150ms]",

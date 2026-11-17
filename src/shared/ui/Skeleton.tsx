@@ -13,7 +13,7 @@ export function Skeleton({ className, ...props }: SkeletonProps) {
   return (
     <div
       aria-hidden="true"
-      className={cn("animate-skeleton bg-mist rounded-lg", className)}
+      className={cn("animate-skeleton bg-violet-mist rounded-lg", className)}
       {...props}
     />
   );
@@ -39,10 +39,10 @@ export function SkeletonText({
   );
 }
 
-/** White card shell with skeleton content inside — matches Root's Card. */
+/** White card shell with skeleton content inside — matches OKroot's Card. */
 export function SkeletonCard({ className }: { className?: string }) {
   return (
-    <div className={cn("bg-white rounded-xl border-hairline p-4", className)}>
+    <div className={cn("bg-white rounded-card border-hairline p-5", className)}>
       <Skeleton className="h-3 w-1/3 mb-3" />
       <Skeleton className="h-6 w-1/2 mb-2" />
       <Skeleton className="h-3 w-2/3" />

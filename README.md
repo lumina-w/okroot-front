@@ -1,15 +1,15 @@
 <h1 align="left">
   <img src="assets/icon.png" width="32px" valign="middle">
-  Root • UI
+  OKroot • UI
 </h1>
 
 ![Main banner](assets/banner-main.png)
 
-> Root is a production-grade React PWA for personalized nutrition, built for people with celiac disease, diabetes, and lactose intolerance in LATAM. Scan any food label for an instant, profile-aware verdict, keep an offline-first food diary, browse recipes you can actually eat, and track weekly insights, all behind JWT authentication. Deploys to Netlify in one push.
+> OKroot is a production-grade React PWA for personalized nutrition, built for people with celiac disease, diabetes, and lactose intolerance in LATAM. Scan any food label for an instant, profile-aware verdict, keep an offline-first food diary, browse recipes you can actually eat, and track weekly insights, all behind JWT authentication. Deploys as an immutable Docker image to Hostinger.
 
-[![Live Demo](https://img.shields.io/badge/Live_Demo-wavival.dev/root/login-407bff?style=for-the-badge&logo=netlify&logoColor=white)](https://wavival.dev/root/login)
-[![API Docs](https://img.shields.io/badge/API_Docs-root--api.wavival.dev-407bff?style=for-the-badge&logo=swagger&logoColor=white)](https://root-api.wavival.dev/api/docs/)
-[![Backend Repo](https://img.shields.io/badge/Backend_Repo-root--api-407bff?style=for-the-badge&logo=github&logoColor=white)](https://github.com/wavival/root-api)
+[![Live Demo](https://img.shields.io/badge/Live_Demo-app.okroot.co-407bff?style=for-the-badge&logo=docker&logoColor=white)](https://app.okroot.co/login)
+[![API Docs](https://img.shields.io/badge/API_Docs-app.okroot.co-407bff?style=for-the-badge&logo=swagger&logoColor=white)](https://app.okroot.co/api/schema/swagger/)
+[![Backend Repo](https://img.shields.io/badge/Backend_Repo-okroot--back-407bff?style=for-the-badge&logo=github&logoColor=white)](https://github.com/lumina-w/okroot-back)
 
 ## Table of contents
 
@@ -21,8 +21,9 @@
   - [Auth flow](#auth-flow)
   - [Offline & sync](#offline--sync)
   - [Code splitting](#code-splitting)
+- [Native app (Android / iOS)](#native-app-android--ios)
 - [Testing](#testing)
-- [Deploying to Netlify](#deploying-to-netlify)
+- [Deploying to Hostinger](#deploying-to-hostinger)
   - [One-time setup](#one-time-setup)
   - [What's already in the repo](#whats-already-in-the-repo)
   - [CSP](#csp)
@@ -32,7 +33,12 @@
 - [License](#license)
 - [Contact](#contact)
 
-Related docs: [AGENTS.md](./AGENTS.md) · design system in [.claude/skills/root-design](./.claude/skills/root-design)
+Related docs: [AGENTS.md](./AGENTS.md) · design system in [docs/DESIGN-SYSTEM.md](./docs/DESIGN-SYSTEM.md)
+
+The visual source of truth is the `okroot-page` landing project. The app reuses
+its exact brand palette and the same variable WOFF2 builds of Bricolage
+Grotesque (display) and Plus Jakarta Sans (body), self-hosted from
+`public/fonts/` with metric-adjusted fallbacks.
 
 ## Stack
 
@@ -48,19 +54,20 @@ Related docs: [AGENTS.md](./AGENTS.md) · design system in [.claude/skills/root-
 | Icons       | lucide-react (stroke 1.8)                                   |
 | Tests       | Vitest + Testing Library + MSW (happy-dom)                  |
 | CI          | GitHub Actions: lint → typecheck → test → build             |
-| Hosting     | Netlify (SPA fallback + immutable asset cache + CSP)        |
+| Hosting     | Hostinger VPS, Docker, Nginx and GHCR                       |
+| Native      | Capacitor 8 (Android + iOS shell of the same bundle)       |
 
 ## Local setup
 
 ```bash
-git clone git@github.com:wavival/root-web.git
-cd root-web
+git clone git@github.com:lumina-w/okroot-front.git
+cd okroot-front
 pnpm install
 cp .env.example .env.local       # point VITE_API_BASE_URL at your backend
-pnpm dev                         # http://localhost:5173/root/
+pnpm dev                         # http://localhost:5173/
 ```
 
-Node ≥ 20, pnpm ≥ 9. `vite.config.ts` pins `base: "/root/"`, so dev and prod both serve the SPA under the `/root/` subpath (matches `wavival.dev/root`).
+Node ≥ 20, pnpm ≥ 9. `vite.config.ts` pins `base: "/"`, so every app route lives directly under `app.okroot.co`.
 
 The backend must be running and CORS-permissive to the dev origin.
 
@@ -69,8 +76,10 @@ The backend must be running and CORS-permissive to the dev origin.
 | Script               | What it does                                          |
 | -------------------- | ----------------------------------------------------- |
 | `pnpm dev`           | Vite dev server with HMR                              |
-| `pnpm build`         | `tsc --noEmit` (app project) + `vite build` → `dist/root` |
+| `pnpm build`         | `tsc --noEmit` (app project) + `vite build` → `dist` |
 | `pnpm preview`       | Serve the production build locally                    |
+| `pnpm build:native`  | Same as `build` in Vite mode `native` (no service worker) |
+| `pnpm cap:sync`      | `build:native` + `cap sync` into `android/` and `ios/` |
 | `pnpm lint`          | ESLint, zero-warnings target                          |
 | `pnpm typecheck`     | `tsc --noEmit -p tsconfig.app.json`                   |
 | `pnpm test`          | Vitest one-shot run                                   |
@@ -81,14 +90,16 @@ The backend must be running and CORS-permissive to the dev origin.
 
 ## Environment variables
 
-All client-exposed vars must be `VITE_`-prefixed (Vite-enforced). `VITE_API_BASE_URL` already includes the `/api` suffix; the API client appends paths like `/auth/login/` and `/scanner/analyze/` directly to it. In dev it falls back to `http://localhost:8000/api`; in production it's set by Netlify.
+All client-exposed vars must be `VITE_`-prefixed (Vite-enforced). `VITE_API_BASE_URL` already includes the `/api` suffix; the API client appends paths like `/auth/login/` and `/scanner/analyze/` directly to it. In dev it falls back to `http://localhost:8000/api`; in production it is passed to the Docker build by GitHub Actions.
 
 | Variable                        | Required | Example                              | Notes                                                          |
 | ------------------------------- | -------- | ------------------------------------ | -------------------------------------------------------------- |
-| `VITE_API_BASE_URL`             | Prod     | `https://root-api.wavival.dev/api`   | Backend base URL (with `/api`). Dev falls back to localhost.   |
+| `VITE_API_BASE_URL`             | Prod     | `https://app.okroot.co/api`   | Backend base URL (with `/api`). Dev falls back to localhost.   |
+| `VITE_GOOGLE_CLIENT_ID`         | Google auth | Google Web client ID              | Public OAuth client ID shared with the backend. Authorize `http://localhost:5173` locally and the production app origin before deployment. |
+| `VITE_GOOGLE_IOS_CLIENT_ID`     | iOS app  | Google iOS client ID                 | Native iOS build only (`.env.native`). Also listed in the backend `GOOGLE_NATIVE_CLIENT_IDS`. |
 | `VITE_AUTH_STORAGE_KEY`         | No       | `root.auth`                          | Storage namespace for the persisted session. Default baked in. |
 | `VITE_TOKEN_REFRESH_BUFFER_SEC` | No       | `300`                                | Seconds before token expiry to trigger a silent refresh.       |
-| `VITE_APP_ENV`                  | No       | `production`                         | Build-context label set by Netlify; not read by app code.      |
+| `VITE_APP_ENV`                  | No       | `production`                         | Build-context label set by CI; not read by app code.           |
 
 Copy `.env.example` to `.env.local` for local overrides.
 
@@ -125,10 +136,12 @@ Path alias: `@/*` → `src/*`.
 
 ### Auth flow
 
-1. `POST /auth/login/` returns `{ access, refresh, user }`.
-2. Tokens are persisted under `VITE_AUTH_STORAGE_KEY`; the `request()` wrapper injects `Authorization: Bearer` on every call.
+1. `POST /auth/login/`, `POST /auth/google/` or (iOS app) `POST /auth/apple/` returns `{ access, refresh, user }`.
+2. Tokens are persisted under `VITE_AUTH_STORAGE_KEY` (localStorage on the web, Keychain/Keystore in the native app); the `request()` wrapper injects `Authorization: Bearer` on every call.
 3. On `401`, the wrapper calls `POST /auth/refresh/` **once** (deduped via an in-flight promise) and retries the original request. A configurable buffer (`VITE_TOKEN_REFRESH_BUFFER_SEC`) also triggers a silent refresh before expiry.
 4. Refresh failure clears the session, which drives `ProtectedRoute` to redirect to `/login`.
+5. Google/Apple accounts start without a password (`user.hasPassword === false`). `ProtectedRoute` sends them to `/set-password` (`POST /auth/set-password/`) before any other screen, new or existing users alike.
+6. Account deletion lives in Perfil → "Eliminar cuenta": `POST /auth/delete-account/` with the password. The backend ends every session and purges the account after 30 days; signing in again before that cancels it. The login screen shows the deletion date.
 
 ### Offline & sync
 
@@ -138,51 +151,108 @@ Mutations made without connectivity are queued in IndexedDB (Dexie, single insta
 
 Each feature `React.lazy`-loads its pages inside its `routes.tsx`; `app/App.tsx` composes the route arrays with the `useRoutes` hook, all under a single `<Suspense>`. Vite splits vendor code automatically, so a route's first paint only pulls the chunks it needs.
 
+## Native app (Android / iOS)
+
+The same bundle ships as a native app through **Capacitor 8** (`capacitor.config.ts`,
+app ID `co.okroot.app`). The generated projects live in `android/` and `ios/` and
+are committed; their copied web assets (`public/`) are not.
+
+```bash
+pnpm cap:sync            # build:native + copy dist/ and plugins into android/ and ios/
+pnpm exec cap open android   # Android Studio
+pnpm exec cap open ios       # Xcode (macOS only)
+```
+
+How it differs from the web build:
+
+- **Build mode.** `pnpm build:native` runs `vite build --mode native`: no service
+  worker or web manifest (assets are local; updates ship through the stores).
+  Env vars for it go in `.env.native`.
+- **Session storage.** The auth session lives in the iOS Keychain / Android
+  Keystore (`capacitor-secure-storage-plugin`, `@/shared/lib/secureStorage`), not
+  in `localStorage`. `main.tsx` awaits `hydrateAuth()` before the first render.
+- **Sign-in.** Google's web button does not work inside a WebView, so the app
+  uses the OS SDKs (`@capgo/capacitor-social-login`, lazy-loaded from
+  `features/auth/lib/`). iOS also shows "Continuar con Apple"
+  (`POST /auth/apple/`), required by App Store guideline 4.8 when Google
+  sign-in is offered.
+- **No purchases.** Pro is sold on the web only. `purchasesEnabled()`
+  (`@/shared/lib/platform`) is `false` in the app: no Pro tab, ProBanner,
+  checkout or upgrade CTAs, and `/upgrade` + `/payments/*` redirect to `/scanner`.
+  Pro status is still read from the backend and honored.
+- **Links.** `app.okroot.co` links (email confirmation, password reset) open in
+  the app through Universal Links / App Links (`NativeDeepLinkHandler`).
+  The backend serves the verification files under `/.well-known/`.
+- **Permissions.** Camera (label scanner) in `AndroidManifest.xml` and
+  `Info.plist`; Associated Domains and Sign in with Apple in
+  `ios/App/App/App.entitlements`. Android backups are off
+  (`allowBackup="false"`) because local data includes health information.
+
+Manual setup still needed before a store build (values that cannot live in the
+repo or are not known yet):
+
+1. Google Cloud: create the iOS and Android OAuth clients (Android needs the
+   app's SHA-1). Set `VITE_GOOGLE_IOS_CLIENT_ID` in `.env.native`, and add the
+   iOS client ID to the backend `GOOGLE_NATIVE_CLIENT_IDS`.
+2. iOS: add the reversed iOS client ID as a URL scheme (`CFBundleURLTypes`) in
+   `ios/App/App/Info.plist`, enable Sign in with Apple and Associated Domains for
+   `co.okroot.app` in the Apple Developer portal, and set the signing team.
+3. Backend `.env`: `CORS_ALLOWED_ORIGINS` gains `capacitor://localhost` and
+   `https://localhost`; set `APPLE_CLIENT_IDS`, `APPLE_TEAM_ID` and
+   `ANDROID_SHA256_CERT_FINGERPRINTS`.
+4. App icons and splash screens (the projects still carry Capacitor's defaults).
+
+CI does not build the native projects: iOS needs macOS and Xcode.
+
 ## Testing
 
 Vitest + happy-dom + Testing Library + MSW. Tests live next to source as `*.test.ts(x)`.
 
 ```bash
-pnpm test          # 163 tests across 27 files
+pnpm test          # 205 tests across 33 files
 pnpm test:cov      # writes coverage/ HTML report
 ```
 
 MSW intercepts the network — `src/test/mocks/handlers.ts` is the default fixture; individual suites override via `server.use(...)`. happy-dom has limited browser APIs, so image/quality code is written fail-open.
 
-## Deploying to Netlify
+## Deploying to Hostinger
 
 ### One-time setup
 
-1. **Create site**: Netlify dashboard → _Add new site_ → _Import from Git_ → select the repo.
-2. **Build settings** (auto-detected from `netlify.toml`):
-   - Build command: `pnpm install --frozen-lockfile && pnpm build`
-   - Publish directory: `dist/root`
-   - Node `20` / pnpm `9.12.0` (pinned in `netlify.toml`)
-3. **Environment variables** → _Site settings → Environment variables_:
-   - `VITE_API_BASE_URL = https://root-api.wavival.dev/api`
-   - (`VITE_APP_ENV` is set in `netlify.toml`; override per context if needed)
-4. **Custom domain**: _Domain settings_ → add domain; SSL auto-provisions via Let's Encrypt. The app serves under `/root/` (apex `/` 301-redirects to `/root/`).
-5. **Deploy**: push to `main`. GitHub Actions runs the CI gates; on green, Netlify builds and publishes.
+1. Create `staging` and `production` GitHub environments.
+2. Set `VITE_API_BASE_URL` to `https://stg.okroot.co/api` in staging and `https://app.okroot.co/api` in production.
+3. Add `VITE_GOOGLE_CLIENT_ID`, `DEPLOY_ENABLED`, and the `OKROOT_BACK_DISPATCH_TOKEN` secret to each environment.
+4. Pushes to `stg` and `main` build, scan, and publish immutable GHCR images. When deployment is enabled, each workflow dispatches its digest to the matching isolated backend stack.
+
+The VPS runbook, including the first deployment and rollback, lives in
+[`okroot-back/docs/DEPLOYMENT.md`](https://github.com/lumina-w/okroot-back/blob/main/docs/DEPLOYMENT.md).
 
 ### What's already in the repo
 
-- `netlify.toml` — build config, apex → `/root/` redirect, SPA fallback, security headers, CSP, and cache rules (immutable `/root/assets/*`, no-store `index.html`).
-- `public/images/logo.webp` — PWA icon (manifest generated by `vite-plugin-pwa`).
-- `.github/workflows/ci.yml` — lint → typecheck → test → build, gating PRs before Netlify deploys.
+- `Dockerfile` - reproducible pnpm build and Nginx runtime image.
+- `nginx.conf` - root-level SPA fallback, legacy `/root/*` redirects, and cache rules for immutable assets, `index.html`, and the service worker.
+- `public/images/logo.png`, `logo-192.png`, `logo-512.png`, and favicon assets — official OKroot identity copied from the landing project.
+- `.github/workflows/ci.yml` — lint → typecheck → test → build, gating pull requests.
+- `.github/workflows/cd-production.yml` - staging and production verification, image scan, GHCR publish, and backend dispatch.
 
 ### CSP
 
-`netlify.toml` sets a strict `Content-Security-Policy`. `connect-src` whitelists `https://root-api.wavival.dev`. Update that line if the API origin changes or you add third-party endpoints (Sentry, analytics, etc.).
+The public Nginx proxy in `okroot-back` sets a strict `Content-Security-Policy`. Fonts are self-hosted;
+Google Identity is allowed only on its required script, style, connection,
+frame, and image origins. The API is same-origin under `/api` in staging and
+production.
 
 ### Backend CORS
 
-The Django backend must allow the Netlify origin:
+The Django backend must allow the matching deployed origin:
 
 ```python
 # settings.py
 CORS_ALLOWED_ORIGINS = [
-    "https://wavival.dev",
-    # plus any Netlify preview / staging origins
+    "https://stg.okroot.co",
+    "https://app.okroot.co",
+    "capacitor://localhost",  # native iOS app
+    "https://localhost",      # native Android app
 ]
 CORS_ALLOW_CREDENTIALS = False  # we use bearer tokens, not cookies
 ```
@@ -193,7 +263,7 @@ CORS_ALLOW_CREDENTIALS = False  # we use bearer tokens, not cookies
 | ----------------------------------------- | ------------------------------------------------------------------------------------------------------ |
 | Blank screen after a deploy               | A stale lazy chunk 404'd; the app auto-reloads once via `vite:preloadError`. A manual refresh fixes it. |
 | Login redirect loop                       | Backend not returning a valid `access` token, or CORS blocking the response. Check the Network tab.     |
-| 404 on a direct deep link (`/recetas/12`) | SPA fallback missing — verify the `/root/*` redirect in `netlify.toml` is published.                    |
+| 404 on a direct deep link (`/recipes/12`) | SPA fallback missing - verify `nginx.conf` is present in the frontend image.                            |
 | Calls hit the wrong host / 404            | `VITE_API_BASE_URL` already includes `/api`; don't double it in route paths.                            |
 | "Sin conexión" while online               | `ConnectivityManager` saw a failed request; confirm the backend is reachable and CORS-permissive.      |
 
@@ -205,12 +275,14 @@ Highlights:
 - `ScanMacros` field names are assumed; confirm them with the backend serializer.
 - `ErrorBoundary` observability is console-only; wire Sentry or an alternative.
 - No end-to-end tests; most pages lack component-level render tests.
+- The native app (Android/iOS) has not been tested on a real device yet: camera and gallery in the scanner, Google and Apple sign-in, the Apple authorization code used for revocation, and offline sync inside the WebView.
+- The native app does not tell the user when signing in cancelled a pending account deletion (the API returns `account_reactivated`).
 
 ## License
 
 **Proprietary, © 2026 Lúmina W S.A.S. All rights reserved.**
 
-Root is **not** open source. It is proprietary software owned by Lúmina W S.A.S and licensed to end users on a subscription basis. No permission is granted to copy, modify, redistribute, sublicense, or contribute to this codebase without explicit written authorization from Lúmina W S.A.S. See the [LICENSE](./LICENSE) file for the full notice.
+OKroot is **not** open source. It is proprietary software owned by Lúmina W S.A.S and licensed to end users on a subscription basis. No permission is granted to copy, modify, redistribute, sublicense, or contribute to this codebase without explicit written authorization from Lúmina W S.A.S. See the [LICENSE](./LICENSE) file for the full notice.
 
 ## Contact
 

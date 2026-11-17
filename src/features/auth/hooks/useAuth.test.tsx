@@ -76,6 +76,22 @@ describe("useAuth", () => {
     expect(result.current.isLogged).toBe(false);
   });
 
+  it("Google login exchanges a credential and persists the session", async () => {
+    const { result } = renderHook(() => useAuth(), { wrapper: wrapper() });
+
+    await act(async () => {
+      await result.current.googleLogin({
+        credential: "valid-google-credential",
+      });
+    });
+
+    await waitFor(() => {
+      expect(result.current.isLogged).toBe(true);
+    });
+    expect(result.current.user?.email).toBe("ana@test.com");
+    expect(result.current.user?.onboardingComplete).toBe(false);
+  });
+
   it("logout clears store + calls backend", async () => {
     let calledLogout = false;
     server.use(

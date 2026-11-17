@@ -31,7 +31,8 @@ const UNITS = [
 ] as const;
 
 const SELECT_CLASS =
-  "rounded-md border-hairline bg-white px-2 py-2 font-sans text-body-sm capitalize outline-none focus-visible:ring-2 focus-visible:ring-violet";
+  "h-12 w-full rounded-input border-2 border-line-strong bg-white px-3 font-sans text-body capitalize text-ink outline-none transition-[border-color] duration-150 focus:border-primary";
+const FIELD_LABEL = "font-sans text-label font-semibold text-ink-2";
 
 /**
  * Add a single item to the shopping list (online-first via recipesApi,
@@ -50,7 +51,12 @@ export function AddItemForm({ onAdded }: { onAdded?: () => void }) {
     if (!name.trim() || Number.isNaN(q) || q <= 0 || !unit.trim()) return;
     setBusy(true);
     try {
-      await addItem({ name: name.trim(), quantity: q, unit: unit.trim(), category });
+      await addItem({
+        name: name.trim(),
+        quantity: q,
+        unit: unit.trim(),
+        category,
+      });
       setName("");
       setQuantity("1");
       setUnit("unidad");
@@ -62,16 +68,16 @@ export function AddItemForm({ onAdded }: { onAdded?: () => void }) {
   };
 
   return (
-    <div className="flex flex-col gap-2 rounded-xl border-hairline bg-white p-4">
+    <div className="flex animate-sheet-in flex-col gap-2.5 rounded-card border border-line bg-white p-4">
       <Input
         label="Alimento"
         value={name}
         onChange={(e) => setName(e.target.value)}
-        placeholder="Ej: Arroz blanco"
+        placeholder="Ej: arroz blanco"
         autoComplete="off"
       />
-      <div className="flex gap-2">
-        <div className="flex-1">
+      <div className="grid grid-cols-2 gap-2">
+        <div>
           <Input
             label="Cantidad"
             type="number"
@@ -81,8 +87,8 @@ export function AddItemForm({ onAdded }: { onAdded?: () => void }) {
             onChange={(e) => setQuantity(e.target.value)}
           />
         </div>
-        <label className="flex flex-1 flex-col gap-1">
-          <span className="t-micro">Unidad</span>
+        <label className="flex flex-col gap-1.5">
+          <span className={FIELD_LABEL}>Unidad</span>
           <select
             value={unit}
             onChange={(e) => setUnit(e.target.value)}
@@ -96,8 +102,8 @@ export function AddItemForm({ onAdded }: { onAdded?: () => void }) {
           </select>
         </label>
       </div>
-      <label className="flex flex-col gap-1">
-        <span className="t-micro">Categoría</span>
+      <label className="flex flex-col gap-1.5">
+        <span className={FIELD_LABEL}>Categoría</span>
         <select
           value={category}
           onChange={(e) => setCategory(e.target.value as ShoppingCategory)}
@@ -110,8 +116,13 @@ export function AddItemForm({ onAdded }: { onAdded?: () => void }) {
           ))}
         </select>
       </label>
-      <Button onClick={submit} disabled={busy || !name.trim()} aria-busy={busy}>
-        {busy ? "Agregando…" : "Agregar a la lista"}
+      <Button
+        variant="soft"
+        onClick={submit}
+        disabled={busy || !name.trim()}
+        aria-busy={busy}
+      >
+        {busy ? "Agregando…" : "Agregar a mi lista"}
       </Button>
     </div>
   );

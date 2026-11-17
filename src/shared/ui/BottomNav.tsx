@@ -1,66 +1,80 @@
 import { NavLink } from "react-router-dom";
-import { ScanLine, BookOpen, ChefHat, BarChart3, ShoppingBag, Crown } from "lucide-react";
+import {
+  ScanLine,
+  BookOpen,
+  ChefHat,
+  BarChart3,
+  ShoppingBag,
+  Crown,
+} from "lucide-react";
 import { cn } from "@/shared/lib/utils";
 import { useAuthStore } from "@/features/auth/stores/auth";
+import { purchasesEnabled } from "@/shared/lib/platform";
 
 const BASE_TABS = [
   { to: "/scanner", label: "Escáner", Icon: ScanLine },
-  { to: "/diario", label: "Diario", Icon: BookOpen },
-  { to: "/recetas", label: "Recetas", Icon: ChefHat },
+  { to: "/diary", label: "Diario", Icon: BookOpen },
+  { to: "/recipes", label: "Recetas", Icon: ChefHat },
   { to: "/insights", label: "Insights", Icon: BarChart3 },
 ] as const;
 
-const MARKET_TAB = { to: "/mercado", label: "Mercado", Icon: ShoppingBag } as const;
+const MARKET_TAB = {
+  to: "/market",
+  label: "Mercado",
+  Icon: ShoppingBag,
+} as const;
 const PRO_TAB = { to: "/upgrade", label: "Pro", Icon: Crown } as const;
 
 export function BottomNav() {
   const isPro = useAuthStore((s) => s.user?.isPro ?? false);
+  // The native app has no purchase flow, so free users get no Pro tab.
   const tabs = isPro
     ? [...BASE_TABS, MARKET_TAB]
-    : [...BASE_TABS, PRO_TAB];
+    : purchasesEnabled()
+      ? [...BASE_TABS, PRO_TAB]
+      : [...BASE_TABS];
 
   return (
     <nav
       aria-label="Navegación principal"
-      className="fixed bottom-0 left-0 right-0 z-30 bg-lavender border-t-hairline max-w-md mx-auto"
+      className={cn(
+        "fixed inset-x-3 bottom-[22px] z-30 mx-auto max-w-[calc(28rem-24px)]",
+        "h-[70px] rounded-select border border-line px-1 shadow-nav",
+        "bg-[rgb(250_248_245_/_0.88)] backdrop-blur-[12px]",
+        "grid",
+        tabs.length === 5 ? "grid-cols-5" : "grid-cols-4",
+      )}
     >
-      <div
-        className={cn(
-          "grid px-4 pt-[10px]",
-          tabs.length === 5 ? "grid-cols-5" : "grid-cols-4",
-        )}
-        style={{
-          paddingBottom: "max(30px, env(safe-area-inset-bottom, 30px))",
-        }}
-      >
-        {tabs.map(({ to, label, Icon }) => (
-          <NavLink
-            key={to}
-            to={to}
-            className={({ isActive }) =>
-              cn(
-                "flex flex-col items-center gap-1 py-[6px] relative",
-                "font-sans font-medium text-[10px] tracking-[0.04em]",
-                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet rounded-sm",
-                isActive ? "text-violet" : "text-muted",
-              )
-            }
-          >
-            {({ isActive }) => (
-              <>
-                <Icon size={22} strokeWidth={1.8} aria-hidden="true" />
-                <span>{label}</span>
-                {isActive && (
-                  <span
-                    className="absolute bottom-0 w-1 h-1 rounded-full bg-violet"
-                    aria-hidden="true"
-                  />
+      {tabs.map(({ to, label, Icon }) => (
+        <NavLink
+          key={to}
+          to={to}
+          className={({ isActive }) =>
+            cn(
+              "flex flex-col items-center justify-center gap-1",
+              "font-sans font-semibold text-nav",
+              "transition-colors duration-150",
+              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-select",
+              isActive ? "text-primary" : "text-muted",
+            )
+          }
+        >
+          {({ isActive }) => (
+            <>
+              <span
+                className={cn(
+                  "w-12 h-[30px] rounded-full grid place-items-center",
+                  "transition-colors duration-200",
+                  isActive ? "bg-violet-mist" : "bg-transparent",
                 )}
-              </>
-            )}
-          </NavLink>
-        ))}
-      </div>
+              >
+                <Icon size={22} strokeWidth={1.8} aria-hidden="true" />
+              </span>
+              <span>{label}</span>
+            </>
+          )}
+        </NavLink>
+      ))}
     </nav>
   );
 }

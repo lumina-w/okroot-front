@@ -16,58 +16,47 @@ and applies in full here.
 - HTTP uses the `request()` wrapper in `@/shared/api`; there is no axios. Endpoint
   paths live in `@/shared/api/routes.ts`.
 - UI copy is Spanish (es-CO); code, comments, and docs are English.
-- Design system reference: `.claude/skills/root-design/` (invocable as the
-  `root-design` skill).
+- Design system: `docs/DESIGN-SYSTEM.md` (OKroot v2.0) is the source of truth;
+  update it in the same PR as any visual change. The `root-design` skill
+  (`.claude/skills/root-design/`) is obsolete (Root v1.0).
 
 ## Database
 
 No database in this frontend. The app is a PWA calling the Django API at
-`root-api.wavival.dev/api` (see AGENTS.md → Backend) for all persistence.
+`app.okroot.co/api` (see AGENTS.md → Backend) for all persistence.
 Offline data lives client-side in a single Dexie (IndexedDB) instance under
 `@/shared/db` — there is no server-side migration story for it.
 
+## CI runner: ephemeral `[self-hosted, build, lumina-w]`
+
+CI and automation jobs run on ephemeral JIT runners of the `lumina-w` org on the build VPS
+(VPS A). One listener (`gha-listener-lumina-w.service`, system user `gha-runner`, rootless
+Docker) registers a single-use runner per job inside a `--rm` container with no volumes, no
+host Docker socket, `cap-drop ALL` and `no-new-privileges`. One job at a time: jobs from every
+repo in the org share one queue. The shared workflows in `lumina-w/agents` get the runner
+through their `runner-label: '["self-hosted", "build", "lumina-w"]'` input.
+
+| Moved to `[self-hosted, build, lumina-w]`                                                                                                                        | Still on `ubuntu-latest` | Why                                                            |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------- | --------------------------------------------------------------- |
+| `ci.yml` → `verify`; `pr-title.yml`, `validate-pr-base.yml`; `commit-lint.yml`; `automerge-dev.yml`, `delete-merged-branches.yml`, `promote-dev-to-stg.yml` | `cd-production.yml`       | Image build: needs a Docker daemon, pending the kaniko design |
+|                                                                                                                                                                    | `claude.yml`, `claude-code-review.yml` | Not yet verified against the runner image's current `gh` support |
+
+A job can only move to the ephemeral runner if it needs no Docker daemon (`services:`,
+`container:`, actions that `docker run`, image builds) and no `sudo`/`apt-get`.
+
 ## Git
 
-Flow: `dev -> stg -> main`. All new work starts from `dev`, never from `stg` or
-`main`.
+<!-- shared-git-flow:start -->
 
-**Branches:** `<type>/<short-kebab-description>`. Allowed types: `feature`,
-`fix`, `chore`, `refactor`, `docs`, `test`, `security`. Merged PR branches in
-the history use `claude/<short-description>` (e.g.
-`claude/fix-fase-4-payment-frontend`), which is not an allowed type.
+### Shared git flow
 
-**Commits:** Conventional Commits in English,
-`<type>(<scope>): <imperative summary>`, with a mandatory scope, lowercase
-after the colon, no trailing period, under ~72 characters, no em-dash
-(U+2014), e.g. `feat(ui): monthly quota, scan history, richer scan fields`.
-Types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`,
-`ci`, `chore`, `revert`. Scopes: `api`, `ui`, `db`, `auth`, `ci`, `deploy`,
-`docs`, `config`, `tests`, `security`, `deps`, `core`. Ignore the occasional
-`[UPDATING]` / `[CHECKPOINT]` commits in history — those are session
-artifacts, not a pattern to imitate.
+@.claude/shared-git-flow.md
 
-**Pull requests:** the title follows the commit convention above (PRs are
-squash-merged, so the title becomes the commit). The body is in English with
-`## What`, `## Why`, `## Test plan` and `## Not verified`. Only tick a
-test-plan item you ran, naming the real command and its result.
+<!-- shared-git-flow:end -->
 
-Never push or merge directly to `dev`, `stg` or `main`: Netlify auto-deploys
-`main` to production (see AGENTS.md → Deploy). All changes go through a PR.
-
-### Claude workflow
-
-Claude may commit, push and open pull requests in this repo, but only through
-this flow, with one branch and one PR per task:
-
-1. `git fetch`, then create the task branch from an up-to-date `dev` (never
-   from `stg` or `main`), named as described above.
-2. Commit on that branch following the commit convention above, run the done
-   criteria first, and push only that branch.
-3. Open the PR with base `dev`. Merging into `dev` is squash only.
-4. Promotion is also PR-only, one stage at a time: `dev -> stg`, then
-   `stg -> main`. Never open a PR that skips a stage.
-5. Never push to or merge into `dev`, `stg` or `main`, and never merge a PR
-   unless the user says so explicitly.
+Never push or merge directly to `dev`, `stg` or `main`: `stg` and `main`
+publish immutable GHCR images and can deploy to Hostinger (see AGENTS.md →
+Deploy). All changes go through a PR.
 
 ### Issue labels
 
@@ -80,12 +69,14 @@ this flow, with one branch and one PR per task:
 ## Security
 
 - No secrets belong in this repo. Runtime config is `VITE_*` env vars (see
-  `.env.example`): API base URL, auth storage key name, token refresh buffer,
+  `.env.example`): API base URL, Google OAuth client ID, auth storage key name, token refresh buffer,
   build env label — none of them are credentials.
 - Auth is JWT with silent refresh (see AGENTS.md → Backend); the token lives
   client-side via the auth store, not in a cookie set by this app.
-- `netlify.toml` sets CSP headers, including a `connect-src` allowlist for the
-  API origin — update it in the same change if the API origin changes.
+- The public Nginx proxy in `okroot-back` sets CSP headers. The staging and
+  production setup, verification, and rollback runbook is
+  `okroot-back/docs/DEPLOYMENT.md`. The VPS pulls immutable GHCR digests and
+  never builds this repository.
 
 ## Allowed without confirmation
 
@@ -94,8 +85,8 @@ this flow, with one branch and one PR per task:
 
 ## Never do
 
-- Push or merge directly to `dev`, `stg` or `main` (`main` triggers a production
-  Netlify deploy).
+- Push or merge directly to `dev`, `stg` or `main` (`stg` and `main` publish
+  images and can deploy to the VPS).
 - Commit `.env` or real secrets.
 - Weaken a gate to go green: no `any`, `@ts-ignore`, `eslint-disable`, or
   skipped tests (see AGENTS.md → Conventions).

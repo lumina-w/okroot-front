@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { CloudOff, RefreshCw, AlertCircle, Check, Loader2 } from "lucide-react";
+import { RefreshCw, AlertCircle, Check, Loader2 } from "lucide-react";
 
 import { countPendingOps } from "@/shared/db/db";
 import { connectivityManager } from "@/shared/connectivity/connectivity";
@@ -63,28 +63,35 @@ export function SyncStatusBadge() {
     return null;
   }
 
+  const STATUS =
+    "inline-flex items-center gap-1 font-sans text-label leading-[1.4] text-[#f2f2f2]";
+  const PILL =
+    "inline-flex items-center gap-1 rounded-full bg-white/15 px-2 py-[3px] font-sans text-micro font-semibold leading-none tracking-normal text-[#f2f2f2]";
+
   return (
     <div
-      className="flex items-center gap-2 px-2 py-1 rounded-full bg-white/15"
+      className="mx-5 mt-3.5 flex items-center gap-2.5 rounded-input bg-ink px-3.5 py-2.5"
       role="status"
       aria-live="polite"
     >
       {!online && (
-        <span
-          className="inline-flex items-center gap-1 font-sans text-caption font-medium text-cream"
-          aria-label="Sin conexión"
-        >
-          <CloudOff size={12} strokeWidth={1.8} aria-hidden="true" />
-          Offline
-        </span>
+        <>
+          <span
+            className="h-2 w-2 shrink-0 rounded-full bg-caution-bar"
+            aria-hidden="true"
+          />
+          <span
+            className="flex-1 font-sans text-label leading-[1.4] text-[#f2f2f2]"
+            aria-label="Sin conexión"
+          >
+            Sin conexión. Todo se guarda aquí y se sincroniza solo.
+          </span>
+        </>
       )}
       {online && syncing && (
-        <span
-          className="inline-flex items-center gap-1 font-sans text-caption font-medium text-cream"
-          aria-label="Sincronizando"
-        >
+        <span className={STATUS} aria-label="Sincronizando">
           <Loader2
-            size={12}
+            size={14}
             strokeWidth={1.8}
             aria-hidden="true"
             className="animate-spin"
@@ -92,11 +99,14 @@ export function SyncStatusBadge() {
           Sincronizando…
         </span>
       )}
+      {online && recentlySynced && !syncing && (
+        <span className={STATUS} aria-label="Sincronizado">
+          <Check size={14} strokeWidth={2} aria-hidden="true" />
+          Sincronizado
+        </span>
+      )}
       {pending > 0 && (
-        <span
-          className="inline-flex items-center gap-1 font-sans text-caption font-medium text-cream"
-          aria-label={`${pending} operaciones pendientes`}
-        >
+        <span className={PILL} aria-label={`${pending} operaciones pendientes`}>
           <RefreshCw size={12} strokeWidth={1.8} aria-hidden="true" />
           {pending}
         </span>
@@ -105,21 +115,12 @@ export function SyncStatusBadge() {
         <button
           type="button"
           onClick={() => void syncManager.syncAll()}
-          className="inline-flex items-center gap-1 font-sans text-caption font-medium text-cream cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet rounded"
+          className={`${PILL} cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-on`}
           aria-label={`${failed} operaciones fallidas. Toca para reintentar.`}
         >
           <AlertCircle size={12} strokeWidth={1.8} aria-hidden="true" />
           {failed}
         </button>
-      )}
-      {recentlySynced && !syncing && (
-        <span
-          className="inline-flex items-center gap-1 font-sans text-caption font-medium text-cream"
-          aria-label="Sincronizado"
-        >
-          <Check size={12} strokeWidth={2} aria-hidden="true" />
-          Sincronizado
-        </span>
       )}
     </div>
   );

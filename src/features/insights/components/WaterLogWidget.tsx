@@ -1,6 +1,5 @@
 import { Droplet } from "lucide-react";
 
-import { Progress } from "@/shared/ui";
 import type { WaterLog } from "@/features/insights/types/insights";
 
 interface WaterLogWidgetProps {
@@ -17,8 +16,6 @@ export function WaterLogWidget({
   isUpdating,
 }: WaterLogWidgetProps) {
   const glasses = water?.glasses ?? 0;
-  const pct = water?.percentage ?? Math.round((glasses / TOTAL_GLASSES) * 100);
-  const goalReached = water?.goalReached ?? glasses >= TOTAL_GLASSES;
 
   const handleToggle = (idx: number) => {
     if (isUpdating) return;
@@ -27,19 +24,19 @@ export function WaterLogWidget({
   };
 
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex items-center justify-between">
-        <h3 className="font-display font-semibold text-display-sm text-deep m-0">
-          Agua
-        </h3>
-        <span
-          className={`font-sans text-body-sm font-semibold ${goalReached ? "text-emerald-600" : "text-deep"}`}
-        >
+    <div className="flex flex-col gap-3.5 rounded-card border border-line bg-white p-5">
+      <div className="flex items-baseline justify-between">
+        <h3 className="m-0 font-display text-card font-bold text-ink">Agua</h3>
+        <span className="font-sans text-body-sm font-semibold text-ink">
           {glasses}/{TOTAL_GLASSES} vasos
         </span>
       </div>
 
-      <div className="flex gap-1.5" role="group" aria-label="Vasos de agua">
+      <div
+        className="grid grid-cols-8 gap-1.5"
+        role="group"
+        aria-label="Vasos de agua"
+      >
         {Array.from({ length: TOTAL_GLASSES }, (_, i) => {
           const filled = i < glasses;
           return (
@@ -50,29 +47,22 @@ export function WaterLogWidget({
               disabled={isUpdating}
               aria-label={`Vaso ${i + 1}: ${filled ? "lleno" : "vacío"}`}
               aria-pressed={filled}
-              className="flex-1 aspect-square rounded-md grid place-items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet disabled:opacity-50"
-              style={{
-                background: filled
-                  ? "rgba(123,79,216,0.15)"
-                  : "var(--color-white)",
-                border: filled
-                  ? "1px solid var(--color-violet)"
-                  : "0.5px solid var(--color-border)",
-              }}
+              className={`grid aspect-square place-items-center rounded-tile border p-0 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50 ${
+                filled
+                  ? "border-primary bg-violet-soft text-primary"
+                  : "border-line bg-white text-line-strong"
+              }`}
             >
               <Droplet
                 size={16}
                 strokeWidth={1.8}
                 aria-hidden="true"
-                fill={filled ? "var(--color-violet)" : "none"}
-                color={filled ? "var(--color-violet)" : "var(--color-muted)"}
+                fill={filled ? "currentColor" : "none"}
               />
             </button>
           );
         })}
       </div>
-
-      <Progress value={pct} label={`${pct}% completado`} />
     </div>
   );
 }

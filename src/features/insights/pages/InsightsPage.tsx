@@ -2,7 +2,7 @@ import { useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 import { MainLayout } from "@/shared/layout/MainLayout";
-import { Header, Card, Skeleton, SkeletonCard } from "@/shared/ui";
+import { Header, Skeleton, SkeletonCard, Alert } from "@/shared/ui";
 import { AlertBanner } from "@/features/insights/components/AlertBanner";
 import { WeeklyChart } from "@/features/insights/components/WeeklyChart";
 import { StreakWidget } from "@/features/insights/components/StreakWidget";
@@ -14,11 +14,7 @@ import { useFavoritesShoppingList } from "@/features/insights/hooks/useFavorites
 import { useStaggerReveal } from "@/shared/hooks/useStaggerReveal";
 import { useAuthStore } from "@/features/auth/stores/auth";
 import { isApiError } from "@/shared/api";
-import {
-  addDaysIso,
-  isCurrentWeek,
-  mondayOfIso,
-} from "@/shared/lib/dateUtils";
+import { addDaysIso, isCurrentWeek, mondayOfIso } from "@/shared/lib/dateUtils";
 import { usePageTitle } from "@/shared/lib/usePageTitle";
 
 function formatRange(from?: string, to?: string): string {
@@ -89,7 +85,6 @@ export default function InsightsPage() {
 
   const isDiabetica = Boolean(user?.isDiabetica);
   const calorieTarget = user?.dailyCalorieTarget ?? 2000;
-  const proteinPctOk = (weekly?.daysOnTargetProtein ?? 0) >= 5;
 
   const errMsg = error && isApiError(error) ? error.message : null;
 
@@ -99,13 +94,18 @@ export default function InsightsPage() {
     Boolean(weekly),
   ]);
 
+  const fmtInt = (n: number) => Math.round(n).toLocaleString("es-CO");
+
   return (
     <MainLayout>
-      <Header eyebrow={relativeWeekLabel(weekAnchor)} title="Insights" />
+      <Header
+        eyebrow={`${relativeWeekLabel(weekAnchor)} · ${weekLabel(weekAnchor)}`}
+        title="Tu semana"
+      />
 
-      <div className="px-6 pt-5 pb-24 flex flex-col gap-4">
+      <div className="flex flex-col gap-4 px-5 pb-6 pt-4">
         <div
-          className="bg-white rounded-xl border-hairline px-3 py-3 flex flex-col gap-2"
+          className="flex flex-col gap-2 rounded-full border border-line bg-white p-1.5"
           aria-label="Navegación de semanas"
         >
           <div className="flex items-center justify-between gap-2">
@@ -114,20 +114,19 @@ export default function InsightsPage() {
               onClick={goPrev}
               disabled={isFetching}
               aria-label="Semana anterior"
-              className="inline-flex items-center gap-1 px-2 py-1.5 rounded-md font-sans text-body-sm font-medium text-deep disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet"
+              className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-ink transition-colors duration-150 hover:bg-violet-soft disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               <ChevronLeft size={18} strokeWidth={1.8} aria-hidden="true" />
-              Anterior
             </button>
 
             <div
-              className="flex flex-col items-center text-center min-w-0"
+              className="flex min-w-0 flex-col items-center text-center"
               aria-live="polite"
             >
-              <span className="font-display font-semibold text-display-sm text-deep leading-tight">
+              <span className="font-display text-card font-bold leading-tight text-ink">
                 {weekLabel(weekAnchor)}
               </span>
-              <span className="font-sans text-caption text-muted">
+              <span className="font-sans text-label text-muted">
                 {relativeWeekLabel(weekAnchor)}
               </span>
             </div>
@@ -137,9 +136,8 @@ export default function InsightsPage() {
               onClick={goNext}
               disabled={isCurrent || isFetching}
               aria-label="Semana siguiente"
-              className="inline-flex items-center gap-1 px-2 py-1.5 rounded-md font-sans text-body-sm font-medium text-deep disabled:opacity-30 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet"
+              className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-ink transition-colors duration-150 hover:bg-violet-soft disabled:cursor-not-allowed disabled:opacity-30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
-              Siguiente
               <ChevronRight size={18} strokeWidth={1.8} aria-hidden="true" />
             </button>
           </div>
@@ -148,7 +146,7 @@ export default function InsightsPage() {
               type="button"
               onClick={goCurrent}
               disabled={isFetching}
-              className="self-center font-sans text-caption font-medium text-violet px-2 py-1 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet"
+              className="self-center rounded-full px-2 pb-1 font-sans text-label font-semibold text-primary hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               Ir a esta semana
             </button>
@@ -161,136 +159,113 @@ export default function InsightsPage() {
             role="status"
             aria-label="Cargando insights"
           >
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 gap-2.5">
               {Array.from({ length: 6 }).map((_, i) => (
                 <SkeletonCard key={i} />
               ))}
             </div>
-            <Skeleton className="h-52 w-full rounded-xl" />
+            <Skeleton className="h-52 w-full rounded-card" />
           </div>
         )}
 
-        {errMsg && (
-          <div
-            role="alert"
-            className="text-body-sm text-red-700 bg-red-50 border border-red-200 rounded-md px-3 py-2"
-          >
-            {errMsg}
-          </div>
-        )}
+        {errMsg && <Alert variant="destructive">{errMsg}</Alert>}
 
         {weekly && (
           <>
             <AlertBanner alerts={weekly.alerts} skinAlert={weekly.skinAlert} />
 
-            <div ref={metricsRef} className="grid grid-cols-2 gap-3">
-              <Card>
-                <p className="t-micro m-0 mb-1">Promedio calorías</p>
-                <p className="font-display font-semibold text-data-md text-deep m-0 leading-tight">
-                  {Math.round(weekly.avgCalories)}
-                </p>
-                <p className="font-sans text-caption text-muted m-0 mt-0.5">
-                  Target: {calorieTarget}
-                </p>
-                <p className="font-sans text-caption text-muted m-0">
-                  {weekly.daysOnTargetCalories}/7 días en target
-                </p>
-              </Card>
-              <Card>
-                <p className="t-micro m-0 mb-1">Proteína</p>
-                <p className="font-display font-semibold text-data-md text-deep m-0 leading-tight">
-                  {Math.round(weekly.avgProtein)}g
-                </p>
-                <p
-                  className={`font-sans text-caption m-0 mt-0.5 ${proteinPctOk ? "text-emerald-700" : "text-red-700"}`}
-                >
-                  {weekly.daysOnTargetProtein}/7 días ≥80g
-                </p>
-              </Card>
-              <Card>
-                <p className="t-micro m-0 mb-1">Carbohidratos</p>
-                <p className="font-display font-semibold text-data-md text-deep m-0 leading-tight">
-                  {Math.round(weekly.avgCarbs)}g
-                </p>
-                <p className="font-sans text-caption text-muted m-0 mt-0.5">
-                  Promedio diario
-                </p>
-              </Card>
-              <Card>
-                <p className="t-micro m-0 mb-1">Grasa</p>
-                <p className="font-display font-semibold text-data-md text-deep m-0 leading-tight">
-                  {Math.round(weekly.avgFat)}g
-                </p>
-                <p className="font-sans text-caption text-muted m-0 mt-0.5">
-                  Promedio diario
-                </p>
-              </Card>
-              <Card>
-                <p className="t-micro m-0 mb-1">Fibra</p>
-                <p className="font-display font-semibold text-data-md text-deep m-0 leading-tight">
-                  {Math.round(weekly.avgFiber)}g
-                </p>
-                <p className="font-sans text-caption text-muted m-0 mt-0.5">
-                  Promedio diario
-                </p>
-              </Card>
-              <Card>
-                <p className="t-micro m-0 mb-1">Días registrados</p>
-                <p className="font-display font-semibold text-data-md text-deep m-0 leading-tight">
-                  {weekly.daysLogged}/7
-                </p>
-                {weekly.avgGlucose != null && (
-                  <p className="font-sans text-caption text-muted m-0 mt-0.5">
-                    Glucosa prom: {Math.round(weekly.avgGlucose)} mg/dl
-                  </p>
-                )}
-              </Card>
-            </div>
+            <WeeklyChart days={weekly.days} calorieTarget={calorieTarget} />
 
-            <Card>
-              <WeeklyChart
-                days={weekly.days}
-                calorieTarget={calorieTarget}
-                proteinTarget={80}
+            <div ref={metricsRef} className="grid grid-cols-2 gap-2.5">
+              <StatCard
+                label="Promedio"
+                value={fmtInt(weekly.avgCalories)}
+                sub={`kcal al día · meta ${calorieTarget}`}
+                extra={`${weekly.daysOnTargetCalories} de 7 días en meta`}
               />
-            </Card>
+              <StatCard
+                label="Proteína"
+                value={`${fmtInt(weekly.avgProtein)} g`}
+                sub={`${weekly.daysOnTargetProtein} de 7 días en meta`}
+              />
+              <StatCard
+                label="Carbohidratos"
+                value={`${fmtInt(weekly.avgCarbs)} g`}
+                sub="promedio diario"
+              />
+              <StatCard
+                label="Grasa"
+                value={`${fmtInt(weekly.avgFat)} g`}
+                sub="promedio diario"
+              />
+              <StatCard
+                label="Fibra"
+                value={`${fmtInt(weekly.avgFiber)} g`}
+                sub="promedio diario"
+              />
+              <StatCard
+                label="Días registrados"
+                value={`${weekly.daysLogged}/7`}
+                sub={
+                  weekly.avgGlucose != null
+                    ? `${Math.round(weekly.avgGlucose)} mg/dl de glucosa`
+                    : "esta semana"
+                }
+              />
+            </div>
           </>
         )}
 
-        <Card>
-          <StreakWidget streak={streak} />
-        </Card>
+        <StreakWidget streak={streak} />
 
-        <Card>
-          <WaterLogWidget
-            water={water}
-            onGlassesChange={updateWater}
-            isUpdating={isUpdatingWater}
-          />
-        </Card>
-
-        <Card>
-          <FavoritesShoppingListWidget
-            list={favoritesShoppingList}
-            isLoading={isLoadingFavoritesShoppingList}
-            isError={isFavoritesShoppingListError}
-          />
-        </Card>
+        <WaterLogWidget
+          water={water}
+          onGlassesChange={updateWater}
+          isUpdating={isUpdatingWater}
+        />
 
         {isDiabetica && glycemic && !glycemicForbidden && (
-          <Card>
-            <GlycemicWidget glycemic={glycemic} />
-          </Card>
+          <GlycemicWidget glycemic={glycemic} />
         )}
 
         {isDiabetica && glycemicForbidden && (
-          <Card>
-            <p className="font-sans text-body-sm text-muted m-0">
-              Datos glucémicos no disponibles. Verificá tu perfil.
+          <div className="rounded-card border border-line bg-white p-5">
+            <p className="m-0 font-sans text-body-sm text-muted">
+              Datos glucémicos no disponibles. Verifica tu perfil.
             </p>
-          </Card>
+          </div>
         )}
+
+        <FavoritesShoppingListWidget
+          list={favoritesShoppingList}
+          isLoading={isLoadingFavoritesShoppingList}
+          isError={isFavoritesShoppingListError}
+        />
       </div>
     </MainLayout>
+  );
+}
+
+interface StatCardProps {
+  label: string;
+  value: string;
+  sub: string;
+  extra?: string;
+}
+
+function StatCard({ label, value, sub, extra }: StatCardProps) {
+  return (
+    <div className="flex flex-col gap-1 rounded-card border border-line bg-white px-[18px] py-4">
+      <span className="font-sans text-micro font-semibold uppercase leading-none tracking-[0.06em] text-muted">
+        {label}
+      </span>
+      <span className="font-display text-[28px] font-extrabold tracking-[-0.04em] text-ink">
+        {value}
+      </span>
+      <span className="font-sans text-[12.5px] text-muted">{sub}</span>
+      {extra && (
+        <span className="font-sans text-[12.5px] text-muted">{extra}</span>
+      )}
+    </div>
   );
 }

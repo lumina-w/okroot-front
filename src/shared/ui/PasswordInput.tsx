@@ -2,8 +2,10 @@ import { forwardRef, useState, useId } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { cn } from "@/shared/lib/utils";
 
-interface PasswordInputProps
-  extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "type"> {
+interface PasswordInputProps extends Omit<
+  React.InputHTMLAttributes<HTMLInputElement>,
+  "type"
+> {
   label?: string;
   error?: string;
 }
@@ -21,7 +23,10 @@ export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
     return (
       <div className="flex flex-col gap-1.5 w-full">
         {label && (
-          <label htmlFor={inputId} className="t-micro">
+          <label
+            htmlFor={inputId}
+            className="font-sans text-label font-semibold text-ink-2"
+          >
             {label}
           </label>
         )}
@@ -35,16 +40,13 @@ export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
             aria-describedby={describedBy}
             aria-controls={toggleId}
             className={cn(
-              "w-full px-4 py-3 pr-12 rounded-lg bg-white",
-              "font-sans text-body-md text-text",
-              "border-[0.5px] border-border outline-none",
-              "placeholder:text-muted",
-              "transition-[border-color,box-shadow] duration-[150ms]",
-              "focus:border-violet focus:shadow-[0_0_0_2px_var(--color-violet-30)]",
-              error && [
-                "border-no",
-                "focus:border-no focus:shadow-[0_0_0_2px_rgba(220,38,38,0.20)]",
-              ],
+              "w-full h-[52px] pl-4 pr-12 rounded-input bg-white",
+              "font-sans text-body text-ink",
+              "border-2 border-line-strong outline-none",
+              "placeholder:text-faint",
+              "transition-[border-color] duration-150",
+              "focus:border-primary",
+              error && "border-no focus:border-no",
               className,
             )}
             {...props}
@@ -54,7 +56,7 @@ export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
             type="button"
             onClick={() => setVisible((v) => !v)}
             aria-label={visible ? "Ocultar contraseña" : "Mostrar contraseña"}
-            className="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 min-w-[44px] min-h-[44px] flex items-center justify-center rounded text-muted hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet"
+            className="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 min-w-[44px] min-h-[44px] flex items-center justify-center rounded text-muted hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             {visible ? (
               <EyeOff size={18} strokeWidth={1.8} />
@@ -69,7 +71,7 @@ export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
             id={errorId}
             role="alert"
             aria-live="polite"
-            className="font-sans text-caption text-no mt-0.5"
+            className="font-sans text-label font-medium text-no"
           >
             {error}
           </p>

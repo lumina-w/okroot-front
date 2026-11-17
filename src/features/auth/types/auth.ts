@@ -29,6 +29,10 @@ export interface UserProfile {
   prefer_local_ingredients: boolean;
   onboarding_complete: boolean;
   date_joined: string;
+  /** Free-plan monthly scan cap. Backend source of truth (see FREE_MONTHLY_SCAN_LIMIT). */
+  free_monthly_scan_limit: number;
+  /** False for Google/Apple accounts that have not created a password yet. */
+  has_password?: boolean;
 }
 
 /* ── Tokens / auth responses ─────────────────────────────────── */
@@ -40,11 +44,43 @@ export interface AuthTokens {
 
 export interface AuthResponse extends AuthTokens {
   user: User;
+  /** True when this sign-in cancelled a pending account deletion. */
+  accountReactivated?: boolean;
 }
 
 export interface LoginPayload {
   email: string;
   password: string;
+}
+
+export interface GoogleAuthPayload {
+  credential: string;
+}
+
+/** Sign in with Apple (native iOS). Backend: POST /auth/apple/. */
+export interface AppleAuthPayload {
+  identity_token: string;
+  /** Raw nonce whose SHA-256 was sent to Apple. */
+  nonce: string;
+  /** Only present on the first authorization. */
+  name?: string;
+  /** One-time code; the backend keeps a refresh token to revoke on deletion. */
+  authorization_code?: string;
+}
+
+/** Body for POST /auth/set-password/ (first password of a social account). */
+export interface SetPasswordPayload {
+  password: string;
+}
+
+/** Body for POST /auth/delete-account/. */
+export interface DeleteAccountPayload {
+  password: string;
+}
+
+export interface AccountDeletionResult {
+  /** When the account and its data are permanently deleted. */
+  deletionScheduledFor: Date;
 }
 
 export interface RegisterPayload {
@@ -105,6 +141,11 @@ export interface PasswordResetConfirmPayload {
   uid: string;
   token: string;
   new_password: string;
+}
+
+export interface EmailConfirmationPayload {
+  uid: string;
+  token: string;
 }
 
 /* ── Persisted auth ──────────────────────────────────────────── */

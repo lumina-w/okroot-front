@@ -1,109 +1,208 @@
-@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap");
 @import "tailwindcss";
 
+@font-face {
+  font-family: "Bricolage Grotesque";
+  src: url("/fonts/bricolage-grotesque-latin-variable.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Bricolage Grotesque Fallback";
+  src: local("Arial");
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  size-adjust: 111.0361%;
+  ascent-override: 83.7565%;
+  descent-override: 24.3164%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  src: url("/fonts/plus-jakarta-sans-latin-variable.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Plus Jakarta Sans Fallback";
+  src: local("Arial");
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  size-adjust: 104.9796%;
+  ascent-override: 98.8763%;
+  descent-override: 21.147%;
+  line-gap-override: 0%;
+}
+
 /* ============================================================
-   THEME — All design tokens (Root v1.0 · Lúmina W)
+   OKroot design system v2.0 — source: docs/design-system/theme.css
    ============================================================ */
 @theme {
-  /* ── Color palette ───────────────────────────── */
-  --color-deep: #2a1650;
-  --color-violet: #7b4fd8;
-  --color-cream: #faf8f4;
-  --color-lavender: #ede8f8;
-  --color-stone: #f5ede4;
-  --color-mist: #f3eff9;
-  --color-honey: #b8863a;
-  --color-text: #1a1228;
-  --color-muted: #7a6e8a;
-  --color-border: #ddd6e8;
+  /* ── Brand ───────────────────────────────────── */
+  --color-primary: #9433ea;
+  --color-primary-hover: #581c87;
+  --color-accent: #581c87;
+  --color-violet-deep: #7a1fd9;
+  --color-violet-soft: #f3edff;
+  --color-violet-mist: #ece1ff;
+  --color-violet-on: #e9d4ff;
+  --color-violet-line: #c9b3f2;
+
+  /* ── Surfaces ────────────────────────────────── */
+  --color-cream: #faf8f5;
+  --color-cream-deep: #f4f0ea;
+  --color-cream-warm: #f3eee5;
   --color-white: #ffffff;
 
-  /* Semantic / state */
-  --color-ok: #059669;
-  --color-ok-bg: #ecfdf5;
-  --color-ok-text: #047857;
-  --color-caution: #b8863a;
-  --color-caution-bg: #f5ede4;
-  --color-no: #dc2626;
-  --color-no-bg: #fef2f2;
-  --color-no-text: #b91c1c;
+  /* ── Text ────────────────────────────────────── */
+  --color-ink: #141414;
+  --color-ink-2: #2a2a2a;
+  --color-muted: #646464;
+  --color-faint: #6b665e;
 
-  /* Transparency helpers */
-  --color-deep-20: rgba(42, 22, 80, 0.2);
-  --color-deep-90: rgba(42, 22, 80, 0.9);
-  --color-violet-20: rgba(123, 79, 216, 0.2);
-  --color-violet-30: rgba(123, 79, 216, 0.3);
-  --color-cream-60: rgba(250, 248, 244, 0.6);
-  --color-cream-80: rgba(250, 248, 244, 0.8);
+  /* ── Lines ───────────────────────────────────── */
+  --color-line: #e6e1d8;
+  --color-line-strong: #8c8780;
+
+  /* ── State (verdict) ─────────────────────────── */
+  --color-ok: #047857;
+  --color-ok-bg: #eaf6ef;
+  --color-caution: #8a6326;
+  --color-caution-bar: #b8863a;
+  --color-caution-bg: #f7efe2;
+  --color-no: #b23b3b;
+  --color-no-bg: #fbeded;
+
+  /* ── Legacy aliases (remove in the cleanup phase) ── */
+  --color-violet: var(--color-primary);
+  --color-deep: var(--color-accent);
+  --color-purple: var(--color-accent);
+  --color-purple-ink: var(--color-accent);
+  --color-lavender: var(--color-violet-soft);
+  --color-mist: var(--color-violet-mist);
+  --color-neutral: var(--color-cream);
+  --color-stone: var(--color-cream-warm);
+  --color-honey: var(--color-faint);
+  --color-text: var(--color-ink);
+  --color-border: var(--color-line);
+  --color-cream-edge: #ebe5d9;
+  --color-ok-text: var(--color-ok);
+  --color-no-text: var(--color-no);
+  --color-danger: var(--color-no);
+  --color-danger-solid: #c44a4a;
+  --color-deep-20: rgb(88 28 135 / 0.2);
+  --color-deep-90: rgb(88 28 135 / 0.9);
+  --color-violet-20: rgb(148 51 234 / 0.2);
+  --color-violet-30: rgb(148 51 234 / 0.3);
+  --color-cream-60: rgb(250 248 245 / 0.6);
+  --color-cream-80: rgb(250 248 245 / 0.8);
 
   /* ── Typography ──────────────────────────────── */
-  --font-display: "Bricolage Grotesque", system-ui, sans-serif;
-  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+  --ff-display:
+    "Bricolage Grotesque", "Bricolage Grotesque Fallback", sans-serif;
+  --ff-sans: "Plus Jakarta Sans", "Plus Jakarta Sans Fallback", sans-serif;
+  --font-display: var(--ff-display);
+  --font-sans: var(--ff-sans);
 
-  /* Type scale (font-size + line-height + weight) */
+  --text-verdict: 64px;
+  --text-verdict--line-height: 0.85;
+  --text-verdict--letter-spacing: -0.06em;
+  --text-title-auth: 42px;
+  --text-title-auth--line-height: 1;
+  --text-title-auth--letter-spacing: -0.045em;
+  --text-title: 40px;
+  --text-title--line-height: 1;
+  --text-title--letter-spacing: -0.045em;
+  --text-title-detail: 36px;
+  --text-title-detail--line-height: 1.02;
+  --text-title-detail--letter-spacing: -0.04em;
+  --text-section: 22px;
+  --text-section--letter-spacing: -0.03em;
+  --text-card: 18px;
+  --text-card--letter-spacing: -0.02em;
+  --text-body-lg: 16px;
+  --text-body-lg--line-height: 1.55;
+  --text-body: 15px;
+  --text-body--line-height: 1.55;
+  --text-body-sm: 14px;
+  --text-body-sm--line-height: 1.5;
+  --text-label: 13px;
+  --text-micro: 12px;
+  --text-micro--line-height: 1;
+  --text-micro--letter-spacing: 0.08em;
+  --text-nav: 11px;
+
+  /* Legacy type scale (used by screens not yet migrated) */
   --text-display-xl: 32px;
   --text-display-xl--line-height: 1.15;
   --text-display-xl--font-weight: 700;
   --text-display-xl--letter-spacing: -0.01em;
-
   --text-display-lg: 26px;
   --text-display-lg--line-height: 1.15;
   --text-display-lg--font-weight: 600;
   --text-display-lg--letter-spacing: -0.01em;
-
   --text-display-md: 20px;
   --text-display-md--line-height: 1.15;
   --text-display-md--font-weight: 600;
-
   --text-display-sm: 16px;
   --text-display-sm--line-height: 1.15;
   --text-display-sm--font-weight: 600;
-
   --text-data-lg: 24px;
   --text-data-lg--line-height: 1.25;
   --text-data-lg--font-weight: 600;
-
   --text-data-md: 18px;
   --text-data-md--line-height: 1.25;
   --text-data-md--font-weight: 600;
-
-  --text-body-md: 14px;
-  --text-body-md--line-height: 1.5;
-
-  --text-body-sm: 13px;
-  --text-body-sm--line-height: 1.5;
-
   --text-caption: 12px;
   --text-caption--line-height: 1.5;
   --text-caption--font-weight: 500;
 
-  --text-micro: 11px;
-  --text-micro--line-height: 1;
-  --text-micro--font-weight: 600;
-  --text-micro--letter-spacing: 0.1em;
-
-  /* ── Border radius ───────────────────────────── */
+  /* ── Radius ──────────────────────────────────── */
+  --radius-check: 8px;
+  --radius-tile: 12px;
+  --radius-input: 16px;
+  --radius-select: 20px;
+  --radius-card: 24px;
+  --radius-hero: 28px;
+  --radius-full: 9999px;
+  /* Legacy radius scale */
   --radius: 8px;
   --radius-sm: 6px;
   --radius-md: 8px;
   --radius-lg: 12px;
   --radius-xl: 16px;
   --radius-2xl: 20px;
-  --radius-full: 9999px;
 
   /* ── Shadows ─────────────────────────────────── */
+  --shadow-cta: 0 8px 24px -8px rgb(148 51 234 / 0.55);
+  --shadow-feature: 0 24px 60px -30px rgb(88 28 135 / 0.45);
+  --shadow-nav: 0 12px 30px -18px rgb(59 15 94 / 0.35);
   --shadow-none: none;
-  --shadow-elevated: 0 2px 12px rgb(42 22 80 / 0.08);
-  --shadow-floating: 0 4px 20px rgb(42 22 80 / 0.1);
+  --shadow-elevated: 0 2px 12px rgb(88 28 135 / 0.08);
+  --shadow-floating: 0 8px 28px rgb(88 28 135 / 0.12);
 
   /* ── Motion ──────────────────────────────────── */
   --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
-
-  /* ── Animations ──────────────────────────────── */
+  --animate-verdict-in: verdict-in 600ms var(--ease-soft) both;
+  --animate-sheet-in: sheet-in 320ms var(--ease-soft) both;
   --animate-fade-in: fade-in 200ms ease-out both;
-  --animate-slide-up: slide-up 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  --animate-spin: spin 1s linear infinite;
-  --animate-sheet-in: sheet-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-scan-line: scan-line 1.8s var(--ease-soft) infinite;
+  --animate-spin: spin 0.8s linear infinite;
+  --animate-slide-up: slide-up 300ms var(--ease-soft) both;
   --animate-sheet-out: sheet-out 200ms ease-in both;
   --animate-skeleton: skeleton-pulse 1.4s ease-in-out infinite;
 }
@@ -112,6 +211,7 @@
 /* Height of the global Pro banner (0 when hidden) — drives top offsets. */
 :root {
   --pro-banner-h: 0px;
+  color-scheme: light;
 }
 
 @keyframes fade-in {
@@ -131,6 +231,29 @@
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+@keyframes verdict-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes scan-line {
+  0% {
+    top: 8%;
+  }
+  50% {
+    top: 86%;
+  }
+  100% {
+    top: 8%;
   }
 }
 
@@ -195,12 +318,20 @@
   }
 
   body {
-    /* Deep background visible on tablet/desktop outside the max-w-md column */
-    background-color: var(--color-deep);
+    background:
+      radial-gradient(
+          120% 520px at 0% 0%,
+          var(--color-violet-mist) 0%,
+          var(--color-cream) 55%,
+          var(--color-cream) 100%
+        )
+        no-repeat,
+      var(--color-cream);
     color: var(--color-text);
     font-family: var(--font-sans);
     font-size: 14px;
     line-height: 1.5;
+    font-feature-settings: "ss01", "cv01";
     margin: 0;
     min-height: 100dvh;
   }
@@ -212,7 +343,7 @@
     font-family: var(--font-display);
     font-weight: 600;
     letter-spacing: -0.01em;
-    color: var(--color-deep);
+    color: var(--color-ink);
     margin: 0;
   }
 
@@ -237,12 +368,12 @@
   }
 }
 
-/* ── Scrollbar — slim, deep-violet thumb (Root brand) ──────── */
+/* ── Scrollbar — slim, deep-violet thumb (OKroot brand) ──────── */
 @layer base {
-  /* Firefox — deep thumb on the cream app background */
+  /* Firefox */
   html {
     scrollbar-width: thin;
-    scrollbar-color: var(--color-deep) var(--color-cream);
+    scrollbar-color: var(--color-primary) transparent;
     /* Reserve the scrollbar gutter at all times so the centered layout
        never shifts width when content grows past one viewport. */
     scrollbar-gutter: stable;
@@ -256,16 +387,16 @@
     height: 8px;
   }
   *::-webkit-scrollbar-track {
-    background: var(--color-cream);
+    background: transparent;
   }
   *::-webkit-scrollbar-thumb {
-    background: var(--color-deep);
+    background: var(--color-primary);
     border-radius: 9999px;
     border: 2px solid var(--color-cream);
     background-clip: content-box;
   }
   *::-webkit-scrollbar-thumb:hover {
-    background: var(--color-deep-90);
+    background: var(--color-primary-hover);
     background-clip: content-box;
   }
   *::-webkit-scrollbar-corner {
@@ -283,15 +414,45 @@
     top: var(--pro-banner-h);
   }
 
-  /* 0.5px border shorthand — used everywhere in Root */
+  /* Landing surfaces use a crisp 1px line. */
   .border-hairline {
-    border: 0.5px solid var(--color-border);
+    border: 1px solid var(--color-line);
   }
   .border-t-hairline {
-    border-top: 0.5px solid var(--color-border);
+    border-top: 1px solid var(--color-line);
   }
   .border-b-hairline {
-    border-bottom: 0.5px solid var(--color-border);
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  /* Design system v2 gradients (the only ones allowed) */
+  .bg-hero {
+    background:
+      radial-gradient(
+          120% 520px at 0% 0%,
+          var(--color-violet-mist) 0%,
+          var(--color-cream) 55%,
+          var(--color-cream) 100%
+        )
+        no-repeat,
+      var(--color-cream);
+  }
+  .bg-feature {
+    background: linear-gradient(
+      155deg,
+      var(--color-primary) 0%,
+      var(--color-accent) 100%
+    );
+  }
+  .text-gradient {
+    background: linear-gradient(
+      135deg,
+      var(--color-primary),
+      var(--color-accent)
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
   }
 
   /* Button press */
@@ -302,7 +463,15 @@
   /* Screen shell */
   .screen {
     min-height: 100dvh;
-    background-color: var(--color-cream);
+    background:
+      radial-gradient(
+          120% 520px at 0% 0%,
+          var(--color-violet-mist) 0%,
+          var(--color-cream) 55%,
+          var(--color-cream) 100%
+        )
+        no-repeat,
+      var(--color-cream) !important;
   }
 
   /* Semantic type classes (compatible with colors_and_type.css) */
@@ -312,7 +481,7 @@
     font-size: 32px;
     line-height: 1.15;
     letter-spacing: -0.01em;
-    color: var(--color-deep);
+    color: var(--color-ink);
   }
   .t-display-lg {
     font-family: var(--font-display);
@@ -320,7 +489,7 @@
     font-size: 26px;
     line-height: 1.15;
     letter-spacing: -0.01em;
-    color: var(--color-deep);
+    color: var(--color-ink);
   }
   .t-display-md {
     font-family: var(--font-display);
@@ -341,14 +510,14 @@
     font-weight: 600;
     font-size: 24px;
     line-height: 1.25;
-    color: var(--color-deep);
+    color: var(--color-purple-ink);
   }
   .t-data-md {
     font-family: var(--font-display);
     font-weight: 600;
     font-size: 18px;
     line-height: 1.25;
-    color: var(--color-deep);
+    color: var(--color-purple-ink);
   }
   .t-body-md {
     font-family: var(--font-sans);
@@ -374,10 +543,10 @@
   .t-micro {
     font-family: var(--font-sans);
     font-weight: 600;
-    font-size: 11px;
+    font-size: 12px;
     line-height: 1;
     color: var(--color-muted);
-    letter-spacing: 0.1em;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
   }
   .t-tagline {
@@ -385,6 +554,6 @@
     font-style: italic;
     font-weight: 400;
     font-size: 14px;
-    color: rgba(122, 110, 138, 0.7);
+    color: var(--color-faint);
   }
 }

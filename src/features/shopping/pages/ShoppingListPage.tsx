@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { ChevronLeft, ChevronDown, Download, Plus } from "lucide-react";
+import { ChevronDown, Plus } from "lucide-react";
 
-import { Spinner, Button } from "@/shared/ui";
+import { Spinner, Button, Checkbox, BackButton, Alert } from "@/shared/ui";
 import { AddItemForm } from "@/features/shopping/components/AddItemForm";
 import { useShoppingList } from "@/shared/hooks/useShoppingList";
 import { isApiError } from "@/shared/api";
@@ -28,7 +28,8 @@ function saveChecks(map: Record<string, boolean>): void {
 
 export default function ShoppingListPage() {
   usePageTitle("Lista de compras");
-  const { shoppingList, shoppingListError, shoppingListQuery } = useShoppingList();
+  const { shoppingList, shoppingListError, shoppingListQuery } =
+    useShoppingList();
   const [checks, setChecks] = useState<Record<string, boolean>>(loadChecks);
   const [recipesOpen, setRecipesOpen] = useState(false);
   const [downloaded, setDownloaded] = useState(false);
@@ -69,41 +70,26 @@ export default function ShoppingListPage() {
       ? shoppingListError.message
       : null;
 
-  return (
-    <div className="screen min-h-dvh bg-cream pb-10 banner-pt">
-      <div className="sticky banner-top z-20 bg-lavender/95 px-6 py-4 flex items-center justify-between border-b-hairline">
-        <Link
-          to="/recetas"
-          className="inline-flex items-center gap-1 font-sans text-body-sm font-medium text-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet rounded"
-          aria-label="Volver a recetas"
-        >
-          <ChevronLeft
-            size={16}
-            color="var(--color-deep)"
-            strokeWidth={1.8}
-            aria-hidden="true"
-          />
-          Recetas
-        </Link>
-        <h1 className="font-display font-semibold text-display-sm text-deep m-0">
-          Lista de compras
-        </h1>
-        <div className="w-[60px]" aria-hidden="true" />
-      </div>
+  const ingredientsCount = shoppingList?.ingredients.length ?? 0;
+  const recipesCount = shoppingList?.recipesIncluded.length ?? 0;
 
-      <div className="px-6 pt-5 flex flex-col gap-4">
-        {/* Add a manual item to "Mi lista" */}
+  return (
+    <div className="screen min-h-dvh pb-[120px]">
+      <div className="flex flex-col gap-[18px] px-5 pt-14">
+        <BackButton to="/recipes" label="Recetas" className="self-start" />
+
         <div className="flex flex-col gap-2">
-          <button
-            type="button"
-            onClick={() => setAddOpen((o) => !o)}
-            aria-expanded={addOpen}
-            className="inline-flex items-center justify-center gap-2 rounded-lg bg-deep px-5 py-3 font-sans text-body-sm font-semibold text-cream transition-colors duration-200 hover:bg-deep-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet"
-          >
-            <Plus size={16} strokeWidth={1.8} aria-hidden="true" />
-            Agregar item a mi lista
-          </button>
-          {addOpen && <AddItemForm onAdded={() => setAddOpen(false)} />}
+          <h1 className="m-0 font-display text-title-detail font-extrabold text-ink">
+            Lista de compras
+          </h1>
+          {shoppingList && (
+            <p className="m-0 font-sans text-body text-muted">
+              {ingredientsCount} ingrediente
+              {ingredientsCount === 1 ? "" : "s"} de tus {recipesCount} receta
+              {recipesCount === 1 ? "" : "s"} favorita
+              {recipesCount === 1 ? "" : "s"}.
+            </p>
+          )}
         </div>
 
         {shoppingListQuery.isLoading && (
@@ -112,109 +98,132 @@ export default function ShoppingListPage() {
           </div>
         )}
 
-        {errMsg && (
-          <div
-            role="alert"
-            className="text-body-sm text-red-700 bg-red-50 border border-red-200 rounded-md px-3 py-2"
-          >
-            {errMsg}
+        {errMsg && <Alert variant="destructive">{errMsg}</Alert>}
+
+        {shoppingList && shoppingList.ingredients.length === 0 && (
+          <div className="flex flex-col items-center gap-2.5 rounded-card border border-dashed border-line px-5 py-7 text-center">
+            <span className="font-display text-card font-bold text-ink">
+              Marca recetas como favoritas
+            </span>
+            <span className="font-sans text-body-sm text-muted">
+              Sus ingredientes aparecen aquí solos.
+            </span>
+            <Link
+              to="/recipes"
+              className="inline-flex h-11 items-center rounded-full bg-primary px-[18px] font-sans text-body-sm font-semibold text-white transition-colors duration-200 hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            >
+              Ver recetas
+            </Link>
           </div>
         )}
 
-        {shoppingList && (
-          <>
-            <p className="font-sans text-caption text-muted m-0">
-              {totalChecked} de {shoppingList.ingredients.length} marcados
-            </p>
+        {shoppingList && shoppingList.ingredients.length > 0 && (
+          <div className="flex flex-col gap-3.5">
+            <div className="flex items-center justify-between">
+              <span className="font-sans text-body-sm text-muted">
+                {totalChecked} de {ingredientsCount} marcados
+              </span>
+              <Link
+                to="/shopping-list"
+                className="rounded-full font-sans text-body-sm font-semibold text-primary hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              >
+                Mi lista →
+              </Link>
+            </div>
 
-            {shoppingList.ingredients.length === 0 ? (
-              <p className="text-center text-muted py-10 font-sans text-body-sm">
-                No tienes recetas con ingredientes pendientes.
-              </p>
-            ) : (
-              <ul className="flex flex-col gap-1.5 p-0 m-0 list-none">
-                {shoppingList.ingredients.map((ing) => {
-                  const isChecked = !!checks[ing];
-                  return (
-                    <li key={ing}>
-                      <label className="flex items-center gap-3 bg-white rounded-xl border-hairline px-4 py-3 cursor-pointer focus-within:ring-2 focus-within:ring-violet">
-                        <input
-                          type="checkbox"
-                          checked={isChecked}
-                          onChange={() => toggle(ing)}
-                          className="h-4 w-4"
-                          aria-label={`Marcar ${ing}`}
-                        />
-                        <span
-                          className={[
-                            "font-sans text-body-sm flex-1",
-                            isChecked ? "line-through text-muted" : "text-text",
-                          ].join(" ")}
-                        >
-                          {ing}
-                        </span>
-                      </label>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
+            <ul className="m-0 list-none overflow-hidden rounded-card border border-line bg-white p-0">
+              {shoppingList.ingredients.map((ing) => {
+                const isChecked = !!checks[ing];
+                return (
+                  <li
+                    key={ing}
+                    className="border-b border-cream-deep last:border-b-0"
+                  >
+                    <label className="flex cursor-pointer items-center gap-3 bg-white px-4 py-3.5">
+                      <Checkbox
+                        checked={isChecked}
+                        onChange={() => toggle(ing)}
+                        aria-label={`Marcar ${ing}`}
+                      />
+                      <span
+                        className={[
+                          "flex-1 font-sans text-body",
+                          isChecked
+                            ? "text-line-strong line-through"
+                            : "text-ink",
+                        ].join(" ")}
+                      >
+                        {ing}
+                      </span>
+                    </label>
+                  </li>
+                );
+              })}
+            </ul>
 
             <Button
               onClick={handleDownload}
               aria-label="Descargar lista en CSV"
             >
-              <Download
-                size={16}
-                strokeWidth={1.8}
-                aria-hidden="true"
-                className="mr-2 inline-block"
-              />
               {downloaded ? "Descargada ✓" : "Descargar lista"}
             </Button>
 
+            <div className="flex flex-col gap-2">
+              <Button
+                variant="soft"
+                onClick={() => setAddOpen((o) => !o)}
+                aria-expanded={addOpen}
+                icon={<Plus size={16} strokeWidth={2} aria-hidden="true" />}
+              >
+                Agregar item a mi lista
+              </Button>
+              {addOpen && <AddItemForm onAdded={() => setAddOpen(false)} />}
+            </div>
+
             {shoppingList.recipesIncluded.length > 0 && (
-              <section className="bg-white rounded-xl border-hairline overflow-hidden">
+              <section className="overflow-hidden rounded-card border border-line bg-white">
                 <button
                   type="button"
                   onClick={() => setRecipesOpen((o) => !o)}
                   aria-expanded={recipesOpen}
-                  className="w-full flex items-center justify-between px-4 py-3 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-violet"
+                  className="flex w-full items-center justify-between px-[18px] py-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
                 >
-                  <span className="font-display font-semibold text-display-sm text-deep">
-                    Recetas incluidas ({shoppingList.recipesIncluded.length})
+                  <span className="font-display text-[17px] font-bold text-ink">
+                    Recetas incluidas ({recipesCount})
                   </span>
                   <ChevronDown
-                    size={16}
+                    size={18}
                     color="var(--color-muted)"
                     strokeWidth={1.8}
                     aria-hidden="true"
-                    className={recipesOpen ? "rotate-180" : ""}
+                    className={`transition-transform duration-200 ${recipesOpen ? "rotate-180" : ""}`}
                   />
                 </button>
                 {recipesOpen && (
-                  <ul className="border-t-hairline p-0 m-0 list-none">
+                  <ul className="m-0 list-none border-t border-cream-deep p-0">
                     {shoppingList.recipesIncluded.map((r) => (
                       <li
                         key={r.recipeId}
-                        className="px-4 py-3 border-b-hairline last:border-b-0"
+                        className="border-b border-cream-deep last:border-b-0"
                       >
                         <Link
-                          to={`/recetas/${r.recipeId}`}
-                          className="font-sans font-semibold text-body-sm text-deep block mb-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet rounded"
+                          to={`/recipes/${r.recipeId}`}
+                          className="flex flex-col gap-[3px] px-[18px] py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
                         >
-                          {r.recipeName}
+                          <span className="font-sans text-[14.5px] font-semibold text-ink">
+                            {r.recipeName}
+                          </span>
+                          <span className="font-sans text-[12.5px] text-muted">
+                            {r.ingredientsFromRecipe.join(", ")}
+                          </span>
                         </Link>
-                        <p className="font-sans text-caption text-muted m-0">
-                          {r.ingredientsFromRecipe.join(", ")}
-                        </p>
                       </li>
                     ))}
                   </ul>
                 )}
               </section>
             )}
-          </>
+          </div>
         )}
       </div>
     </div>

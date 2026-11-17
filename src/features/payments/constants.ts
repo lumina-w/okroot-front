@@ -17,7 +17,7 @@ export const PLANS: PricingPlan[] = [
     currency: "USD",
     interval: null,
     features: [
-      "5 escaneos de etiquetas por mes",
+      "30 escaneos de etiquetas por mes",
       "Diario y recetas básicas",
     ],
   },

@@ -5,17 +5,15 @@ export interface MarketItemBackend {
   name: string;
   quantity?: number | null;
   unit?: string | null;
-  category?: string | null;
-  is_rotative?: boolean;
-  rotation_index?: number | null;
-  bought?: boolean;
-  source?: string;
+  source: string;
+  base_food?: BaseFoodBackend | null;
+  is_purchased: boolean;
 }
 
 export interface MarketBackend {
   id: number;
-  date: string;
-  user: number;
+  week_start: string;
+  generated_at: string;
   items: MarketItemBackend[];
 }
 
@@ -23,6 +21,7 @@ export interface BaseFoodBackend {
   id: number;
   name: string;
   category?: string | null;
+  default_unit?: string;
 }
 
 /* ── Frontend shapes (camelCase) ────────────────────────────── */
@@ -55,28 +54,22 @@ export interface AddMarketItemPayload {
   name: string;
   quantity?: number;
   unit?: string;
-  category?: string;
-  isRotative?: boolean;
 }
 
 export interface UpdateMarketItemPayload {
   name?: string;
   quantity?: number | null;
   unit?: string | null;
-  category?: string | null;
-  isRotative?: boolean;
   bought?: boolean;
 }
 
 export const MARKET_CATEGORIES = [
-  "frutas",
-  "verduras",
-  "proteinas",
-  "lacteos",
-  "cereales",
-  "condimentos",
-  "bebidas",
-  "otros",
+  "fruit",
+  "vegetable",
+  "protein",
+  "dairy",
+  "grain",
+  "other",
 ] as const;
 
 export type MarketCategory = (typeof MARKET_CATEGORIES)[number];

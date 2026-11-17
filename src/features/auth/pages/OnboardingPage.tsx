@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ChevronLeft, ArrowRight, Wheat, Droplet, Milk } from "lucide-react";
+import { ArrowRight, Wheat, Droplet, Milk, X } from "lucide-react";
 
-import { Alert, Button, Input, Progress, SelectableCard } from "@/shared/ui";
+import { Alert, BackButton, Button, Input, SelectableCard } from "@/shared/ui";
 import { useAuthStore } from "@/features/auth/stores/auth";
 import { useTriggers } from "@/features/auth/hooks/useTriggers";
 import { usePageTitle } from "@/shared/lib/usePageTitle";
@@ -21,42 +21,21 @@ const CONDITIONS: {
 }[] = [
   {
     id: "celiaca",
-    title: "Celíaca",
-    subtitle: "Sin TACC en absolutamente todo",
-    icon: (
-      <Wheat
-        size={20}
-        color="var(--color-violet)"
-        strokeWidth={1.8}
-        aria-hidden="true"
-      />
-    ),
+    title: "Celiaquía",
+    subtitle: "Sin gluten ni trazas, en todo",
+    icon: <Wheat size={22} strokeWidth={1.8} aria-hidden="true" />,
   },
   {
     id: "diabetica",
-    title: "Diabética T1 o T2",
-    subtitle: "Atención a IG y azúcares simples",
-    icon: (
-      <Droplet
-        size={20}
-        color="var(--color-violet)"
-        strokeWidth={1.8}
-        aria-hidden="true"
-      />
-    ),
+    title: "Diabetes T1 o T2",
+    subtitle: "Índice glucémico y azúcares añadidos",
+    icon: <Droplet size={22} strokeWidth={1.8} aria-hidden="true" />,
   },
   {
     id: "lactosa",
-    title: "Intolerante a la lactosa",
+    title: "Intolerancia a la lactosa",
     subtitle: "Sin leche ni derivados",
-    icon: (
-      <Milk
-        size={20}
-        color="var(--color-violet)"
-        strokeWidth={1.8}
-        aria-hidden="true"
-      />
-    ),
+    icon: <Milk size={22} strokeWidth={1.8} aria-hidden="true" />,
   },
 ];
 
@@ -64,7 +43,7 @@ const FIT_GOAL_OPTIONS: { code: string; subtitle: string }[] = [
   { code: "reduce_fat", subtitle: "Déficit calórico moderado" },
   { code: "build_muscle", subtitle: "Superávit + alto en proteína" },
   { code: "maintain", subtitle: "Macros balanceados" },
-  { code: "none", subtitle: "Sin objetivo numérico — calidad sobre cantidad" },
+  { code: "none", subtitle: "Sin objetivo numérico: calidad sobre cantidad" },
 ];
 
 const ACTIVITY_LEVEL_OPTIONS: string[] = [
@@ -177,49 +156,63 @@ export default function OnboardingPage() {
   };
 
   const progress = ((step + 1) / TOTAL_STEPS) * 100;
+  const conditionSummary = CONDITIONS.filter((c) => conditions.includes(c.id))
+    .map((c) => (c.id === "diabetica" ? "Diabetes" : c.title))
+    .join(" + ");
+
+  const H1 = "m-0 font-display text-title-detail font-extrabold text-ink";
+  const LEAD = "m-0 font-sans text-body text-muted";
 
   return (
-    <div className="screen min-h-dvh flex flex-col px-6 pt-14 pb-8 gap-6">
+    <div className="screen flex min-h-dvh flex-col gap-7 px-6 pb-8 pt-16">
       {/* Progress header */}
-      <div className="flex flex-col gap-[10px]">
-        <div className="flex justify-between items-center">
-          <button
-            type="button"
+      <div className="flex flex-col gap-3.5">
+        <div className="flex items-center justify-between">
+          <BackButton
+            label={step === 0 ? "Volver" : "Atrás"}
             onClick={handleBack}
-            className="inline-flex items-center gap-1 font-sans text-body-sm font-medium text-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet rounded"
-            aria-label={step === 0 ? "Volver a registro" : "Paso anterior"}
+          />
+          <p
+            className="m-0 font-sans text-micro font-semibold uppercase leading-none tracking-[0.08em] text-muted"
+            aria-live="polite"
+            aria-atomic="true"
           >
-            <ChevronLeft
-              size={16}
-              color="var(--color-deep)"
-              strokeWidth={1.8}
-              aria-hidden="true"
-            />
-            {step === 0 ? "Volver" : "Atrás"}
-          </button>
-          <p className="t-micro" aria-live="polite" aria-atomic="true">
             Paso {step + 1} de {TOTAL_STEPS}
           </p>
         </div>
-        <Progress
-          value={progress}
-          label={`Progreso: paso ${step + 1} de ${TOTAL_STEPS}`}
-        />
+        <div
+          role="progressbar"
+          aria-valuenow={Math.round(progress)}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-label={`Progreso: paso ${step + 1} de ${TOTAL_STEPS}`}
+          className="h-1.5 overflow-hidden rounded-full bg-violet-mist"
+        >
+          <div
+            className="h-full rounded-full bg-feature transition-[width] duration-300"
+            style={{ width: `${progress}%` }}
+          />
+        </div>
       </div>
 
       {/* Step 1 — Conditions */}
       {step === 0 && (
-        <section aria-labelledby="ob-title-conditions">
-          <h1 id="ob-title-conditions" className="t-display-lg m-0 mb-1.5">
-            ¿Qué condiciones manejas?
-          </h1>
-          <p className="t-body-md text-muted m-0 mb-4">
-            Marca todas las que apliquen. Las recetas se filtran solas.
-          </p>
+        <section
+          aria-labelledby="ob-title-conditions"
+          className="flex flex-col gap-5"
+        >
+          <div className="flex flex-col gap-2.5">
+            <h1 id="ob-title-conditions" className={H1}>
+              ¿Qué condiciones manejas?
+            </h1>
+            <p className={LEAD}>
+              Marca todas las que apliquen. Cada escaneo las cruza a la vez.
+            </p>
+          </div>
           <div
             role="group"
             aria-label="Condiciones alimentarias"
-            className="flex flex-col gap-[10px]"
+            className="flex flex-col gap-2.5"
           >
             {CONDITIONS.map(({ id, title, subtitle, icon }) => (
               <SelectableCard
@@ -231,23 +224,36 @@ export default function OnboardingPage() {
                 icon={icon}
               />
             ))}
+            {conditions.length > 1 && (
+              <div className="flex flex-col gap-1 rounded-select bg-feature px-[18px] py-4 text-white">
+                <span className="font-sans text-micro font-semibold uppercase leading-none tracking-[0.08em] text-violet-on">
+                  Perfil combinado
+                </span>
+                <span className="font-display text-[19px] font-bold tracking-[-0.02em]">
+                  {conditionSummary} = una sola respuesta
+                </span>
+              </div>
+            )}
           </div>
         </section>
       )}
 
       {/* Step 2 — Goal */}
       {step === 1 && (
-        <section aria-labelledby="ob-title-goal">
-          <h1 id="ob-title-goal" className="t-display-lg m-0 mb-1.5">
-            ¿Cuál es tu objetivo?
-          </h1>
-          <p className="t-body-md text-muted m-0 mb-4">
-            Ajustamos tus macros diarios en base a esto.
-          </p>
+        <section
+          aria-labelledby="ob-title-goal"
+          className="flex flex-col gap-5"
+        >
+          <div className="flex flex-col gap-2.5">
+            <h1 id="ob-title-goal" className={H1}>
+              ¿Cuál es tu objetivo?
+            </h1>
+            <p className={LEAD}>Con esto ajustamos tus macros diarios.</p>
+          </div>
           <div
             role="radiogroup"
             aria-label="Objetivo nutricional"
-            className="flex flex-col gap-[10px]"
+            className="flex flex-col gap-2.5"
           >
             {FIT_GOAL_OPTIONS.map(({ code, subtitle }) => (
               <SelectableCard
@@ -265,87 +271,102 @@ export default function OnboardingPage() {
 
       {/* Step 3 — Physical data */}
       {step === 2 && (
-        <section aria-labelledby="ob-title-data">
-          <h1 id="ob-title-data" className="t-display-lg m-0 mb-1.5">
-            Cuéntanos sobre ti
-          </h1>
-          <p className="t-body-md text-muted m-0 mb-4">
-            Para calcular tu TDEE. Puedes cambiarlo después.
-          </p>
+        <section
+          aria-labelledby="ob-title-data"
+          className="flex flex-col gap-5"
+        >
+          <div className="flex flex-col gap-2.5">
+            <h1 id="ob-title-data" className={H1}>
+              Cuéntanos sobre ti
+            </h1>
+            <p className={LEAD}>
+              Para calcular tu gasto diario. Puedes cambiarlo después.
+            </p>
+          </div>
 
-          <div className="flex flex-col gap-3">
-            <div className="grid grid-cols-2 gap-[10px]">
-              <Input
-                label="Edad"
-                type="number"
-                inputMode="numeric"
-                min={10}
-                max={120}
-                value={age}
-                onChange={(e) => setAge(e.target.value)}
-                suffix="años"
-                placeholder="28"
-              />
-              <Input
-                label="Peso"
-                type="number"
-                inputMode="decimal"
-                min={30}
-                max={300}
-                value={weight}
-                onChange={(e) => setWeight(e.target.value)}
-                suffix="kg"
-                placeholder="62"
-              />
-            </div>
+          <div className="grid grid-cols-3 gap-2.5">
             <Input
-              label="Altura"
+              label="Edad"
+              type="number"
+              inputMode="numeric"
+              min={10}
+              max={120}
+              value={age}
+              onChange={(e) => setAge(e.target.value)}
+              placeholder="29"
+            />
+            <Input
+              label="Peso · kg"
+              type="number"
+              inputMode="decimal"
+              min={30}
+              max={300}
+              value={weight}
+              onChange={(e) => setWeight(e.target.value)}
+              placeholder="58"
+            />
+            <Input
+              label="Altura · cm"
               type="number"
               inputMode="numeric"
               min={100}
               max={250}
               value={height}
               onChange={(e) => setHeight(e.target.value)}
-              suffix="cm"
-              placeholder="165"
+              placeholder="162"
             />
-
-            <fieldset className="border-none p-0 m-0 mt-1">
-              <legend className="t-micro mb-1.5">Nivel de actividad</legend>
-              <div
-                role="radiogroup"
-                aria-label="Nivel de actividad física"
-                className="flex flex-col gap-[10px]"
-              >
-                {ACTIVITY_LEVEL_OPTIONS.map((code) => (
-                  <SelectableCard
-                    key={code}
-                    selected={activityLevel === code}
-                    onClick={() => setActivityLevel(code)}
-                    title={ACTIVITY_LEVEL_MAP[code] ?? code}
-                    role="radio"
-                  />
-                ))}
-              </div>
-            </fieldset>
           </div>
+
+          <fieldset className="m-0 flex flex-col gap-2 border-none p-0">
+            <legend className="mb-2 font-sans text-label font-semibold text-ink-2">
+              Nivel de actividad
+            </legend>
+            <div
+              role="radiogroup"
+              aria-label="Nivel de actividad física"
+              className="flex flex-wrap gap-2"
+            >
+              {ACTIVITY_LEVEL_OPTIONS.map((code) => {
+                const active = activityLevel === code;
+                return (
+                  <button
+                    key={code}
+                    type="button"
+                    role="radio"
+                    aria-checked={active}
+                    onClick={() => setActivityLevel(code)}
+                    className={`rounded-input border-2 px-4 py-2.5 font-sans text-[14.5px] font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                      active
+                        ? "border-primary bg-violet-soft text-accent"
+                        : "border-line bg-white text-ink"
+                    }`}
+                  >
+                    {ACTIVITY_LEVEL_MAP[code] ?? code}
+                  </button>
+                );
+              })}
+            </div>
+          </fieldset>
         </section>
       )}
 
       {/* Step 4 — Triggers (opcional) */}
       {step === 3 && (
-        <section aria-labelledby="ob-title-triggers">
-          <h1 id="ob-title-triggers" className="t-display-lg m-0 mb-1.5">
-            ¿Otros ingredientes que evitas?
-          </h1>
-          <p className="t-body-md text-muted m-0 mb-4">
-            Opcional. Puedes agregar más desde tu perfil.
-          </p>
+        <section
+          aria-labelledby="ob-title-triggers"
+          className="flex flex-col gap-5"
+        >
+          <div className="flex flex-col gap-2.5">
+            <h1 id="ob-title-triggers" className={H1}>
+              ¿Otros ingredientes que evitas?
+            </h1>
+            <p className={LEAD}>Opcional. Los sumamos a cada análisis.</p>
+          </div>
 
-          <div className="flex gap-2">
+          <div className="flex items-end gap-2">
             <Input
-              label="Ingrediente"
-              placeholder="Ej: Maní, soja, coco"
+              aria-label="Ingrediente"
+              placeholder="Ej: maní, soya, coco"
               value={triggerInput}
               onChange={(e) => setTriggerInput(e.target.value)}
               autoComplete="off"
@@ -361,7 +382,6 @@ export default function OnboardingPage() {
               onClick={() => void handleAddTriggerInput()}
               disabled={!triggerInput.trim() || isAdding}
               fullWidth={false}
-              className="self-end"
             >
               Agregar
             </Button>
@@ -369,24 +389,22 @@ export default function OnboardingPage() {
 
           {triggers.length > 0 && (
             <ul
-              className="mt-4 flex flex-col gap-2 p-0 m-0 list-none"
+              className="m-0 flex list-none flex-wrap gap-2 p-0"
               aria-label="Ingredientes agregados"
             >
               {triggers.map((t) => (
                 <li
                   key={t.id}
-                  className="flex justify-between items-center bg-white rounded-xl border-hairline px-4 py-2.5"
+                  className="inline-flex h-[38px] items-center gap-1.5 rounded-full bg-violet-soft pl-3.5 pr-2 font-sans text-body-sm font-semibold text-accent"
                 >
-                  <span className="font-sans text-body-sm text-text">
-                    {t.ingredientName}
-                  </span>
+                  {t.ingredientName}
                   <button
                     type="button"
                     onClick={() => void removeTrigger(t.id)}
                     aria-label={`Eliminar ${t.ingredientName}`}
-                    className="p-2 min-w-[44px] min-h-[44px] flex items-center justify-center text-no font-sans font-semibold text-body-sm rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-no"
+                    className="grid h-[26px] w-[26px] place-items-center rounded-full bg-white text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   >
-                    ✕
+                    <X size={14} strokeWidth={2} aria-hidden="true" />
                   </button>
                 </li>
               ))}
@@ -395,32 +413,27 @@ export default function OnboardingPage() {
         </section>
       )}
 
-      <div className="flex-1 min-h-4" aria-hidden="true" />
+      <div className="min-h-4 flex-1" aria-hidden="true" />
 
       {submitError && <Alert variant="destructive">{submitError}</Alert>}
 
       <Button
+        size="lg"
         onClick={handleNext}
         disabled={!canProceed() || submitting}
         aria-busy={submitting}
-        icon={
-          <ArrowRight
-            size={16}
-            color="var(--color-cream)"
-            strokeWidth={1.8}
-            aria-hidden="true"
-          />
-        }
+        icon={<ArrowRight size={18} strokeWidth={1.8} aria-hidden="true" />}
+        iconPosition="end"
         aria-label={
           step === TOTAL_STEPS - 1
-            ? "Empezar a usar Root"
+            ? "Empezar a usar OKroot"
             : "Continuar al paso siguiente"
         }
       >
         {submitting
           ? "Guardando…"
           : step === TOTAL_STEPS - 1
-            ? "Empezar a usar Root"
+            ? "Empezar a usar OKroot"
             : "Continuar"}
       </Button>
     </div>

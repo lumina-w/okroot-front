@@ -17,6 +17,7 @@ build/
 .env
 .env.local
 .env.*.local
+.env.native
 !.env.example
 
 # Editor / OS
@@ -57,8 +58,6 @@ postcss.config.d.ts
 .parcel-cache/
 .turbo/
 
-# Netlify
-.netlify/
 
 # Misc
 *.pem

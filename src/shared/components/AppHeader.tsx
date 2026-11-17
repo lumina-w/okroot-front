@@ -16,30 +16,19 @@ export function AppHeader() {
 
   return (
     <header
-      className="fixed top-0 left-0 right-0 z-30 bg-lavender border-b-hairline max-w-md mx-auto"
+      className="flex items-center justify-between px-5 pt-[54px]"
       aria-label="Barra superior"
     >
-      <div className="flex justify-between items-center px-4 py-2 max-w-md mx-auto">
-        <div className="flex items-center gap-2">
-          <BrandMark size={40} />
-          <span className="font-display font-bold text-[18px] text-deep tracking-[-0.01em]">
-            Root
-          </span>
-        </div>
-        <button
-          type="button"
-          onClick={() => navigate("/perfil")}
-          aria-label={`Abrir perfil de ${user?.name ?? "usuario"}`}
-          title={user?.name ?? "Perfil"}
-          className="w-11 h-11 rounded-full grid place-items-center font-display font-semibold text-[12px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet"
-          style={{
-            background: "rgba(123,79,216,0.15)",
-            color: "var(--color-violet)",
-          }}
-        >
-          {initials}
-        </button>
-      </div>
+      <BrandMark size={22} />
+      <button
+        type="button"
+        onClick={() => navigate("/profile")}
+        aria-label={`Abrir perfil de ${user?.name ?? "usuario"}`}
+        title={user?.name ?? "Perfil"}
+        className="w-11 h-11 rounded-full grid place-items-center bg-white border border-line text-accent font-display font-bold text-[15px] transition-colors duration-150 hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+      >
+        {initials}
+      </button>
     </header>
   );
 }

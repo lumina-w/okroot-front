@@ -15,7 +15,7 @@ concurrency:
 jobs:
   verify:
     name: Lint · typecheck · test · build
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, build, lumina-w]
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -46,4 +46,36 @@ jobs:
       - name: Build
         run: pnpm build
         env:
-          VITE_API_BASE_URL: https://root-api.wavival.dev/api
+          VITE_API_BASE_URL: https://app.okroot.co/api
+
+  docker-build:
+    name: Build production image
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: verify
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+          tags: okroot-front:ci
+          build-args: |
+            VITE_API_BASE_URL=https://app.okroot.co/api
+            VITE_APP_ENV=production
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  # gitleaks-action lists the PR's commits to scan only the diff, which needs
+  # pull-requests: read. GITLEAKS_LICENSE has to exist in both the Actions
+  # and the Dependabot secret stores (see shared-gitleaks.yml).
+  gitleaks:
+    uses: lumina-w/agents/.github/workflows/shared-gitleaks.yml@v4
+    permissions:
+      contents: read
+      pull-requests: read
+    with:
+      runner-label: '["self-hosted", "build", "lumina-w"]'
+    secrets:
+      GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }}

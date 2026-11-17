@@ -11,9 +11,9 @@ interface ProgressProps {
 }
 
 const FILL_COLORS: Record<ProgressVariant, string> = {
-  normal: "var(--color-violet)",
-  caution: "var(--color-honey)",
-  exceeded: "#f87171",
+  normal: "var(--color-primary)",
+  caution: "var(--color-caution-bar)",
+  exceeded: "var(--color-no)",
 };
 
 export function Progress({
@@ -33,7 +33,7 @@ export function Progress({
       aria-valuemax={100}
       aria-label={label}
       className={cn("rounded-full overflow-hidden", className)}
-      style={{ height, background: "var(--color-lavender)" }}
+      style={{ height, background: "var(--color-violet-mist)" }}
     >
       <div
         style={{

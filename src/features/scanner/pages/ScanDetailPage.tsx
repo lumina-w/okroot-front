@@ -1,48 +1,38 @@
 import { useParams } from "react-router-dom";
-import {
-  CheckCircle,
-  AlertTriangle,
-  XCircle,
-  HelpCircle,
-} from "lucide-react";
 
-import { BackButton, Pill, Spinner } from "@/shared/ui";
-import type { PillVariant } from "@/shared/ui";
+import { BackButton, Spinner } from "@/shared/ui";
+import { MacrosGrid } from "@/features/scanner/components/MacrosGrid";
+import { VerdictBadge } from "@/features/scanner/components/VerdictBadge";
 import { useScanDetail } from "@/features/scanner/hooks/useScanDetail";
+import {
+  buildConditionRows,
+  ROW_MARK,
+} from "@/features/scanner/lib/conditionRows";
+import { useAuthStore } from "@/features/auth/stores/auth";
 import { usePageTitle } from "@/shared/lib/usePageTitle";
 import type {
   ScanRiskLevel,
   ScanVerdict,
 } from "@/features/scanner/types/scanner";
-import type { Macros } from "@/shared/types";
-
-const VERDICT_CONFIG: Record<
-  ScanVerdict,
-  { label: string; variant: PillVariant; Icon: typeof CheckCircle }
-> = {
-  ok: { label: "Puedes comerlo", variant: "ok", Icon: CheckCircle },
-  caution: { label: "Tener cuidado", variant: "caution", Icon: AlertTriangle },
-  no: { label: "No recomendado", variant: "no", Icon: XCircle },
-  unknown: {
-    label: "Sin determinar",
-    variant: "condition",
-    Icon: HelpCircle,
-  },
-};
 
 const RISK_LABEL: Record<ScanRiskLevel, string> = {
   safe: "Seguro",
   trace_risk: "Trazas posibles",
   contains: "Contiene",
+  needs_complement: "Requiere complemento",
   unknown: "Sin determinar",
 };
 
-const MACRO_FIELDS: { key: keyof Macros; label: string; unit: string }[] = [
-  { key: "kcal", label: "Cal", unit: "" },
-  { key: "protein", label: "Proteína", unit: "g" },
-  { key: "carbs", label: "Carbo", unit: "g" },
-  { key: "fat", label: "Grasa", unit: "g" },
-];
+const CHIP_TONE: Record<ScanVerdict, { bg: string; fg: string }> = {
+  ok: { bg: "var(--color-ok-bg)", fg: "var(--color-ok)" },
+  caution: { bg: "var(--color-caution-bg)", fg: "var(--color-caution)" },
+  no: { bg: "var(--color-no-bg)", fg: "var(--color-no)" },
+  needs_complement: {
+    bg: "var(--color-caution-bg)",
+    fg: "var(--color-caution)",
+  },
+  unknown: { bg: "var(--color-cream-deep)", fg: "var(--color-muted)" },
+};
 
 function formatDate(iso?: string): string {
   if (!iso) return "";
@@ -59,15 +49,19 @@ function formatDate(iso?: string): string {
   }
 }
 
+const MICRO_LABEL =
+  "font-sans text-micro font-semibold uppercase leading-none tracking-[0.08em] text-muted";
+
 export default function ScanDetailPage() {
   const { id } = useParams<{ id: string }>();
   const { scan, isLoading, isError } = useScanDetail(id);
+  const user = useAuthStore((s) => s.user);
 
   usePageTitle(scan?.productName ?? "Detalle del escaneo");
 
   if (isLoading) {
     return (
-      <div className="screen min-h-dvh flex items-center justify-center">
+      <div className="screen flex min-h-dvh items-center justify-center">
         <Spinner size={36} />
       </div>
     );
@@ -75,8 +69,8 @@ export default function ScanDetailPage() {
 
   if (isError || !scan) {
     return (
-      <div className="screen min-h-dvh flex flex-col items-center justify-center gap-4 px-6">
-        <p className="font-display font-semibold text-display-md text-deep m-0 text-center">
+      <div className="screen flex min-h-dvh flex-col items-center justify-center gap-4 px-6">
+        <p className="m-0 text-center font-display text-section font-extrabold text-ink">
           No pudimos cargar este escaneo
         </p>
         <BackButton to="/scanner/history" label="Historial" />
@@ -84,102 +78,104 @@ export default function ScanDetailPage() {
     );
   }
 
-  const cfg = VERDICT_CONFIG[scan.verdict];
+  const tone = CHIP_TONE[scan.verdict] ?? CHIP_TONE.unknown;
+  const rows = buildConditionRows(scan, {
+    celiac: user?.isCeliaca,
+    diabetes: user?.isDiabetica,
+    lactose: user?.isLactosa,
+  });
 
   return (
-    <div className="screen min-h-dvh bg-cream pb-10 banner-pt">
-      <div className="sticky banner-top z-20 bg-lavender/95 backdrop-blur-none px-6 py-4 border-b-hairline">
-        <BackButton to="/scanner/history" label="Historial" />
-      </div>
-
+    <div className="screen min-h-dvh pb-[120px]">
       <article
         aria-labelledby="scan-title"
-        className="px-6 pt-6 flex flex-col gap-3"
+        className="flex flex-col gap-[18px] px-5 pt-14"
       >
-        <div className="flex items-center gap-2">
-          <cfg.Icon size={16} strokeWidth={1.8} aria-hidden="true" />
-          <Pill variant={cfg.variant}>{cfg.label}</Pill>
-          <span className="ml-auto font-sans text-caption text-muted">
-            {RISK_LABEL[scan.riskLevel]}
-          </span>
-        </div>
+        <BackButton
+          to="/scanner/history"
+          label="Historial"
+          className="self-start"
+        />
 
-        <div>
+        <div className="flex flex-col gap-2.5">
+          <div className="flex items-center gap-2">
+            <VerdictBadge verdict={scan.verdict} />
+            <span className="ml-auto font-sans text-label text-muted">
+              {RISK_LABEL[scan.riskLevel]}
+            </span>
+          </div>
           <h1
             id="scan-title"
-            className="font-display font-semibold text-display-lg text-deep m-0 mb-1.5 leading-[1.2]"
+            className="m-0 font-display text-title-detail font-extrabold text-ink"
           >
             {scan.productName?.trim() || "Producto sin nombre"}
           </h1>
           {scan.brand && (
-            <p className="font-sans text-caption text-muted m-0 mb-1.5">
-              {scan.brand}
-            </p>
+            <p className="m-0 font-sans text-label text-muted">{scan.brand}</p>
           )}
-          <p className="font-sans text-caption text-muted m-0">
+          <span className="font-sans text-body-sm text-muted">
             {formatDate(scan.createdAt ?? scan.scannedAt)}
-          </p>
+          </span>
         </div>
 
         {scan.analysisText?.trim() && (
-          <p className="font-sans text-body-sm text-muted leading-[1.5] m-0 whitespace-pre-line bg-white rounded-xl border-hairline px-4 py-3">
+          <p className="m-0 whitespace-pre-line rounded-card border border-line bg-white px-[18px] py-4 font-sans text-body leading-[1.6] text-ink-2">
             {scan.analysisText}
           </p>
         )}
 
-        {scan.triggeredConditions.length > 0 && (
+        {rows.length > 0 && (
           <ul
-            className="flex flex-wrap gap-[5px] p-0 m-0 list-none"
-            aria-label="Condiciones afectadas"
+            className="m-0 list-none rounded-card border border-line bg-white px-[18px] py-1"
+            aria-label="Condiciones"
           >
-            {scan.triggeredConditions.map((tag) => (
-              <li key={tag}>
-                <Pill variant="no">{tag}</Pill>
-              </li>
-            ))}
+            {rows.map((row) => {
+              const m = ROW_MARK[row.state];
+              return (
+                <li
+                  key={row.key}
+                  className="flex items-center gap-3 border-b border-cream-deep py-3 last:border-b-0"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="grid h-[30px] w-[30px] shrink-0 place-items-center rounded-full font-sans text-body-sm font-extrabold"
+                    style={{ background: m.bg, color: m.fg }}
+                  >
+                    {m.mark}
+                  </span>
+                  <span className="flex flex-1 flex-col gap-px">
+                    <span className="font-sans text-body font-semibold text-ink">
+                      {row.label}
+                    </span>
+                    <span className="font-sans text-label text-muted">
+                      {row.detail}
+                    </span>
+                  </span>
+                </li>
+              );
+            })}
           </ul>
         )}
 
         {scan.crossContaminationWarning && (
-          <p className="font-sans text-caption text-amber-900 bg-amber-50 border border-amber-200 rounded-md px-2 py-1.5 m-0">
+          <p className="m-0 rounded-input bg-caution-bg px-4 py-3 font-sans text-body-sm font-medium text-caution">
             Posible contaminación cruzada en la elaboración.
           </p>
         )}
 
-        {scan.macros &&
-          MACRO_FIELDS.some(({ key }) => scan.macros?.[key] != null) && (
-            <div
-              className="grid grid-cols-4 gap-2"
-              aria-label="Macros estimados"
-            >
-              {MACRO_FIELDS.map(({ key, label, unit }) => {
-                const v = scan.macros?.[key];
-                if (v == null) return null;
-                return (
-                  <div
-                    key={key}
-                    className="rounded-xl bg-lavender px-2 py-2 text-center"
-                  >
-                    <p className="font-sans text-[11px] tracking-[0.06em] uppercase text-muted">
-                      {label}
-                    </p>
-                    <p className="font-display font-semibold text-body-sm text-deep mt-0.5">
-                      {v}
-                      {unit}
-                    </p>
-                  </div>
-                );
-              })}
-            </div>
-          )}
+        <MacrosGrid macros={scan.macros} tone="white" />
 
         {scan.hiddenIngredients && scan.hiddenIngredients.length > 0 && (
-          <div>
-            <p className="t-micro mb-1">Ingredientes ocultos</p>
-            <ul className="flex flex-wrap gap-[5px] p-0 m-0 list-none">
+          <div className="flex flex-col gap-2">
+            <span className={MICRO_LABEL}>Ingredientes ocultos</span>
+            <ul className="m-0 flex list-none flex-wrap gap-1.5 p-0">
               {scan.hiddenIngredients.map((h) => (
-                <li key={h}>
-                  <Pill variant="caution">{h}</Pill>
+                <li
+                  key={h}
+                  className="rounded-full px-3 py-[7px] font-sans text-label font-semibold"
+                  style={{ background: tone.bg, color: tone.fg }}
+                >
+                  {h}
                 </li>
               ))}
             </ul>
@@ -187,12 +183,15 @@ export default function ScanDetailPage() {
         )}
 
         {scan.suggestedComplements && scan.suggestedComplements.length > 0 && (
-          <div>
-            <p className="t-micro mb-1">Complementos sugeridos</p>
-            <ul className="flex flex-wrap gap-[5px] p-0 m-0 list-none">
+          <div className="flex flex-col gap-2">
+            <span className={MICRO_LABEL}>Complementos sugeridos</span>
+            <ul className="m-0 flex list-none flex-wrap gap-1.5 p-0">
               {scan.suggestedComplements.map((s) => (
-                <li key={s}>
-                  <Pill variant="ok">{s}</Pill>
+                <li
+                  key={s}
+                  className="rounded-full bg-ok-bg px-3 py-[7px] font-sans text-label font-semibold text-ok"
+                >
+                  {s}
                 </li>
               ))}
             </ul>
