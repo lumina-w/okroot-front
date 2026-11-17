@@ -1,4 +1,3 @@
-import { BottomNav } from "@/shared/ui";
 import { AppHeader } from "@/shared/components/AppHeader";
 import { ProBanner } from "@/shared/components/ProBanner";
 import { SyncStatusBadge } from "@/shared/components/SyncStatusBadge";
@@ -9,25 +8,19 @@ interface MainLayoutProps {
 
 export function MainLayout({ children }: MainLayoutProps) {
   return (
-    <div
-      className="screen min-h-dvh bg-cream pb-[110px] relative"
-      style={{ paddingTop: "calc(var(--pro-banner-h) + 60px)" }}
-    >
+    <div className="screen min-h-dvh pb-[120px] relative">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 bg-white px-4 py-2 rounded-lg font-sans text-body-sm text-deep focus-visible:ring-2 focus-visible:ring-violet"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 bg-white px-4 py-2 rounded-input font-sans text-body-sm text-accent focus-visible:ring-2 focus-visible:ring-primary"
       >
         Ir al contenido principal
       </a>
       <AppHeader />
+      <SyncStatusBadge />
       <ProBanner />
-      <div className="fixed top-3 right-4 z-40">
-        <SyncStatusBadge />
-      </div>
       <main id="main-content" tabIndex={-1}>
         {children}
       </main>
-      <BottomNav />
     </div>
   );
 }

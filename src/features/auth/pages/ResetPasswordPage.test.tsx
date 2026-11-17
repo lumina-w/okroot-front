@@ -18,10 +18,10 @@ describe("ResetPasswordPage", () => {
     const user = userEvent.setup();
     renderPage("/reset-password");
 
-    await user.type(screen.getByLabelText("Email"), "ana@test.com");
+    await user.type(screen.getByLabelText("Correo"), "ana@test.com");
     await user.click(screen.getByRole("button", { name: "Enviar enlace" }));
 
-    expect(await screen.findByText("Revisa tu email")).toBeInTheDocument();
+    expect(await screen.findByText("Revisa tu correo.")).toBeInTheDocument();
     expect(screen.getByText("ana@test.com")).toBeInTheDocument();
   });
 
@@ -39,7 +39,7 @@ describe("ResetPasswordPage", () => {
     );
 
     expect(
-      await screen.findByText("Contraseña actualizada"),
+      await screen.findByText("Contraseña actualizada."),
     ).toBeInTheDocument();
   });
 

@@ -1,19 +1,9 @@
+import { todayIsoDate } from "@/shared/lib/dateUtils";
 import type { WeeklyDay } from "@/features/insights/types/insights";
 
 interface WeeklyChartProps {
   days: WeeklyDay[];
   calorieTarget?: number;
-  proteinTarget?: number;
-}
-
-const WIDTH = 320;
-const HEIGHT = 160;
-const PADDING_X = 28;
-const PADDING_Y = 16;
-
-function scale(value: number, max: number): number {
-  if (max <= 0) return 0;
-  return value / max;
 }
 
 function dayLabel(date: string): string {
@@ -21,133 +11,89 @@ function dayLabel(date: string): string {
   return ["D", "L", "M", "M", "J", "V", "S"][d.getDay()];
 }
 
-export function WeeklyChart({
-  days,
-  calorieTarget = 2000,
-  proteinTarget = 80,
-}: WeeklyChartProps) {
+/** Bar chart of calories per day with a dashed goal line. */
+export function WeeklyChart({ days, calorieTarget = 2000 }: WeeklyChartProps) {
   if (days.length === 0) {
     return (
-      <p className="text-center text-muted py-6 font-sans text-body-sm">
+      <p className="py-6 text-center font-sans text-body-sm text-muted">
         Sin datos para esta semana.
       </p>
     );
   }
 
-  const maxCals = Math.max(
-    calorieTarget,
+  const today = todayIsoDate();
+  // Same proportion as the design: goal at ~82% of the chart height.
+  const max = Math.max(
+    calorieTarget * (2200 / 1800),
     ...days.map((d) => d.totalCalories),
-    1,
   );
-  const maxProt = Math.max(
-    proteinTarget,
-    ...days.map((d) => d.totalProtein),
-    1,
-  );
-  const usableW = WIDTH - PADDING_X * 2;
-  const usableH = HEIGHT - PADDING_Y * 2;
-  const step = days.length > 1 ? usableW / (days.length - 1) : 0;
-
-  const calsPoints = days.map((d, i) => {
-    const x = PADDING_X + step * i;
-    const y = PADDING_Y + usableH - scale(d.totalCalories, maxCals) * usableH;
-    return { x, y, v: d.totalCalories };
-  });
-
-  const protPoints = days.map((d, i) => {
-    const x = PADDING_X + step * i;
-    const y = PADDING_Y + usableH - scale(d.totalProtein, maxProt) * usableH;
-    return { x, y, v: d.totalProtein };
-  });
-
-  const calsPath = calsPoints
-    .map((p, i) => `${i === 0 ? "M" : "L"}${p.x},${p.y}`)
-    .join(" ");
-  const protPath = protPoints
-    .map((p, i) => `${i === 0 ? "M" : "L"}${p.x},${p.y}`)
-    .join(" ");
+  const targetPct = (calorieTarget / max) * 100;
 
   return (
-    <div className="flex flex-col gap-2">
-      <div className="flex justify-between items-center">
-        <h3 className="font-display font-semibold text-display-sm text-deep m-0">
-          Semana
+    <div className="flex flex-col gap-3.5 rounded-card border border-line bg-white p-5">
+      <div className="flex items-baseline justify-between">
+        <h3 className="m-0 font-display text-card font-bold text-ink">
+          Calorías por día
         </h3>
-        <div className="flex gap-3 text-caption">
-          <span className="flex items-center gap-1">
-            <span
-              className="w-2 h-2 rounded-full bg-violet"
-              aria-hidden="true"
-            />{" "}
-            Calorías
-          </span>
-          <span className="flex items-center gap-1">
-            <span
-              className="w-2 h-2 rounded-full bg-honey"
-              aria-hidden="true"
-            />{" "}
-            Proteína
-          </span>
-        </div>
+        <span className="font-sans text-[12.5px] text-muted">
+          Meta {calorieTarget}
+        </span>
       </div>
-      <svg
-        viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
-        className="w-full h-auto"
+
+      <div
         role="img"
-        aria-label="Gráfico semanal de calorías y proteína"
+        aria-label="Gráfico semanal de calorías por día"
+        className="relative grid h-[150px] items-end gap-2"
+        style={{
+          gridTemplateColumns: `repeat(${days.length}, minmax(0, 1fr))`,
+        }}
       >
-        <line
-          x1={PADDING_X}
-          x2={WIDTH - PADDING_X}
-          y1={HEIGHT - PADDING_Y}
-          y2={HEIGHT - PADDING_Y}
-          stroke="var(--color-border)"
-          strokeDasharray="2,3"
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-0 border-t-[1.5px] border-dashed border-violet-line"
+          style={{ bottom: `${targetPct}%` }}
         />
-        <path
-          d={calsPath}
-          stroke="var(--color-violet)"
-          strokeWidth={1.8}
-          fill="none"
-        />
-        <path
-          d={protPath}
-          stroke="var(--color-honey)"
-          strokeWidth={1.8}
-          fill="none"
-        />
-        {calsPoints.map((p, i) => (
-          <circle
-            key={`c-${i}`}
-            cx={p.x}
-            cy={p.y}
-            r={2.5}
-            fill="var(--color-violet)"
-          />
-        ))}
-        {protPoints.map((p, i) => (
-          <circle
-            key={`p-${i}`}
-            cx={p.x}
-            cy={p.y}
-            r={2.5}
-            fill="var(--color-honey)"
-          />
-        ))}
-        {days.map((d, i) => (
-          <text
-            key={`l-${i}`}
-            x={PADDING_X + step * i}
-            y={HEIGHT - 2}
-            textAnchor="middle"
-            fontSize="10"
-            fill="var(--color-muted)"
-            fontFamily="system-ui"
+        {days.map((d) => {
+          const isToday = d.date === today;
+          const over = d.totalCalories > calorieTarget;
+          const h = Math.max(6, Math.round((d.totalCalories / max) * 100));
+          return (
+            <div
+              key={d.date}
+              className="flex h-full flex-col items-center justify-end"
+            >
+              <div
+                className={`box-border w-full rounded-[10px] border transition-[height] duration-300 ${
+                  isToday
+                    ? "border-primary bg-violet-mist"
+                    : over
+                      ? "border-transparent bg-caution-bar"
+                      : "border-transparent bg-primary"
+                }`}
+                style={{ height: `${h}%` }}
+                aria-label={`${d.date}: ${Math.round(d.totalCalories)} kcal`}
+              />
+            </div>
+          );
+        })}
+      </div>
+
+      <div
+        className="grid gap-2"
+        style={{
+          gridTemplateColumns: `repeat(${days.length}, minmax(0, 1fr))`,
+        }}
+        aria-hidden="true"
+      >
+        {days.map((d) => (
+          <span
+            key={d.date}
+            className="text-center font-sans text-micro font-semibold leading-none tracking-normal text-muted"
           >
             {dayLabel(d.date)}
-          </text>
+          </span>
         ))}
-      </svg>
+      </div>
     </div>
   );
 }

@@ -11,13 +11,16 @@ export { Header } from "./Header";
 export { BottomNav } from "./BottomNav";
 export { VerdictCard } from "./VerdictCard";
 export { SelectableCard } from "./SelectableCard";
+export { Segmented } from "./Segmented";
+export { Stepper } from "./Stepper";
+export { Checkbox } from "./Checkbox";
 export { MealAccordion } from "./MealAccordion";
 export { Sheet } from "./Sheet";
 export { BackButton } from "./BackButton";
 export { Alert } from "./Alert";
 export { Toast } from "./Toast";
 
-export type { ButtonVariant } from "./Button";
+export type { ButtonVariant, ButtonSize } from "./Button";
 export type { PillVariant } from "./Pill";
 export type { ProgressVariant } from "./Progress";
 export type { AlertVariant } from "./Alert";

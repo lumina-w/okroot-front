@@ -5,10 +5,12 @@ interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   label?: string;
   error?: string;
   suffix?: React.ReactNode;
+  /** 46px field with a 12px label, for dense grids. */
+  compact?: boolean;
 }
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
-  { label, error, suffix, className, id, ...props },
+  { label, error, suffix, compact, className, id, ...props },
   ref,
 ) {
   const generatedId = useId();
@@ -24,7 +26,13 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
   return (
     <div className="flex flex-col gap-1.5 w-full">
       {label && (
-        <label htmlFor={inputId} className="t-micro">
+        <label
+          htmlFor={inputId}
+          className={cn(
+            "font-sans font-semibold text-ink-2",
+            compact ? "text-micro tracking-normal" : "text-label",
+          )}
+        >
           {label}
         </label>
       )}
@@ -36,17 +44,16 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy}
           className={cn(
-            "w-full px-4 py-3 rounded-xl bg-white",
-            "font-sans text-body-md text-text",
+            compact
+              ? "w-full h-[46px] px-2.5 rounded-[14px] bg-white"
+              : "w-full h-[52px] px-4 rounded-input bg-white",
+            "font-sans text-body text-ink",
             "border-2 border-line-strong outline-none",
             "placeholder:text-faint",
-            "transition-[border-color,box-shadow] duration-[150ms]",
-            "focus:border-violet focus:shadow-[0_0_0_2px_var(--color-violet-30)]",
+            "transition-[border-color] duration-150",
+            "focus:border-primary",
             suffix && "pr-[52px]",
-            error && [
-              "border-no",
-              "focus:border-no focus:shadow-[0_0_0_2px_rgb(178_59_59_/_0.20)]",
-            ],
+            error && "border-no focus:border-no",
             className,
           )}
           {...props}
@@ -54,7 +61,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
         {suffix && (
           <div
             id={suffixId}
-            className="absolute right-[14px] top-1/2 -translate-y-1/2 font-sans text-caption text-muted font-medium pointer-events-none select-none"
+            className="absolute right-[14px] top-1/2 -translate-y-1/2 font-sans text-label text-muted font-medium pointer-events-none select-none"
           >
             {suffix}
           </div>
@@ -66,7 +73,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
           id={errorId}
           role="alert"
           aria-live="polite"
-          className="font-sans text-caption text-no mt-0.5"
+          className="font-sans text-label font-medium text-no"
         >
           {error}
         </p>

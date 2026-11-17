@@ -1,5 +1,6 @@
 import { Trash2, RotateCw } from "lucide-react";
 
+import { Checkbox, Stepper } from "@/shared/ui";
 import type { ShoppingItemWithRotation } from "@/features/shopping/types/shopping";
 
 interface ShoppingListItemProps {
@@ -19,21 +20,19 @@ export function ShoppingListItem({
   if (id == null) return null;
 
   return (
-    <li className="flex items-center gap-3 rounded-[24px] border-hairline bg-white px-4 py-3">
-      <input
-        type="checkbox"
+    <li className="flex items-center gap-2.5 border-b border-cream-deep py-2.5 pl-4 pr-2 last:border-b-0">
+      <Checkbox
         checked={item.checked}
         onChange={() => onToggleChecked(id)}
-        className="h-4 w-4 shrink-0"
         aria-label={`Marcar ${item.name} como comprado`}
       />
 
-      <div className="min-w-0 flex-1">
+      <div className="flex min-w-0 flex-1 flex-col gap-px">
         <div className="flex items-center gap-1.5">
           <span
             className={[
-              "font-sans text-body-sm font-medium truncate",
-              item.checked ? "text-muted line-through" : "text-text",
+              "truncate font-sans text-body font-medium",
+              item.checked ? "text-line-strong line-through" : "text-ink",
             ].join(" ")}
           >
             {item.name}
@@ -42,40 +41,31 @@ export function ShoppingListItem({
             <RotateCw
               size={13}
               strokeWidth={1.8}
-              className="text-violet shrink-0"
+              className="shrink-0 text-primary"
               aria-label="Item rotativo"
             />
           )}
         </div>
-        <span className="font-sans text-caption text-muted">
-          {item.category}
+        <span className="truncate font-sans text-[12.5px] text-muted">
+          {item.unit} · {item.category}
         </span>
       </div>
 
-      <div className="flex items-center gap-1.5 shrink-0">
-        <input
-          type="number"
-          inputMode="decimal"
-          min={0}
-          step="any"
-          value={item.quantity}
-          onChange={(e) => {
-            const q = Number(e.target.value);
-            if (!Number.isNaN(q) && q > 0) onUpdateQuantity(id, q);
-          }}
-          aria-label={`Cantidad de ${item.name}`}
-          className="w-14 rounded-md border-hairline bg-cream px-2 py-1 text-right font-sans text-body-sm text-text outline-none focus-visible:ring-2 focus-visible:ring-violet"
-        />
-        <span className="font-sans text-caption text-muted w-10 truncate">
-          {item.unit}
-        </span>
-      </div>
+      <Stepper
+        value={item.quantity}
+        onDecrement={() => {
+          if (item.quantity > 1) onUpdateQuantity(id, item.quantity - 1);
+        }}
+        onIncrement={() => onUpdateQuantity(id, item.quantity + 1)}
+        decrementLabel={`Menos ${item.name}`}
+        incrementLabel={`Más ${item.name}`}
+      />
 
       <button
         type="button"
         onClick={() => onRemove(id)}
         aria-label={`Eliminar ${item.name}`}
-        className="shrink-0 rounded-md p-1.5 text-muted transition-colors duration-200 hover:bg-no-bg hover:text-no focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-no"
+        className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-line-strong transition-colors duration-150 hover:bg-no-bg hover:text-no focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
       >
         <Trash2 size={16} strokeWidth={1.8} aria-hidden="true" />
       </button>

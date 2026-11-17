@@ -20,6 +20,8 @@ This repo uses **pnpm** (Node ≥ 20). Docker and CI pin pnpm 9.12.0.
 | `pnpm test`        | Vitest one-shot (`pnpm test:watch`, `pnpm test:cov`)|
 | `pnpm format`      | Prettier write over `src/**`                        |
 | `pnpm prerelease`  | typecheck → lint → test → build + bundle-size check  |
+| `pnpm build:native`| `build` in Vite mode `native` (no service worker)   |
+| `pnpm cap:sync`    | `build:native` + `cap sync` into `android/`, `ios/` |
 
 Before committing a change, the four gates must pass: **typecheck, lint, test, build.**
 
@@ -86,12 +88,33 @@ Build output goes to `dist`. The app uses the domain root as its base path. Vite
   (`@typescript-eslint/no-explicit-any` is off in eslint — this is a team convention enforced by review, not the linter.)
 - Lucide icons at `strokeWidth={1.8}`.
 - Tailwind 4 + design tokens from `src/styles/globals.css` and `tailwind.config.ts`.
-  See the design system in `.claude/skills/root-design/`.
+  The official design system is [`docs/DESIGN-SYSTEM.md`](./docs/DESIGN-SYSTEM.md)
+  (OKroot v2.0; token source `docs/design-system/theme.css`). Every visual change
+  updates that document in the same PR (§8 components, §10 screens, §13 history,
+  §14 deviations). `.claude/skills/root-design/` is obsolete (Root v1.0).
 - UI copy in Spanish (es-CO); identifiers, comments, docs in English.
 - Tests are co-located as `*.test.ts(x)`. MSW (`src/test/mocks/handlers.ts`)
   intercepts the network; override per suite with `server.use(...)`. Env is
   happy-dom (note: browser APIs like `Image`/`createObjectURL` are limited — write
   fail-open code, e.g. `getImageDimensions` uses `createImageBitmap`).
+
+## Native app
+
+Capacitor 8 wraps the same bundle as `co.okroot.app` (`capacitor.config.ts`;
+projects in `android/` and `ios/`). Branch on the platform only through
+`@/shared/lib/platform` (`isNativeApp`, `appPlatform`, `purchasesEnabled`):
+
+- Pro is sold on the web only. Any new price, checkout or "upgrade" UI must be
+  gated by `purchasesEnabled()` (store billing rules).
+- Secrets in the native app go through `@/shared/lib/secureStorage`
+  (Keychain/Keystore), never `localStorage`. The auth store already does this.
+- Native-only plugins are imported lazily so the web bundle does not carry them
+  (see `features/auth/lib/nativeSocialConfig.ts`).
+- The web build and CI gates are unchanged; native builds are manual (see
+  README → Native app).
+- In-app account deletion (store requirement) is `DeleteAccountSection` in
+  Perfil. It needs a password, so `ProtectedRoute` forces Google/Apple accounts
+  through `/set-password` first. Keep both reachable in the native app.
 
 ## Deploy
 

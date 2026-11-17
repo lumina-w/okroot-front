@@ -21,6 +21,8 @@ export function SelectableCard({
   id,
   role = "checkbox",
 }: SelectableCardProps) {
+  const isRadio = role === "radio";
+
   return (
     <button
       type="button"
@@ -29,51 +31,58 @@ export function SelectableCard({
       role={role}
       aria-checked={selected}
       className={cn(
-        "w-full flex items-center gap-3.5 rounded-2xl px-4 py-[14px]",
-        "text-left cursor-pointer",
-        "transition-all duration-200",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet focus-visible:ring-offset-2",
-        selected
-          ? "bg-violet-soft border-[1.5px] border-primary"
-          : "bg-white border-hairline",
+        "w-full flex items-center gap-3.5 rounded-select p-4",
+        "text-left cursor-pointer border-2",
+        "transition-[background-color,border-color,transform] duration-150",
+        "active:scale-[0.99]",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
+        selected ? "bg-violet-soft border-primary" : "bg-white border-line",
       )}
     >
       {icon && (
         <div
           aria-hidden="true"
-          className={cn(
-            "w-10 h-10 rounded-[10px] shrink-0 grid place-items-center",
-            selected ? "bg-white" : "bg-violet-soft",
-          )}
+          className="w-11 h-11 rounded-tile shrink-0 grid place-items-center bg-violet-soft text-primary"
         >
           {icon}
         </div>
       )}
 
-      <div className="flex-1 min-w-0">
-        <p className="font-display font-semibold text-display-sm text-text m-0 mb-0.5 truncate">
-          {title}
-        </p>
+      <div className="flex-1 min-w-0 flex flex-col gap-0.5">
+        <p className="font-display font-bold text-card text-ink m-0">{title}</p>
         {subtitle && (
-          <p className="font-sans text-caption text-muted m-0 leading-[1.4]">
-            {subtitle}
-          </p>
+          <p className="font-sans text-label text-muted m-0">{subtitle}</p>
         )}
       </div>
 
-      <div
-        aria-hidden="true"
-        className={cn(
-          "w-5 h-5 rounded-full shrink-0 grid place-items-center",
-          selected
-            ? "bg-primary"
-            : "border border-[1.5px] border-line-strong bg-transparent",
-        )}
-      >
-        {selected && (
-          <Check size={12} color="#fff" strokeWidth={2.4} aria-hidden="true" />
-        )}
-      </div>
+      {isRadio ? (
+        <div
+          aria-hidden="true"
+          className={cn(
+            "w-[22px] h-[22px] rounded-full shrink-0 grid place-items-center border-2",
+            selected ? "border-primary" : "border-line",
+          )}
+        >
+          <span
+            className={cn(
+              "w-2.5 h-2.5 rounded-full",
+              selected ? "bg-primary" : "bg-transparent",
+            )}
+          />
+        </div>
+      ) : (
+        <div
+          aria-hidden="true"
+          className={cn(
+            "w-[26px] h-[26px] rounded-full shrink-0 grid place-items-center border-[1.5px] text-white",
+            selected
+              ? "bg-primary border-primary"
+              : "bg-transparent border-line-strong",
+          )}
+        >
+          {selected && <Check size={15} strokeWidth={2.4} aria-hidden="true" />}
+        </div>
+      )}
     </button>
   );
 }

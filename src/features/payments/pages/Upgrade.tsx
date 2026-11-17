@@ -3,7 +3,6 @@ import { useState } from "react";
 import { MainLayout } from "@/shared/layout/MainLayout";
 import { Header, Toast, type ToastMessage } from "@/shared/ui";
 import { PricingCards } from "@/features/payments/components/PricingCards";
-import { SubscriptionBadge } from "@/features/payments/components/SubscriptionBadge";
 import { PLANS } from "@/features/payments/constants";
 import { isApiError } from "@/shared/api";
 import { useSubscription } from "@/features/payments/hooks/useSubscription";
@@ -40,19 +39,19 @@ export default function Upgrade() {
 
   return (
     <MainLayout>
-      <Header eyebrow="Plan premium" title="OKroot Pro" />
+      <Header
+        eyebrow="Plan premium"
+        title={
+          <>
+            Escanea sin <span className="text-gradient">límite.</span>
+          </>
+        }
+      />
 
-      <div className="flex flex-col items-center gap-6 px-6 pt-6 text-center">
-        <div className="flex flex-col items-center gap-2">
-          <SubscriptionBadge />
-          <h2 className="m-0 font-display text-display-xl font-bold text-deep">
-            Come limpio sin límites
-          </h2>
-          <p className="m-0 max-w-[34ch] font-sans text-body-md text-muted">
-            Elige Pro y desbloquea escaneos ilimitados, insights avanzados y
-            más.
-          </p>
-        </div>
+      <div className="flex flex-col gap-4 px-5 pb-6 pt-4">
+        <p className="m-0 font-sans text-body text-muted">
+          La versión gratuita es tuya para siempre. Mejora cuando quieras.
+        </p>
 
         <PricingCards
           plans={PLANS}

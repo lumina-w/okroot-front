@@ -1,10 +1,12 @@
 ---
 name: root-design
-description: Use this skill to generate well-branded interfaces and assets for Root — a PWA for personalized nutrition for people with celiac disease, diabetes, and lactose intolerance in LATAM. Contains essential design guidelines, colors, type, fonts, assets, and UI kit components for designing screens, mocks, marketing pages, or production interfaces in the Root brand.
-user-invocable: true
+description: OBSOLETE (Root v1.0). The current design system is docs/DESIGN-SYSTEM.md (OKroot v2.0). Historical reference only. Original description: Use this skill to generate well-branded interfaces and assets for Root — a PWA for personalized nutrition for people with celiac disease, diabetes, and lactose intolerance in LATAM. Contains essential design guidelines, colors, type, fonts, assets, and UI kit components for designing screens, mocks, marketing pages, or production interfaces in the Root brand.
+user-invocable: false
 ---
 
 # Root — design skill
+
+> **OBSOLETE.** This skill documents the Root v1.0 design system (`#7B4FD8`, rioplatense voice). The official system is now **OKroot v2.0**: read [`docs/DESIGN-SYSTEM.md`](../../../docs/DESIGN-SYSTEM.md) and use the tokens in `src/styles/globals.css`. Do not use `#7B4FD8` or the `vos` voice.
 
 Root is a PWA, mobile-first, Spanish-language (rioplatense, `vos` form) nutrition app. The aesthetic is **premium · light mode · cálido-editorial** — cream does the warmth, deep violet anchors the seriousness, mid-violet is the only vivid accent.
 

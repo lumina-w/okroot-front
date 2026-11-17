@@ -2,12 +2,19 @@ import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Link, useNavigate } from "react-router-dom";
-import { BrandMark, Button, Input, PasswordInput } from "@/shared/ui";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Alert, BrandMark, Button, Input, PasswordInput } from "@/shared/ui";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { usePageTitle } from "@/shared/lib/usePageTitle";
 import { isApiError } from "@/shared/api";
+import { isNativeApp } from "@/shared/lib/platform";
 import { GoogleSignInButton } from "@/features/auth/components/GoogleSignInButton";
+import { AppleSignInButton } from "@/features/auth/components/AppleSignInButton";
+import type { AppleCredential } from "@/features/auth/lib/nativeSocialLogin";
+import {
+  formatDeletionDate,
+  type DeletionNoticeState,
+} from "@/features/auth/lib/accountDeletion";
 
 const schema = z.object({
   email: z.string().email("Email no válido"),
@@ -19,10 +26,25 @@ type FormData = z.infer<typeof schema>;
 export default function LoginPage() {
   usePageTitle("Iniciar sesión");
   const navigate = useNavigate();
-  const { login, googleLogin, loginMutation, googleMutation, isLogged, user } =
-    useAuth();
-  const isPending = loginMutation.isPending || googleMutation.isPending;
-  const error = loginMutation.error ?? googleMutation.error;
+  const location = useLocation();
+  const deletionNotice = (location.state as DeletionNoticeState | null)
+    ?.deletionScheduledFor;
+  const {
+    login,
+    googleLogin,
+    appleLogin,
+    loginMutation,
+    googleMutation,
+    appleMutation,
+    isLogged,
+    user,
+  } = useAuth();
+  const isPending =
+    loginMutation.isPending ||
+    googleMutation.isPending ||
+    appleMutation.isPending;
+  const error =
+    loginMutation.error ?? googleMutation.error ?? appleMutation.error;
 
   // Incomplete onboarding → finish it first; otherwise into the app.
   const destFor = (onboardingComplete?: boolean) =>
@@ -60,16 +82,31 @@ export default function LoginPage() {
     navigate(destFor(res.user.onboardingComplete), { replace: true });
   };
 
-  return (
-    <div className="screen min-h-dvh flex flex-col px-6 pt-[72px] pb-8 gap-7">
-      <div className="flex flex-col items-center gap-3" aria-hidden="true">
-        <BrandMark size={36} />
-      </div>
+  const onAppleCredential = async ({
+    identityToken,
+    nonce,
+    name,
+    authorizationCode,
+  }: AppleCredential) => {
+    const res = await appleLogin({
+      identity_token: identityToken,
+      nonce,
+      name,
+      authorization_code: authorizationCode,
+    });
+    navigate(destFor(res.user.onboardingComplete), { replace: true });
+  };
 
-      <div className="flex flex-col gap-1.5">
-        <h1 className="t-display-xl">Bienvenida de vuelta</h1>
-        <p className="t-body-md text-muted m-0">
-          Entrá para retomar tu diario.
+  return (
+    <div className="screen flex min-h-dvh flex-col gap-8 px-6 pb-9 pt-24">
+      <BrandMark size={32} />
+
+      <div className="flex flex-col gap-3">
+        <h1 className="m-0 font-display text-title-auth font-extrabold text-ink">
+          Bienvenida de vuelta.
+        </h1>
+        <p className="m-0 font-sans text-body-lg text-muted">
+          Entra y sigue comiendo sin adivinar.
         </p>
       </div>
 
@@ -80,9 +117,9 @@ export default function LoginPage() {
         aria-label="Formulario de inicio de sesión"
       >
         <Input
-          label="Email"
+          label="Correo"
           type="email"
-          placeholder="tu@email.com"
+          placeholder="tu@correo.com"
           autoComplete="email"
           error={errors.email?.message}
           {...register("email")}
@@ -96,50 +133,63 @@ export default function LoginPage() {
         />
         <Link
           to="/reset-password"
-          className="font-sans text-body-sm font-medium text-violet self-start -mt-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet rounded"
-          tabIndex={0}
+          className="self-start rounded font-sans text-body-sm font-semibold text-primary hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
           ¿Olvidaste tu contraseña?
         </Link>
 
-        {error && (
-          <div
-            role="alert"
-            className="text-body-sm text-red-700 bg-red-50 border border-red-200 rounded-md px-3 py-2"
-          >
-            {error.message}
-          </div>
+        {deletionNotice && !error && (
+          <Alert variant="info">
+            Tu cuenta se eliminará el{" "}
+            {formatDeletionDate(new Date(deletionNotice))}. Si inicias sesión
+            antes, la eliminación se cancela.
+          </Alert>
         )}
+        {error && <Alert variant="destructive">{error.message}</Alert>}
 
-        <div className="h-1" aria-hidden="true" />
+        <div className="flex flex-col gap-3 pt-2">
+          <Button
+            type="submit"
+            size="lg"
+            disabled={isPending}
+            aria-busy={isPending}
+          >
+            {isPending ? "Ingresando…" : "Ingresar"}
+          </Button>
 
-        <Button type="submit" disabled={isPending} aria-busy={isPending}>
-          {isPending ? "Ingresando…" : "Ingresar"}
-        </Button>
-
-        <div className="flex items-center gap-3 my-2" aria-hidden="true">
-          <div className="flex-1 h-[0.5px] bg-border" />
-          <span className="t-micro">o</span>
-          <div className="flex-1 h-[0.5px] bg-border" />
+          <Button
+            variant="secondary"
+            size="lg"
+            type="button"
+            onClick={() => navigate("/register")}
+          >
+            Crear cuenta gratis
+          </Button>
         </div>
 
+        <div className="my-1 flex items-center gap-3" aria-hidden="true">
+          <div className="h-px flex-1 bg-line" />
+          <span className="font-sans text-micro font-semibold uppercase leading-none tracking-[0.08em] text-muted">
+            o
+          </span>
+          <div className="h-px flex-1 bg-line" />
+        </div>
+
+        <AppleSignInButton
+          onCredential={onAppleCredential}
+          disabled={isPending}
+        />
         <GoogleSignInButton
           onCredential={onGoogleCredential}
           disabled={isPending}
         />
-
-        <Button
-          variant="ghost"
-          type="button"
-          onClick={() => navigate("/register")}
-        >
-          Crear cuenta gratis
-        </Button>
       </form>
 
       <div className="flex-1" aria-hidden="true" />
-      <p className="t-tagline text-center" aria-hidden="true">
-        Come limpio, vive libre.
+      <p className="m-0 text-center font-sans text-label text-faint">
+        {isNativeApp()
+          ? "Funciona offline · Gratis en early access"
+          : "Sin App Store · Funciona offline · Gratis en early access"}
       </p>
     </div>
   );
